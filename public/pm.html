@@ -25,10 +25,11 @@
     .brand-logo{display:block;width:136px;max-width:100%;height:auto;margin:0 auto}
     .brand-caption{display:block;width:100%;color:#a9c6ca;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-align:center;margin-top:4px;white-space:nowrap}
     .nav-title{font-size:10px;font-weight:800;letter-spacing:.12em;color:#6fa49a;padding:0 10px;margin-bottom:-8px}
-    .nav{display:flex;flex-direction:column;gap:4px}
-    .nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;border-radius:10px;background:transparent;color:#c3ded9;font-size:13px;font-weight:650;text-align:left;cursor:pointer;transition:background .16s ease,color .16s ease}
-    .nav button:hover{background:#123847;color:#fff}
-    .nav button.active{background:linear-gradient(90deg,#126f67,#158a7f);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+    .nav{position:relative;display:grid;gap:5px}
+    .nav-active-indicator{position:absolute;left:0;top:var(--active-top,0px);width:calc(100% + 14px);height:var(--active-height,42px);border-radius:10px 0 0 10px;background:var(--bg);z-index:0;pointer-events:none;transition:top .42s cubic-bezier(.22,.75,.25,1),height .2s ease}
+    .nav button{position:relative;z-index:1;min-height:42px;display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;border:none;border-radius:10px;background:transparent;color:#c9dfe0;font-size:13px;font-weight:680;text-align:left;cursor:pointer;transition:background .18s ease,color .22s ease}
+    .nav button:hover:not(.active){background:#17485a;color:#fff}
+    .nav button.active{background:transparent;color:var(--ink);box-shadow:none;font-weight:800}
     .nav button .nav-badge{margin-left:auto;padding:1px 7px;border-radius:999px;background:#e11d48;color:#fff;font-size:10.5px;font-weight:800}
     .side-note{margin-top:auto;padding:12px;border-radius:10px;background:#0d313e;border:1px solid #174656;font-size:11px;color:#9cc2bc;line-height:1.45}
     .main{padding:18px 22px 32px;min-width:0}
@@ -56,8 +57,8 @@
     .btn-done:hover{background:#d1fae5}
 
     .section{display:none}
-    .section.active{display:block;animation:fadeSlide .22s ease}
-    @keyframes fadeSlide{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .section.active{display:block;animation:fadeSlide .3s cubic-bezier(.22,.75,.25,1)}
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
     .hero{min-height:152px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px;margin-bottom:16px;border-radius:16px;color:#fff;background:linear-gradient(112deg,#0b3a4d,#116e7e 62%,#198d80);box-shadow:0 8px 24px rgba(18,59,72,.14)}
     .hero-copy{position:relative;z-index:1;min-width:220px;flex:1}
@@ -220,7 +221,7 @@
     .mx-cell-empty{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;border:0;background:transparent;color:#cbd5e1;font-size:14px;font-weight:700;cursor:pointer;transition:background .14s ease,color .14s ease}
     .mx-cell-empty:hover{background:#eef8f5;color:#0f766e}
 
-    @media(max-width:960px){.shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px 14px;gap:10px}.nav{flex-direction:row;flex-wrap:wrap}.nav-title,.side-note{display:none}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:960px){.shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px 14px;gap:10px}.nav{display:flex;flex-direction:row;flex-wrap:wrap}.nav-active-indicator{display:none}.nav button.active{background:linear-gradient(90deg,#126f67,#158a7f);color:#fff}.nav-title,.side-note{display:none}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){.main{padding:12px}.form-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}}
   </style>
 </head>
@@ -233,6 +234,7 @@
     </div>
     <div class="nav-title">MENU PM</div>
     <nav class="nav">
+      <span class="nav-active-indicator" aria-hidden="true"></span>
       <button type="button" class="active" data-page="dashboard"><span>◫</span><span>Dashboard</span></button>
       <button type="button" data-page="schedules"><span>📅</span><span>Jadwal PM</span><span id="navAlertBadge" class="nav-badge" hidden>0</span></button>
       <button type="button" data-page="parts"><span>🧩</span><span>Master Part</span></button>
@@ -443,7 +445,9 @@
             <h3>Matriks Due Date PM per Line &amp; Machine</h3>
             <p class="panel-sub">Kolom kiri menampilkan Master Part PM; kolom atas menampilkan Line 11 s/d Line 24 beserta mesinnya. Klik sel berwarna untuk catat PM selesai, atau klik <b>+</b> untuk menambah jadwal baru.</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="btn btn-secondary btn-sm" id="syncDailyDashBtn" title="Tarik data Pergantian Part = YES dari Daily Report & reset due date otomatis">🔄 Sinkron Daily Report</button>
+            <button type="button" class="btn btn-primary btn-sm" id="exportDashExcelBtn" title="Unduh Laporan Excel lengkap (Ringkasan, Matriks Due Date, Jadwal & Riwayat PM)">📊 Export Excel</button>
             <select id="matrixLineFilter" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px">
               <option value="all">Semua Line (11–24)</option>
               <option value="11">Line 11</option>
@@ -550,7 +554,10 @@
             <h3>Riwayat Pelaksanaan PM</h3>
             <p class="panel-sub">Catatan historis seluruh PM yang telah diselesaikan beserta teknisi, shift, dan siklus berikutnya.</p>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="exportLogsBtn">Export Excel Riwayat</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="search" id="filterLogsSearch" placeholder="Cari part, mesin, shift, PIC…" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px;min-width:190px">
+            <button type="button" class="btn btn-primary btn-sm" id="exportLogsBtn">📊 Export Excel Lengkap</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -1064,18 +1071,28 @@
   }
 
   function renderLogsTable() {
-    const logs = BOOT.logs || [];
-    $('logsTbody').innerHTML = logs.length ? logs.map(l => `
+    const q = ($('filterLogsSearch') ? $('filterLogsSearch').value : '').trim().toLowerCase();
+    const logs = (BOOT.logs || []).filter(l => {
+      if (!q) return true;
+      return (`line ${l.line} ${l.machine} ${l.part} ${l.shift} ${l.technician} ${l.notes} ${l.doneDate}`).toLowerCase().includes(q);
+    });
+    $('logsTbody').innerHTML = logs.length ? logs.map(l => {
+      const isAuto = String(l.technician || '').toLowerCase().includes('auto');
+      const picBadge = isAuto
+        ? `<span class="part-tag custom" title="Otomatis tercatat dari Daily Report (Ganti Part: YES)">Auto · Daily Report</span>`
+        : esc(l.technician || '—');
+      return `
       <tr>
         <td style="white-space:nowrap;font-weight:750">${fmtDateId(l.doneDate)}</td>
         <td><b>Line ${esc(l.line)}</b> · ${esc(l.machine)}</td>
         <td><b>${esc(l.part)}</b></td>
         <td>${esc(l.shift || '—')}</td>
-        <td>${esc(l.technician || '—')}</td>
-        <td style="white-space:nowrap">${fmtDateId(l.nextDueDate)}</td>
+        <td>${picBadge}</td>
+        <td style="white-space:nowrap;font-weight:700;color:#0f766e">${fmtDateId(l.nextDueDate)}</td>
         <td>${esc(l.notes || '—')}</td>
         <td><button type="button" class="btn btn-danger btn-sm" data-del-log="${esc(l.id)}">Hapus</button></td>
-      </tr>`).join('') : '<tr><td colspan="8" class="empty">Belum ada riwayat pelaksanaan PM.</td></tr>';
+      </tr>`;
+    }).join('') : '<tr><td colspan="8" class="empty">Belum ada riwayat pelaksanaan PM yang cocok.</td></tr>';
   }
 
   function fillMachineSelect(lineSel, machSel, selectedMach) {
@@ -1203,7 +1220,14 @@
     if (d) $('schedDueDate').value = d;
   }));
 
-  // Navigation
+  // Navigation + Sliding Sidebar Indicator (sama dengan Daily Report & Success Rate)
+  function updateNavIndicator() {
+    const nav = document.querySelector('.nav');
+    const activeBtn = nav && nav.querySelector('button.active');
+    if (!nav || !activeBtn) return;
+    nav.style.setProperty('--active-top', activeBtn.offsetTop + 'px');
+    nav.style.setProperty('--active-height', activeBtn.offsetHeight + 'px');
+  }
   function switchPmPage(target) {
     const valid = ['dashboard', 'schedules', 'parts', 'logs'].includes(target) ? target : 'dashboard';
     document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === valid));
@@ -1211,9 +1235,13 @@
     const topSummary = $('pmTopSummaryWrap');
     if (topSummary) topSummary.style.display = (valid === 'dashboard' || valid === 'schedules') ? '' : 'none';
     $('pageTitle').textContent = { dashboard: 'Dashboard Plan Maintenance', schedules: 'Jadwal Plan Maintenance', parts: 'Master Part PM', logs: 'Riwayat Pelaksanaan PM' }[valid] || 'Plan Maintenance';
+    requestAnimationFrame(updateNavIndicator);
   }
   window.page = switchPmPage;
+  window.addEventListener('resize', updateNavIndicator);
+  requestAnimationFrame(updateNavIndicator);
   document.querySelectorAll('.nav button').forEach(btn => btn.addEventListener('click', () => switchPmPage(btn.dataset.page)));
+  if ($('filterLogsSearch')) $('filterLogsSearch').addEventListener('input', renderLogsTable);
 
   // KPI Card Filters
   document.querySelectorAll('[data-kpi-filter]').forEach(card => card.addEventListener('click', () => {
@@ -1480,43 +1508,426 @@
     }
   });
 
-  // Export Excel helpers
-  async function exportTableExcel(sheetName, fileName, headers, rows) {
-    if (typeof ExcelJS === 'undefined') { showToast('Library ExcelJS belum dimuat.'); return; }
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet(sheetName);
-    const hdr = ws.addRow(headers);
-    hdr.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    hdr.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } };
-    rows.forEach(r => ws.addRow(r));
-    ws.columns.forEach(col => { col.width = 18; });
-    const buf = await wb.xlsx.writeBuffer();
-    const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-    const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    showToast('File Excel ' + fileName + ' berhasil diunduh.');
+  // =========================================================================
+  // EXPORT EXCEL LENGKAP & RAPI (4 SHEET: ANALISA + MATRIKS + JADWAL + RIWAYAT)
+  // =========================================================================
+  const PM_EXCEL_BORDER = {
+    top: { style: 'thin', color: { argb: 'FFD5E3E0' } },
+    left: { style: 'thin', color: { argb: 'FFD5E3E0' } },
+    bottom: { style: 'thin', color: { argb: 'FFD5E3E0' } },
+    right: { style: 'thin', color: { argb: 'FFD5E3E0' } }
+  };
+  const PM_LINE_COLORS_EX = {
+    '11': { hdr: 'FF6D28D9', fill: 'FFF5F3FF', text: 'FF5B21B6' },
+    '12': { hdr: 'FF0E7490', fill: 'FFECFEFF', text: 'FF155E75' },
+    '14': { hdr: 'FFD97706', fill: 'FFFFFBEB', text: 'FFB45309' },
+    '21': { hdr: 'FF4338CA', fill: 'FFEEF2FF', text: 'FF3730A3' },
+    '22': { hdr: 'FF0F766E', fill: 'FFF0FDFA', text: 'FF115E59' },
+    '24': { hdr: 'FF9D174D', fill: 'FFFDF2F8', text: 'FF831843' }
+  };
+  const PM_STATUS_STYLE = {
+    overdue:  { fill: 'FFFFE4E6', text: 'FF9F1239', label: 'OVERDUE (TELAT)' },
+    due_soon: { fill: 'FFFEF3C7', text: 'FF92400E', label: 'SEGERA PM' },
+    ok:       { fill: 'FFDCFCE7', text: 'FF065F46', label: 'AMAN' }
+  };
+
+  function stylePmBanner(ws, colCount, title, subtitle) {
+    ws.mergeCells(1, 1, 1, colCount);
+    const r1 = ws.getRow(1);
+    r1.height = 30;
+    const c1 = r1.getCell(1);
+    c1.value = title;
+    c1.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+    c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF092B3A' } };
+    c1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+    ws.mergeCells(2, 1, 2, colCount);
+    const r2 = ws.getRow(2);
+    r2.height = 20;
+    const c2 = r2.getCell(1);
+    c2.value = subtitle;
+    c2.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FFC8E5E1' } };
+    c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF114B5F' } };
+    c2.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+    ws.addRow([]);
   }
 
-  $('exportSchedulesBtn').addEventListener('click', () => {
-    const list = getFilteredSchedules();
-    exportTableExcel('Jadwal PM', `Jadwal_PM_${BOOT.todayWib || 'export'}.xlsx`,
-      ['Line', 'Machine', 'Part', 'Interval (Hari)', 'PM Terakhir', 'Due Date', 'Sisa Hari', 'Status', 'Problem Daily Sejak PM', 'Catatan'],
-      list.map(s => ['Line ' + s.line, s.machine, s.part, s.intervalDays, s.lastPmDate, s.dueDate, s.daysRemaining, s.status === 'overdue' ? 'OVERDUE' : (s.status === 'due_soon' ? 'SEGERA PM' : 'AMAN'), s.problemsSincePm, s.notes])
-    );
-  });
+  function stylePmSectionTitle(ws, colCount, text) {
+    const r = ws.addRow([text]);
+    ws.mergeCells(r.number, 1, r.number, colCount);
+    r.height = 24;
+    const cell = r.getCell(1);
+    cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF092B3A' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD7ECEA' } };
+    cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+    cell.border = PM_EXCEL_BORDER;
+    return r;
+  }
 
-  $('exportLogsBtn').addEventListener('click', () => {
-    const logs = BOOT.logs || [];
-    exportTableExcel('Riwayat PM', `Riwayat_PM_${BOOT.todayWib || 'export'}.xlsx`,
-      ['Tanggal Selesai', 'Line', 'Machine', 'Part', 'Shift', 'Teknisi', 'Due Date Berikutnya', 'Catatan'],
-      logs.map(l => [l.doneDate, 'Line ' + l.line, l.machine, l.part, l.shift, l.technician, l.nextDueDate, l.notes])
-    );
-  });
+  function stylePmTableHeader(row, bgHex) {
+    row.height = 24;
+    row.eachCell((cell) => {
+      cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgHex || 'FF0F766E' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      cell.border = PM_EXCEL_BORDER;
+    });
+  }
 
-  $('syncDailyPmBtn').addEventListener('click', async () => {
-    const btn = $('syncDailyPmBtn');
-    btn.disabled = true;
-    btn.textContent = 'Menyinkronkan…';
+  async function exportFullPmExcel(filePrefix) {
+    if (typeof ExcelJS === 'undefined') { showToast('Library ExcelJS belum dimuat.'); return; }
+    try {
+      const wb = new ExcelJS.Workbook();
+      wb.creator = 'PT KCI Inspection Workspace';
+      wb.created = new Date();
+      const todayLbl = fmtDateId(BOOT.todayWib);
+      const scheds = BOOT.schedules || [];
+      const logs = BOOT.logs || [];
+      const c = BOOT.counts || { total: scheds.length, overdue: 0, dueSoon: 0, ok: 0 };
+      const compliance = c.total ? ((c.total - c.overdue) / c.total) : 1;
+
+      // ==========================================================
+      // SHEET 1: RINGKASAN & ANALISA PM
+      // ==========================================================
+      const wsSum = wb.addWorksheet('Ringkasan & Analisa');
+      stylePmBanner(
+        wsSum, 7,
+        'LAPORAN ANALISA PLAN MAINTENANCE (PM) — PT KCI',
+        `Tanggal Export: ${todayLbl} · Total Jadwal: ${c.total} Item · Overdue: ${c.overdue} · Segera PM: ${c.dueSoon} · Aman: ${c.ok} · Compliance: ${(compliance * 100).toFixed(1)}%`
+      );
+
+      stylePmSectionTitle(wsSum, 7, '1. RINGKASAN STATUS PM KESELURUHAN');
+      stylePmTableHeader(wsSum.addRow(['Indikator', 'Jumlah', 'Persentase', 'Status / Keterangan', '', '', '']), 'FF0F766E');
+      wsSum.mergeCells(wsSum.lastRow.number, 4, wsSum.lastRow.number, 7);
+
+      const kpiRows = [
+        ['Overdue (Lewat Due Date)', c.overdue, c.total ? c.overdue / c.total : 0, 'Prioritas tertinggi — segera lakukan PM', 'FFFFE4E6', 'FF9F1239'],
+        ['Segera PM (≤ Lead Time)', c.dueSoon, c.total ? c.dueSoon / c.total : 0, 'Masuk masa peringatan — jadwalkan pengerjaan', 'FFFEF3C7', 'FF92400E'],
+        ['Status Aman', c.ok, c.total ? c.ok / c.total : 0, 'Siklus masih aman jauh dari jatuh tempo', 'FFDCFCE7', 'FF065F46'],
+        ['Total Jadwal PM Terdaftar', c.total, 1, `Compliance PM (Tidak Overdue): ${(compliance * 100).toFixed(1)}%`, 'FFF1F5F9', 'FF0E2430'],
+        ['Total Riwayat PM Selesai', logs.length, null, 'Total catatan realisasi PM (Manual + Auto Daily Report)', 'FFEEF2FF', 'FF3730A3']
+      ];
+      kpiRows.forEach(([lbl, val, pct, note, bg, fg]) => {
+        const r = wsSum.addRow([lbl, val, pct == null ? '—' : pct, note, '', '', '']);
+        wsSum.mergeCells(r.number, 4, r.number, 7);
+        r.height = 22;
+        for (let col = 1; col <= 7; col++) {
+          const cell = r.getCell(col);
+          cell.border = PM_EXCEL_BORDER;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+          cell.font = { name: 'Calibri', size: 10, bold: col <= 3, color: { argb: fg } };
+          cell.alignment = { vertical: 'middle', horizontal: col === 1 || col >= 4 ? 'left' : 'center' };
+          if (col === 2) cell.numFmt = '#,##0';
+          if (col === 3 && typeof pct === 'number') cell.numFmt = '0.0%';
+        }
+      });
+
+      wsSum.addRow([]);
+      stylePmSectionTitle(wsSum, 7, '2. ANALISA KEPATUHAN PM PER LINE (LINE 11 – LINE 24)');
+      stylePmTableHeader(wsSum.addRow(['Line', 'Total Item', 'Overdue (Merah)', 'Segera PM (Kuning)', 'Aman (Hijau)', '% On-Time', 'Problem Daily Sejak PM']), 'FF137C9B');
+
+      const lineOrder = ['11', '12', '14', '21', '22', '24'];
+      lineOrder.forEach((ln) => {
+        const ls = scheds.filter(s => String(s.line) === ln);
+        const ov = ls.filter(s => s.status === 'overdue').length;
+        const sn = ls.filter(s => s.status === 'due_soon').length;
+        const ok = ls.filter(s => s.status === 'ok').length;
+        const prob = ls.reduce((a, b) => a + (Number(b.problemsSincePm) || 0), 0);
+        const onTime = ls.length ? (ls.length - ov) / ls.length : 1;
+        const pal = PM_LINE_COLORS_EX[ln] || { fill: 'FFFFFFFF', text: 'FF0E2430' };
+        const r = wsSum.addRow(['Line ' + ln, ls.length, ov, sn, ok, ls.length ? onTime : '—', prob]);
+        r.height = 21;
+        for (let col = 1; col <= 7; col++) {
+          const cell = r.getCell(col);
+          cell.border = PM_EXCEL_BORDER;
+          cell.alignment = { vertical: 'middle', horizontal: col === 1 ? 'left' : 'center' };
+          if (col === 3 && ov > 0) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE4E6' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF9F1239' } };
+          } else if (col === 4 && sn > 0) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
+          } else if (col === 5 && ok > 0) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF065F46' } };
+          } else if (col === 6 && typeof cell.value === 'number') {
+            const st = onTime >= 0.9 ? PM_STATUS_STYLE.ok : (onTime >= 0.7 ? PM_STATUS_STYLE.due_soon : PM_STATUS_STYLE.overdue);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: st.fill } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: st.text } };
+            cell.numFmt = '0.0%';
+          } else {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: pal.fill } };
+            cell.font = { name: 'Calibri', size: 10, bold: col === 1, color: { argb: col === 1 ? pal.text : 'FF0E2430' } };
+          }
+          if ([2, 3, 4, 5, 7].includes(col)) cell.numFmt = '#,##0';
+        }
+      });
+
+      wsSum.addRow([]);
+      stylePmSectionTitle(wsSum, 7, '3. ANALISA PER PART (URUT PRIORITAS OVERDUE & PROBLEM)');
+      stylePmTableHeader(wsSum.addRow(['Master Part', 'Mesin Terjadwal', 'Overdue (Merah)', 'Segera PM (Kuning)', 'Aman (Hijau)', '% On-Time', 'Problem Daily']), 'FF0B4F6C');
+
+      const byPart = {};
+      scheds.forEach(s => {
+        const p = String(s.part || '').trim().toUpperCase();
+        if (!byPart[p]) byPart[p] = { part: p, total: 0, ov: 0, sn: 0, ok: 0, prob: 0 };
+        byPart[p].total++;
+        if (s.status === 'overdue') byPart[p].ov++;
+        else if (s.status === 'due_soon') byPart[p].sn++;
+        else byPart[p].ok++;
+        byPart[p].prob += Number(s.problemsSincePm) || 0;
+      });
+      Object.values(byPart).sort((a, b) => b.ov - a.ov || b.sn - a.sn || b.prob - a.prob || a.part.localeCompare(b.part)).forEach((p, idx) => {
+        const onTime = p.total ? (p.total - p.ov) / p.total : 1;
+        const r = wsSum.addRow([p.part, p.total, p.ov, p.sn, p.ok, onTime, p.prob]);
+        r.height = 20;
+        const zBg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF6FAFA';
+        for (let col = 1; col <= 7; col++) {
+          const cell = r.getCell(col);
+          cell.border = PM_EXCEL_BORDER;
+          cell.alignment = { vertical: 'middle', horizontal: col === 1 ? 'left' : 'center' };
+          if (col === 3 && p.ov > 0) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE4E6' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF9F1239' } };
+          } else if (col === 4 && p.sn > 0) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
+          } else if (col === 5 && p.ok > 0) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF065F46' } };
+          } else if (col === 6) {
+            const st = onTime >= 0.9 ? PM_STATUS_STYLE.ok : (onTime >= 0.7 ? PM_STATUS_STYLE.due_soon : PM_STATUS_STYLE.overdue);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: st.fill } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: st.text } };
+            cell.numFmt = '0.0%';
+          } else {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: zBg } };
+            cell.font = { name: 'Calibri', size: 10, bold: col === 1, color: { argb: 'FF0E2430' } };
+          }
+          if ([2, 3, 4, 5, 7].includes(col)) cell.numFmt = '#,##0';
+        }
+      });
+      wsSum.columns = [{ width: 26 }, { width: 16 }, { width: 17 }, { width: 19 }, { width: 15 }, { width: 14 }, { width: 22 }];
+
+      // ==========================================================
+      // SHEET 2: MATRIKS DUE DATE PM (SAMA DENGAN DASHBOARD)
+      // ==========================================================
+      const lineCols = [];
+      lineOrder.forEach(ln => {
+        const machs = (BOOT.lines && BOOT.lines[ln]) ? BOOT.lines[ln].filter(m => !/^ICK/i.test(m)) : [];
+        if (machs.length) lineCols.push({ line: ln, machines: machs });
+      });
+      const totalMatrixCols = 1 + lineCols.reduce((s, lc) => s + lc.machines.length, 0);
+      const wsMx = wb.addWorksheet('Matriks Due Date PM', { views: [{ state: 'frozen', xSplit: 1, ySplit: 6 }] });
+      stylePmBanner(
+        wsMx, totalMatrixCols,
+        'MATRIKS DUE DATE PLAN MAINTENANCE — LINE 11 s/d LINE 24',
+        `Tanggal Export: ${todayLbl} · Warna Sel: MERAH = Overdue/Telat | KUNING = Segera PM | HIJAU = Aman | ABU = Belum Dijadwalkan`
+      );
+
+      // Legend Row (Row 4)
+      const legRow = wsMx.getRow(4);
+      legRow.height = 20;
+      const setLeg = (cIdx, txt, bg, fg) => {
+        const cell = legRow.getCell(cIdx);
+        cell.value = txt;
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+        cell.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: fg } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        cell.border = PM_EXCEL_BORDER;
+      };
+      setLeg(1, 'KETERANGAN WARNA:', 'FF092B3A', 'FFFFFFFF');
+      wsMx.mergeCells(4, 2, 4, 4); setLeg(2, 'OVERDUE / TELAT', 'FFFFE4E6', 'FF9F1239');
+      wsMx.mergeCells(4, 5, 4, 7); setLeg(5, 'SEGERA PM', 'FFFEF3C7', 'FF92400E');
+      wsMx.mergeCells(4, 8, 4, 10); setLeg(8, 'AMAN', 'FFDCFCE7', 'FF065F46');
+      wsMx.mergeCells(4, 11, 4, 13); setLeg(11, 'BELUM DIJADWALKAN', 'FFF8FAFC', 'FF64748B');
+
+      // 2-Row Matrix Header (Row 5 = Line, Row 6 = Machine)
+      const rLine = wsMx.getRow(5); rLine.height = 22;
+      const rMach = wsMx.getRow(6); rMach.height = 20;
+      wsMx.mergeCells(5, 1, 6, 1);
+      const partHdr = rLine.getCell(1);
+      partHdr.value = 'MASTER PART PM';
+      partHdr.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+      partHdr.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B2833' } };
+      partHdr.alignment = { vertical: 'middle', horizontal: 'center' };
+      partHdr.border = PM_EXCEL_BORDER;
+      rMach.getCell(1).border = PM_EXCEL_BORDER;
+
+      let colCursor = 2;
+      lineCols.forEach(lc => {
+        const pal = PM_LINE_COLORS_EX[lc.line] || { hdr: 'FF334155', fill: 'FFF4F9F8', text: 'FF0E2430' };
+        const startC = colCursor;
+        const endC = colCursor + lc.machines.length - 1;
+        if (endC > startC) wsMx.mergeCells(5, startC, 5, endC);
+        const lCell = rLine.getCell(startC);
+        lCell.value = 'Line ' + lc.line;
+        lCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        lCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: pal.hdr } };
+        lCell.alignment = { vertical: 'middle', horizontal: 'center' };
+        for (let k = startC; k <= endC; k++) rLine.getCell(k).border = PM_EXCEL_BORDER;
+
+        lc.machines.forEach((m, idx) => {
+          const mCell = rMach.getCell(startC + idx);
+          mCell.value = m;
+          mCell.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: pal.text } };
+          mCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: pal.fill } };
+          mCell.alignment = { vertical: 'middle', horizontal: 'center' };
+          mCell.border = PM_EXCEL_BORDER;
+        });
+        colCursor = endC + 1;
+      });
+
+      const schedMap = {};
+      scheds.forEach(s => {
+        let pKey = String(s.part || '').trim().toUpperCase();
+        let mKey = String(s.machine || '').trim().toUpperCase();
+        const pIck = pKey.match(/^ICK\s*([1-6])$/i);
+        const mIck = mKey.match(/^ICK\s*([1-6])$/i);
+        if (pIck) { pKey = 'ICK'; if (!mKey || mIck) mKey = 'FP' + pIck[1]; }
+        else if (mIck) { mKey = 'FP' + mIck[1]; }
+        const k = `${pKey}|${String(s.line).trim().toUpperCase()}|${mKey}`;
+        if (!schedMap[k] || s.dueDate < schedMap[k].dueDate) schedMap[k] = s;
+      });
+
+      const matrixParts = [...new Set((BOOT.allParts || []).map(p => /^ICK\s*[1-6]$/i.test(String(p).trim()) ? 'ICK' : String(p).trim()))];
+      matrixParts.forEach((part, rIdx) => {
+        const row = wsMx.getRow(7 + rIdx);
+        row.height = 28;
+        const pCell = row.getCell(1);
+        pCell.value = part;
+        pCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0E2430' } };
+        pCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rIdx % 2 === 0 ? 'FFFFFFFF' : 'FFF6FAFA' } };
+        pCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        pCell.border = PM_EXCEL_BORDER;
+
+        let cPtr = 2;
+        const pUp = part.trim().toUpperCase();
+        lineCols.forEach(lc => {
+          lc.machines.forEach(m => {
+            const cell = row.getCell(cPtr++);
+            cell.border = PM_EXCEL_BORDER;
+            const s = schedMap[`${pUp}|${lc.line.toUpperCase()}|${m.toUpperCase()}`];
+            if (!s) {
+              cell.value = '—';
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+              cell.font = { name: 'Calibri', size: 9, color: { argb: 'FFCBD5E1' } };
+              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            } else {
+              const st = PM_STATUS_STYLE[s.status] || PM_STATUS_STYLE.ok;
+              const sub = s.daysRemaining < 0 ? `Telat ${Math.abs(s.daysRemaining)}h` : (s.daysRemaining === 0 ? 'Hari ini' : (s.status === 'due_soon' ? `H-${s.daysRemaining}` : 'Aman'));
+              cell.value = `${fmtShortDue(s.dueDate)}\n${sub}`;
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: st.fill } };
+              cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: st.text } };
+              cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            }
+          });
+        });
+      });
+
+      wsMx.getColumn(1).width = 24;
+      for (let i = 2; i <= totalMatrixCols; i++) wsMx.getColumn(i).width = 11.5;
+
+      // ==========================================================
+      // SHEET 3: DAFTAR JADWAL PM
+      // ==========================================================
+      const wsSched = wb.addWorksheet('Daftar Jadwal PM', { views: [{ state: 'frozen', ySplit: 4 }] });
+      stylePmBanner(
+        wsSched, 12,
+        'DAFTAR JADWAL PREVENTIVE MAINTENANCE (PM)',
+        `Diurutkan berdasarkan Due Date terdekat · Total ${scheds.length} jadwal aktif`
+      );
+      stylePmTableHeader(wsSched.addRow(['No', 'Line', 'Machine', 'Part', 'Interval (Hr)', 'Lead (H-)', 'PM Terakhir', 'Due Date', 'Sisa Hari', 'Umur (%)', 'Status', 'Problem Daily']), 'FF0F766E');
+
+      scheds.forEach((s, idx) => {
+        const st = PM_STATUS_STYLE[s.status] || PM_STATUS_STYLE.ok;
+        const pal = PM_LINE_COLORS_EX[String(s.line)] || { fill: idx % 2 === 0 ? 'FFFFFFFF' : 'FFF6FAFA', text: 'FF0E2430' };
+        const r = wsSched.addRow([
+          idx + 1, 'Line ' + s.line, s.machine, s.part, s.intervalDays, s.leadDays,
+          fmtDateId(s.lastPmDate), fmtDateId(s.dueDate), s.daysRemaining, s.progressPct / 100, st.label, s.problemsSincePm
+        ]);
+        r.height = 21;
+        for (let col = 1; col <= 12; col++) {
+          const cell = r.getCell(col);
+          cell.border = PM_EXCEL_BORDER;
+          cell.alignment = { vertical: 'middle', horizontal: col === 4 ? 'left' : 'center' };
+          if (col === 8 || col === 9 || col === 11) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: st.fill } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: st.text } };
+          } else {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: col <= 3 ? pal.fill : (idx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FBFA') } };
+            cell.font = { name: 'Calibri', size: 10, bold: col === 2 || col === 4, color: { argb: col === 2 ? pal.text : 'FF0E2430' } };
+          }
+          if (col === 10) cell.numFmt = '0%';
+          if ([1, 5, 6, 9, 12].includes(col)) cell.numFmt = '#,##0';
+        }
+      });
+      wsSched.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4, column: 12 } };
+      wsSched.columns = [
+        { width: 6 }, { width: 11 }, { width: 11 }, { width: 24 }, { width: 12 }, { width: 10 },
+        { width: 15 }, { width: 15 }, { width: 11 }, { width: 11 }, { width: 18 }, { width: 14 }
+      ];
+
+      // ==========================================================
+      // SHEET 4: RIWAYAT PELAKSANAAN PM
+      // ==========================================================
+      const wsLog = wb.addWorksheet('Riwayat Pelaksanaan PM', { views: [{ state: 'frozen', ySplit: 4 }] });
+      stylePmBanner(
+        wsLog, 9,
+        'RIWAYAT PELAKSANAAN PLAN MAINTENANCE (PM)',
+        `Total ${logs.length} catatan pengerjaan PM (Manual & Otomatis dari Daily Report Ganti Part: YES)`
+      );
+      stylePmTableHeader(wsLog.addRow(['No', 'Tanggal Selesai', 'Line', 'Machine', 'Part', 'Shift', 'Teknisi / PIC', 'Due Date Berikutnya', 'Catatan']), 'FF0B4F6C');
+
+      logs.forEach((l, idx) => {
+        const pal = PM_LINE_COLORS_EX[String(l.line)] || { fill: 'FFFFFFFF', text: 'FF0E2430' };
+        const isAuto = String(l.technician || '').toLowerCase().includes('auto');
+        const r = wsLog.addRow([
+          idx + 1, fmtDateId(l.doneDate), 'Line ' + l.line, l.machine, l.part,
+          l.shift || '—', l.technician || '—', fmtDateId(l.nextDueDate), l.notes || '—'
+        ]);
+        r.height = 22;
+        for (let col = 1; col <= 9; col++) {
+          const cell = r.getCell(col);
+          cell.border = PM_EXCEL_BORDER;
+          cell.alignment = { vertical: 'middle', horizontal: (col === 5 || col === 9) ? 'left' : 'center', wrapText: col === 9 };
+          if (col === 7) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isAuto ? 'FFEFF6FF' : 'FFECFDF5' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: isAuto ? 'FF1D4ED8' : 'FF047857' } };
+          } else if (col === 8) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF065F46' } };
+          } else {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: col <= 4 ? pal.fill : (idx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FBFA') } };
+            cell.font = { name: 'Calibri', size: 10, bold: col === 2 || col === 3 || col === 5, color: { argb: col === 3 ? pal.text : 'FF0E2430' } };
+          }
+        }
+      });
+      wsLog.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4, column: 9 } };
+      wsLog.columns = [
+        { width: 6 }, { width: 16 }, { width: 11 }, { width: 11 }, { width: 24 },
+        { width: 10 }, { width: 20 }, { width: 19 }, { width: 38 }
+      ];
+
+      const fileName = `${filePrefix || 'Plan_Maintenance_Report'}_${BOOT.todayWib || 'export'}.xlsx`;
+      const buf = await wb.xlsx.writeBuffer();
+      const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('Laporan Excel lengkap (' + fileName + ') berhasil diunduh.');
+    } catch (err) {
+      showToast('Gagal membuat Excel: ' + (err.message || err));
+    }
+  }
+
+  if ($('exportDashExcelBtn')) $('exportDashExcelBtn').addEventListener('click', () => exportFullPmExcel('Plan_Maintenance_Lengkap'));
+  $('exportSchedulesBtn').addEventListener('click', () => exportFullPmExcel('Jadwal_PM_Lengkap'));
+  $('exportLogsBtn').addEventListener('click', () => exportFullPmExcel('Riwayat_PM_Lengkap'));
+
+  async function runSyncDailyPm(triggerBtn, origLabel) {
+    const btns = [$('syncDailyDashBtn'), $('syncDailyPmBtn')].filter(Boolean);
+    btns.forEach(b => { b.disabled = true; });
+    if (triggerBtn) triggerBtn.textContent = 'Menyinkronkan…';
     try {
       const res = await api('syncPmFromDailyHistory');
       showToast(`Sinkron selesai: ${res.created || 0} jadwal baru, ${res.updated || 0} due date direset.`);
@@ -1524,10 +1935,13 @@
     } catch (err) {
       showToast('Gagal sinkron: ' + (err.message || err));
     } finally {
-      btn.disabled = false;
-      btn.textContent = '🔄 Sinkron Daily Report (Ganti Part: YES)';
+      btns.forEach(b => { b.disabled = false; });
+      if ($('syncDailyDashBtn')) $('syncDailyDashBtn').textContent = '🔄 Sinkron Daily Report';
+      if ($('syncDailyPmBtn')) $('syncDailyPmBtn').textContent = '🔄 Sinkron Daily Report (Ganti Part: YES)';
     }
-  });
+  }
+  if ($('syncDailyDashBtn')) $('syncDailyDashBtn').addEventListener('click', () => runSyncDailyPm($('syncDailyDashBtn')));
+  $('syncDailyPmBtn').addEventListener('click', () => runSyncDailyPm($('syncDailyPmBtn')));
 
   window.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'REFRESH_PM') refreshBootstrap();
