@@ -973,7 +973,14 @@
           <div class="download-range">
             <div class="control"><label for="downloadStart">Dari Tanggal</label><input id="downloadStart" type="date"></div>
             <div class="control"><label for="downloadEnd">Sampai Tanggal</label><input id="downloadEnd" type="date"></div>
-            <div class="control"><label for="downloadShotShift">Batas Shift Screenshot 23 HTML</label>
+            <div class="control"><label for="downloadLineMode">Mode Line / Mesin</label>
+              <select id="downloadLineMode">
+                <option value="ALL" selected>All MC Run (MC 11–24)</option>
+                <option value="DJ1_OFF">DJ1 Off (Hanya MC 21, 22, 24)</option>
+                <option value="DJ2_OFF">DJ2 Off (Hanya MC 11, 12, 14)</option>
+              </select>
+            </div>
+            <div class="control"><label for="downloadShotShift">Batas Shift Screenshot HTML</label>
               <select id="downloadShotShift">
                 <option value="SHIFT_1" selected>Shift Pagi (07:00 – 15:00)</option>
                 <option value="SHIFT_2">Shift Sore (15:00 – 23:00)</option>
@@ -1325,6 +1332,12 @@
       if(span>30){setStatus('downloadStatus','Rentang maksimal 30 hari.','error');return;}
 
       const cutoffShiftCode = $('downloadShotShift') ? $('downloadShotShift').value : 'SHIFT_1';
+      const lineModeVal = $('downloadLineMode') ? $('downloadLineMode').value : 'ALL';
+      const modeCfg = lineModeVal === 'DJ1_OFF'
+        ? { mode:'DJ1_OFF', label:'DJ1 Off', lines:['21','22','24'], djCodes:['DJ21','DJ22','DJ24'] }
+        : lineModeVal === 'DJ2_OFF'
+          ? { mode:'DJ2_OFF', label:'DJ2 Off', lines:['11','12','14'], djCodes:['DJ11','DJ12','DJ14'] }
+          : { mode:'ALL', label:'All MC Run', lines:['11','12','14','21','22','24'], djCodes:['DJ11','DJ12','DJ14','DJ21','DJ22','DJ24'] };
       const showBanner = $('showBannerCheckbox') ? $('showBannerCheckbox').checked : true;
       const urls = getCleanUrls();
 
@@ -1354,37 +1367,44 @@
 
       try {
         // TAHAP 1: Buat Dokumen Grafik dasar di server
-        updateProg(8, 'Tahap 1/4: Membuat Grafik Success Rate…', 'Menyusun grafik gabungan & tren harian Line 11, 12, 14, 21, 22, 24.');
+        updateProg(8, 'Tahap 1/4: Membuat Grafik Success Rate (' + modeCfg.label + ')…', 'Menyusun grafik gabungan & tren harian Line ' + modeCfg.lines.join(', ') + '.');
         const baseDocxResult = await new Promise((resolve, reject) => {
           google.script.run
             .withSuccessHandler(resolve)
             .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))))
-            .createSuccessRateDocx(startDate, endDate);
+            .createSuccessRateDocx(startDate, endDate, modeCfg.mode);
         });
 
-        // TAHAP 2: Ambil 6 Screenshot Monitoring Integrity (DJ11, DJ12, DJ14, DJ21, DJ22, DJ24)
-        updateProg(22, 'Tahap 2/4: Mengambil 6 Screenshot Monitoring Integrity (DJ11–DJ24)…', 'Berpindah ke tab Ignition (10.72.9.21:8088) dan memotret DJ11, DJ12, DJ14, DJ21, DJ22, DJ24.');
+        // TAHAP 2: Ambil Screenshot Monitoring Integrity sesuai Mode Line
+        const djListLabel = modeCfg.djCodes.join(', ');
+        updateProg(22, 'Tahap 2/4: Mengambil ' + modeCfg.djCodes.length + ' Screenshot Monitoring Integrity…', 'Berpindah ke tab Ignition (10.72.9.21:8088) dan memotret ' + djListLabel + '.');
         let ignitionShots = [];
         try {
           ignitionShots = await captureIgnitionForDocx((msg) => {
-            updateProg(32, 'Tahap 2/4: Mengambil 6 Screenshot Monitoring Integrity…', msg);
-          });
+            updateProg(32, 'Tahap 2/4: Mengambil ' + modeCfg.djCodes.length + ' Screenshot Monitoring Integrity…', msg);
+          }, modeCfg.djCodes);
           ignitionShots.forEach((shot) => appendDocxPreviewThumb('Integrity ' + shot.lineCode, shot.dataUrl));
         } catch (ignErr) {
           const keepGoing = window.confirm(
-            '⚠️ Screenshot Monitoring Integrity (6 SS DJ11–DJ24) belum berhasil diambil:\n' +
+            '⚠️ Screenshot Monitoring Integrity (' + modeCfg.djCodes.length + ' SS: ' + djListLabel + ') belum berhasil diambil:\n' +
             (ignErr.message || String(ignErr)) +
             '\n\nPastikan tab Ignition (http://10.72.9.21:8088/data/perspective/client/PTKCI/ce/insp-integ-monitoring) sudah dibuka & login, serta Ekstensi Browser aktif.\n\n' +
-            'Klik OK jika ingin tetap melanjutkan ke 23 Screenshot HTML Mesin & membuat Word, atau Cancel untuk membatalkan.'
+            'Klik OK jika ingin tetap melanjutkan ke Screenshot CID Test & membuat Word, atau Cancel untuk membatalkan.'
           );
           if (!keepGoing) {
             throw new Error('Pembuatan dokumen dibatalkan. Silakan buka tab Monitoring Integrity terlebih dahulu.');
           }
         }
 
-        // TAHAP 3: Ambil Screenshot CID Test Mesin (Default 2 FP per mesin: FP1 & FP2)
-        const filteredShotUrls = urls.filter((u) => /#FP\s*[12]\b/i.test(u));
-        const shotUrls = filteredShotUrls.length ? filteredShotUrls : urls;
+        // TAHAP 3: Ambil Screenshot CID Test Mesin (Hanya Line aktif sesuai Mode, Default 2 FP per mesin: FP1 & FP2)
+        const modeFilteredUrls = urls.filter((u) => {
+          const ipMatch = String(u || '').match(/https?:\/\/([^\/:]+)/i);
+          const ip = ipMatch ? ipMatch[1] : '';
+          const lineNum = resolveLineNumber(ip, u);
+          return modeCfg.lines.includes(String(lineNum));
+        });
+        const filteredShotUrls = modeFilteredUrls.filter((u) => /#FP\s*[12]\b/i.test(u));
+        const shotUrls = filteredShotUrls.length ? filteredShotUrls : modeFilteredUrls;
         const html23Shots = [];
         const htmlCache = {};
         for (let i = 0; i < shotUrls.length; i++) {
@@ -1419,11 +1439,12 @@
           }
         }
 
-        // TAHAP 4: Gabungkan Grafik + 6 SS Integrity + SS CID Test (Horizontal 2 per Halaman) ke dalam file Word (.docx)
-        updateProg(94, 'Tahap 4/4: Menyusun Dokumen Word (.docx)…', 'Memasukkan 6 Screenshot Integrity dan ' + html23Shots.length + ' Screenshot CID Test (2 horizontal per halaman).');
+        // TAHAP 4: Gabungkan Grafik + SS Integrity + SS CID Test (Horizontal 2 per Halaman) ke dalam file Word (.docx)
+        const expectedCharts = baseDocxResult.chartCount || (1 + modeCfg.lines.length);
+        updateProg(94, 'Tahap 4/4: Menyusun Dokumen Word (.docx)…', 'Memasukkan ' + ignitionShots.length + ' Screenshot Integrity dan ' + html23Shots.length + ' Screenshot CID Test (2 horizontal per halaman).');
         const finalBlob = await mergeScreenshotsIntoDocxBlob(
           baseDocxResult.base64,
-          baseDocxResult.chartCount || 7,
+          expectedCharts,
           ignitionShots,
           html23Shots
         );
@@ -1438,12 +1459,12 @@
         if (ignitionShots.length > 0 || html23Shots.length > 0) {
           previewWrap.style.display = 'block';
           $('docxShotPreviewSummary').textContent =
-            ignitionShots.length + ' Screenshot Monitoring Integrity (DJ11–DJ24) + ' +
-            html23Shots.length + ' Screenshot CID Test (FP1 & FP2 per mesin · 2 horizontal per halaman)';
+            ignitionShots.length + ' Screenshot Monitoring Integrity (' + djListLabel + ') + ' +
+            html23Shots.length + ' Screenshot CID Test (FP1 & FP2 · ' + modeCfg.label + ')';
         }
 
-        updateProg(100, 'Selesai! Dokumen Word siap diunduh.', 'Berisi 7 Grafik + ' + ignitionShots.length + ' Screenshot Integrity + ' + html23Shots.length + ' Screenshot CID Test. Klik tombol "Unduh Word (.docx)" untuk mengunduh.');
-        setStatus('downloadStatus', 'Dokumen ' + baseDocxResult.name + ' berhasil dibuat lengkap dengan screenshot. Silakan klik tombol "Unduh Word (.docx)" untuk mengunduh.', 'success');
+        updateProg(100, 'Selesai! Dokumen Word siap diunduh.', 'Mode ' + modeCfg.label + ': ' + expectedCharts + ' Grafik + ' + ignitionShots.length + ' Screenshot Integrity + ' + html23Shots.length + ' Screenshot CID Test. Klik tombol "Unduh Word (.docx)" untuk mengunduh.');
+        setStatus('downloadStatus', 'Dokumen ' + baseDocxResult.name + ' (' + modeCfg.label + ') berhasil dibuat lengkap dengan screenshot. Silakan klik tombol "Unduh Word (.docx)" untuk mengunduh.', 'success');
       } catch (error) {
         setStatus('downloadStatus', error.message || String(error), 'error');
         progStep.textContent = 'Proses berhenti';
@@ -3421,13 +3442,16 @@
       });
     }
 
-    async function captureIgnitionForDocx(onProgress) {
+    async function captureIgnitionForDocx(onProgress, targetLines) {
+      const activeDjLines = Array.isArray(targetLines) && targetLines.length
+        ? targetLines
+        : ['DJ11', 'DJ12', 'DJ14', 'DJ21', 'DJ22', 'DJ24'];
       postToExtensionFrames({ source: 'GAS_WEBAPP_PAGE', type: 'PING_EXTENSION' });
       await new Promise((r) => setTimeout(r, 200));
       if (!extensionAvailable) {
         throw new Error('Ekstensi Browser belum terdeteksi. Pastikan GAS Local Intranet Bridge v1.6.7 aktif.');
       }
-      if (onProgress) onProgress('Memotret 6 Line Monitoring Integrity (DJ11 → DJ12 → DJ14 → DJ21 → DJ22 → DJ24)…');
+      if (onProgress) onProgress('Memotret ' + activeDjLines.length + ' Line Monitoring Integrity (' + activeDjLines.join(' → ') + ')…');
       const rawItems = await new Promise((resolve, reject) => {
         const reqId = 'ign_' + Date.now() + '_' + Math.random().toString(36).slice(2);
         pendingIgnitionResolvers[reqId] = { resolve, reject };
@@ -3435,13 +3459,13 @@
           source: 'GAS_WEBAPP_PAGE',
           type: 'CAPTURE_IGNITION_LINES',
           reqId: reqId,
-          lines: ['DJ11', 'DJ12', 'DJ14', 'DJ21', 'DJ22', 'DJ24'],
+          lines: activeDjLines,
           ignitionUrl: 'http://10.72.9.21:8088/data/perspective/client/PTKCI/ce/insp-integ-monitoring'
         });
         setTimeout(() => {
           if (pendingIgnitionResolvers[reqId]) {
             delete pendingIgnitionResolvers[reqId];
-            reject(new Error('Timeout (150 detik) saat memotret 6 Line Monitoring Integrity.'));
+            reject(new Error('Timeout (150 detik) saat memotret ' + activeDjLines.length + ' Line Monitoring Integrity.'));
           }
         }, 150000);
       });
