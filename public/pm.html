@@ -6,7 +6,6 @@
   <title>Plan Maintenance (PM) | PT KCI Inspection Workspace</title>
   <script>if(window.top!==window.self)document.documentElement.classList.add('in-workspace');</script>
   <script src="/pwa-bridge.js?v=10"></script>
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root{
       --bg:#f4f8f7;--surface:#ffffff;--ink:#0e2430;--muted:#647b85;--line:#dce7e5;
@@ -1179,12 +1178,30 @@
     $('completeDialog').showModal();
   }
 
+  const PM_CACHE_KEY = 'kci_pm_boot_cache_v1';
+  function hydrateFromCache() {
+    try {
+      const raw = localStorage.getItem(PM_CACHE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.schedules)) {
+        BOOT = parsed;
+        renderAll();
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   async function refreshBootstrap() {
     try {
       BOOT = await api('getPmBootstrapData');
+      try { localStorage.setItem(PM_CACHE_KEY, JSON.stringify(BOOT)); } catch (e) {}
       renderAll();
     } catch (err) {
-      $('scheduleTbody').innerHTML = `<tr><td colspan="8" class="empty" style="color:#be123c">Gagal memuat data PM: ${esc(err.message || err)}</td></tr>`;
+      if (!BOOT || !BOOT.schedules || !BOOT.schedules.length) {
+        $('scheduleTbody').innerHTML = `<tr><td colspan="8" class="empty" style="color:#be123c">Gagal memuat data PM: ${esc(err.message || err)}</td></tr>`;
+      }
     }
   }
 
@@ -1574,8 +1591,26 @@
     });
   }
 
+  let _excelJsLoading = null;
+  function ensureExcelJsLoaded() {
+    if (typeof ExcelJS !== 'undefined') return Promise.resolve();
+    if (_excelJsLoading) return _excelJsLoading;
+    _excelJsLoading = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => { _excelJsLoading = null; reject(new Error('Gagal memuat library ExcelJS.')); };
+      document.head.appendChild(s);
+    });
+    return _excelJsLoading;
+  }
+
   async function exportFullPmExcel(filePrefix) {
-    if (typeof ExcelJS === 'undefined') { showToast('Library ExcelJS belum dimuat.'); return; }
+    if (typeof ExcelJS === 'undefined') {
+      showToast('Menyiapkan library Excel…');
+      try { await ensureExcelJsLoaded(); } catch (e) { showToast(e.message || 'Library ExcelJS gagal dimuat.'); return; }
+    }
     try {
       const wb = new ExcelJS.Workbook();
       wb.creator = 'PT KCI Inspection Workspace';
@@ -1947,6 +1982,7 @@
     if (e.data && e.data.type === 'REFRESH_PM') refreshBootstrap();
   });
 
+  hydrateFromCache();
   refreshBootstrap();
 })();
 </script>
