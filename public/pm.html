@@ -752,9 +752,8 @@
         <div class="panel-head">
           <div>
             <h3>Tambah Part Baru</h3>
-            <p class="panel-sub">Tambahkan part baru beserta interval PM default-nya (mis. 150, 180, 365 hari). Perubahan di sini tidak mengubah Daily Report.</p>
+            <p class="panel-sub">Tambahkan part baru beserta kategori dan Max Age default-nya (mis. 150, 180, 365 hari). Perubahan di sini tidak mengubah Daily Report.</p>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="resetDefaultPartsBtn" title="Tambahkan kembali part default dari Daily Report yang terhapus">↺ Muat Ulang Default Daily Report</button>
         </div>
         <div class="filter-bar">
           <input type="text" id="newCustomPartName" placeholder="Nama Part baru (contoh: SENSOR LASER, BEARING TURRET)" style="min-width:200px;flex:1">
@@ -2630,24 +2629,6 @@
       $('editPartStatus').className = 'status-msg err';
     } finally {
       $('saveEditPartBtn').disabled = false;
-    }
-  });
-
-  if ($('resetDefaultPartsBtn')) $('resetDefaultPartsBtn').addEventListener('click', async () => {
-    const ok = await showPmConfirm({
-      eyebrow: 'MASTER PART DEFAULT',
-      title: 'Muat ulang part default?',
-      message: 'Tambahkan kembali part default dari Daily Report yang belum ada di daftar Master Part PM?',
-      confirmLabel: 'Ya, Muat Ulang',
-      danger: false
-    });
-    if (!ok) return;
-    try {
-      await api('resetPmDefaultParts');
-      showToast('Part default dari Daily Report berhasil dimuat ulang.');
-      await refreshBootstrap();
-    } catch (err) {
-      showToast('Gagal memuat default: ' + (err.message || err));
     }
   });
 
