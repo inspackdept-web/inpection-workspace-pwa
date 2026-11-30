@@ -205,20 +205,47 @@
     .pm-matrix th,.pm-matrix td{border-right:1px solid #e6efed;border-bottom:1px solid #e6efed;padding:0;text-align:center}
     .pm-matrix thead th{position:sticky;z-index:3;background:#f1f7f6;font-weight:850}
     .pm-matrix thead tr:first-child th{top:0;padding:7px 8px;font-size:11px;letter-spacing:.04em;color:#fff;border-bottom:1px solid rgba(255,255,255,.22)}
-    .pm-matrix thead tr:nth-child(2) th{top:31px;padding:6px 5px;font-size:10.5px;color:#274652;background:#f4f9f8;min-width:74px;border-bottom:2px solid #cbdcd9}
-    .pm-matrix th.mx-part-col,.pm-matrix td.mx-part-col{position:sticky;left:0;z-index:4;min-width:168px;max-width:210px;text-align:left;padding:7px 11px;background:#fff;border-right:2px solid #cbdcd9;font-weight:800;color:#0e2430;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .pm-matrix thead th.mx-part-col{z-index:6;background:#0b2833!important;color:#fff!important;vertical-align:middle}
+    .pm-matrix thead tr:nth-child(2) th{top:30px;padding:5px 6px;font-size:10.5px;color:#183743;background:#eaf3f1;border-bottom:1px solid #cfe0dd;border-right:2px solid #cbdcd9}
+    .pm-matrix thead tr:nth-child(3) th{top:55px;padding:4px 5px;font-size:9.5px;letter-spacing:.03em;color:#526b75;background:#f7fbfa;border-bottom:2px solid #cbdcd9;white-space:nowrap}
+    .pm-matrix thead tr:nth-child(3) th.mx-sub-date{min-width:74px}
+    .pm-matrix thead tr:nth-child(3) th.mx-sub-stat{min-width:80px;border-right:2px solid #cbdcd9}
+    .pm-matrix td.mx-td-stat{border-right:2px solid #cbdcd9}
+    .pm-matrix th.mx-cat-col,.pm-matrix td.mx-cat-col{position:sticky;left:0;z-index:4;width:96px;min-width:96px;max-width:96px;padding:6px 6px;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;border-right:1px solid #cbdcd9;vertical-align:middle}
+    .pm-matrix th.mx-part-col,.pm-matrix td.mx-part-col{position:sticky;left:96px;z-index:4;width:170px;min-width:170px;max-width:190px;text-align:left;padding:6px 10px;background:#fff;border-right:1px solid #cbdcd9;font-weight:800;color:#0e2430;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pm-matrix th.mx-age-col,.pm-matrix td.mx-age-col{position:sticky;left:266px;z-index:4;width:78px;min-width:78px;max-width:78px;background:#fff;border-right:2px solid #9cb8b3;padding:0}
+    .pm-matrix thead th.mx-cat-col,.pm-matrix thead th.mx-part-col,.pm-matrix thead th.mx-age-col{z-index:7;background:#0b2833!important;color:#fff!important;vertical-align:middle}
+    .mx-cat-Mechanical{background:#e0f2fe!important;color:#0369a1!important}
+    .mx-cat-Electrical{background:#fef3c7!important;color:#b45309!important}
+    .mx-cat-IPS{background:#ede9fe!important;color:#6d28d9!important}
+    .mx-age-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:42px;padding:4px 6px;border:0;background:#f8fbfa;color:#0e2430;cursor:pointer;font-family:inherit;transition:background .14s ease,color .14s ease}
+    .mx-age-btn:hover{background:#dff5ef;color:#0f766e}
+    .mx-age-val{font-size:11.5px;font-weight:850;font-variant-numeric:tabular-nums}
+    .mx-age-hint{font-size:9px;font-weight:700;color:#647b85}
+    .mx-age-btn:hover .mx-age-hint{color:#0f766e}
     .mx-line-11{background:#6d28d9!important}.mx-line-12{background:#0e7490!important}.mx-line-14{background:#d97706!important}.mx-line-21{background:#4338ca!important}.mx-line-22{background:#0f766e!important}.mx-line-24{background:#9d174d!important}.mx-line-other{background:#334155!important}
+    .mx-date-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:42px;padding:4px 5px;border:0;background:#fff;color:#183743;cursor:pointer;font-family:inherit;transition:background .14s ease,color .14s ease}
+    .mx-date-btn:hover{background:#e6f6f2;color:#0f766e}
+    .mx-date-btn .mx-dt-main{font-size:10.5px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .mx-date-btn .mx-dt-sub{font-size:9px;font-weight:700;color:#647b85;margin-top:1px;white-space:nowrap}
+    .mx-date-btn:hover .mx-dt-sub{color:#0f766e}
     .mx-cell-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:42px;padding:4px 5px;border:0;background:transparent;cursor:pointer;font-family:inherit;transition:transform .14s ease,filter .14s ease,background .14s ease}
     .mx-cell-btn:hover{filter:brightness(.96);transform:scale(1.03);position:relative;z-index:2;box-shadow:0 3px 10px rgba(14,36,48,.14)}
     .mx-cell-btn.overdue{background:#ffe4e6;color:#9f1239}
     .mx-cell-btn.due_soon{background:#fef3c7;color:#92400e}
     .mx-cell-btn.ok{background:#dcfce7;color:#065f46}
-    .mx-cell-btn.dimmed{opacity:.22}
-    .mx-cell-date{font-size:11px;font-weight:850;line-height:1.15;white-space:nowrap}
-    .mx-cell-sub{font-size:9.5px;font-weight:750;opacity:.88;white-space:nowrap;margin-top:1px}
-    .mx-cell-empty{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;border:0;background:transparent;color:#cbd5e1;font-size:14px;font-weight:700;cursor:pointer;transition:background .14s ease,color .14s ease}
+    .mx-cell-btn.dimmed,.mx-date-btn.dimmed{opacity:.22}
+    .mx-cell-date{font-size:10.5px;font-weight:850;line-height:1.15;white-space:nowrap}
+    .mx-cell-sub{font-size:9.5px;font-weight:750;opacity:.9;white-space:nowrap;margin-top:1px;font-variant-numeric:tabular-nums}
+    .mx-cell-empty{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;border:0;background:transparent;color:#cbd5e1;font-size:13px;font-weight:700;cursor:pointer;transition:background .14s ease,color .14s ease}
     .mx-cell-empty:hover{background:#eef8f5;color:#0f766e}
+    .cat-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:850;letter-spacing:.04em;text-transform:uppercase;margin-left:6px;vertical-align:middle}
+    .cat-pill.Mechanical{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+    .cat-pill.Electrical{background:#fef3c7;color:#b45309;border:1px solid #fde68a}
+    .cat-pill.IPS{background:#ede9fe;color:#6d28d9;border:1px solid #ddd6fe}
+    .hist-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+    .hist-stat{padding:9px 10px;border-radius:10px;background:#f4f9f8;border:1px solid var(--line)}
+    .hist-stat small{display:block;font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+    .hist-stat strong{display:block;font-size:13px;font-weight:850;color:var(--ink);margin-top:2px}
 
     @media(max-width:960px){.shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px 14px;gap:10px}.nav{display:flex;flex-direction:row;flex-wrap:wrap}.nav-active-indicator{display:none}.nav button.active{background:linear-gradient(90deg,#126f67,#158a7f);color:#fff}.nav-title,.side-note{display:none}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){.main{padding:12px}.form-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}}
@@ -441,12 +468,18 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h3>Matriks Due Date PM per Line &amp; Machine</h3>
-            <p class="panel-sub">Kolom kiri menampilkan Master Part PM; kolom atas menampilkan Line 11 s/d Line 24 beserta mesinnya. Klik sel berwarna untuk catat PM selesai, atau klik <b>+</b> untuk menambah jadwal baru.</p>
+            <h3>Matriks Status &amp; Umur Part PM per Line &amp; Machine</h3>
+            <p class="panel-sub">Dikelompokkan per <b>Mechanical · Electrical · IPS</b> dengan <b>Max Age</b> (klik angka untuk ubah). Klik <b>Tgl PM</b> untuk lihat pop-up riwayat PM part, klik <b>Status</b> untuk catat PM selesai.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <button type="button" class="btn btn-secondary btn-sm" id="syncDailyDashBtn" title="Tarik data Pergantian Part = YES dari Daily Report & reset due date otomatis">🔄 Sinkron Daily Report</button>
             <button type="button" class="btn btn-primary btn-sm" id="exportDashExcelBtn" title="Unduh Laporan Excel lengkap (Ringkasan, Matriks Due Date, Jadwal & Riwayat PM)">📊 Export Excel</button>
+            <select id="matrixCategoryFilter" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px">
+              <option value="all">Semua Kategori</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Electrical">Electrical</option>
+              <option value="IPS">IPS</option>
+            </select>
             <select id="matrixLineFilter" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px">
               <option value="all">Semua Line (11–24)</option>
               <option value="11">Line 11</option>
@@ -527,8 +560,13 @@
           <button type="button" class="btn btn-secondary btn-sm" id="resetDefaultPartsBtn" title="Tambahkan kembali part default dari Daily Report yang terhapus">↺ Muat Ulang Default Daily Report</button>
         </div>
         <div class="filter-bar">
-          <input type="text" id="newCustomPartName" placeholder="Nama Part baru (contoh: SENSOR LASER, BEARING TURRET)" style="min-width:260px;flex:1">
-          <input type="number" id="newCustomPartInterval" min="1" value="180" style="width:120px" title="Interval default (hari)">
+          <input type="text" id="newCustomPartName" placeholder="Nama Part baru (contoh: SENSOR LASER, BEARING TURRET)" style="min-width:220px;flex:1">
+          <select id="newCustomPartCategory" style="width:140px" title="Kategori Part">
+            <option value="Mechanical">Mechanical</option>
+            <option value="Electrical">Electrical</option>
+            <option value="IPS">IPS</option>
+          </select>
+          <input type="number" id="newCustomPartInterval" min="1" value="180" style="width:115px" title="Max Age / Interval default (hari)">
           <button type="button" class="btn btn-primary" id="addCustomPartBtn">+ Simpan Part Baru</button>
         </div>
       </div>
@@ -747,8 +785,16 @@
         <label for="editPartNewName">Nama Part</label>
         <input type="text" id="editPartNewName" placeholder="Nama part">
       </div>
-      <div class="field full">
-        <label for="editPartInterval">Interval PM Default (Hari)</label>
+      <div class="field">
+        <label for="editPartCategory">Kategori</label>
+        <select id="editPartCategory">
+          <option value="Mechanical">Mechanical</option>
+          <option value="Electrical">Electrical</option>
+          <option value="IPS">IPS</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="editPartInterval">Max Age / Interval (Hari)</label>
         <input type="number" id="editPartInterval" min="1" value="180">
       </div>
     </div>
@@ -757,6 +803,87 @@
     <span id="editPartStatus" class="status-msg"></span>
     <button type="button" class="btn btn-secondary" onclick="closeDlg('partEditDialog')">Batal</button>
     <button type="button" class="btn btn-primary" id="saveEditPartBtn">Simpan Perubahan</button>
+  </div>
+</dialog>
+
+<!-- DIALOG EDIT MAX AGE CEPAT DARI DASHBOARD -->
+<dialog id="maxAgeDialog">
+  <div class="dlg-head">
+    <div><div class="eyebrow">EDIT MAX AGE PART</div><h3 id="maxAgeDlgTitle">Ubah Max Age</h3></div>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="closeDlg('maxAgeDialog')">Tutup</button>
+  </div>
+  <div class="dlg-body">
+    <input type="hidden" id="maxAgePartName">
+    <div class="form-grid">
+      <div class="field">
+        <label for="maxAgeDaysInput">Max Age (Hari)</label>
+        <input type="number" id="maxAgeDaysInput" min="1" step="1" placeholder="Masukkan jumlah hari…">
+      </div>
+      <div class="field">
+        <label for="maxAgeCatSelect">Kategori Grup</label>
+        <select id="maxAgeCatSelect">
+          <option value="Mechanical">Mechanical</option>
+          <option value="Electrical">Electrical</option>
+          <option value="IPS">IPS</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Preset Cepat (Hari)</label>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-age-preset="30">30 hr</button>
+          <button type="button" class="preset-btn" data-age-preset="90">90 hr</button>
+          <button type="button" class="preset-btn" data-age-preset="180">180 hr</button>
+          <button type="button" class="preset-btn" data-age-preset="360">360 hr</button>
+          <button type="button" class="preset-btn" data-age-preset="720">720 hr</button>
+          <button type="button" class="preset-btn" data-age-preset="999">999 hr</button>
+        </div>
+      </div>
+      <div class="field full">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink)">
+          <input type="checkbox" id="maxAgeApplyAll" checked style="width:16px;height:16px">
+          <span>Terapkan Max Age baru ke seluruh jadwal aktif part ini (hitung ulang Due Date &amp; Status)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <span id="maxAgeStatus" class="status-msg"></span>
+    <button type="button" class="btn btn-secondary" onclick="closeDlg('maxAgeDialog')">Batal</button>
+    <button type="button" class="btn btn-primary" id="saveMaxAgeBtn">Simpan Max Age</button>
+  </div>
+</dialog>
+
+<!-- DIALOG POP-UP RIWAYAT PM PER PART & MESIN -->
+<dialog id="partHistoryDialog" style="width:min(740px,95vw)">
+  <div class="dlg-head">
+    <div>
+      <div class="eyebrow">RIWAYAT PM PART</div>
+      <h3 id="partHistTitle">Riwayat PM</h3>
+      <div id="partHistSub" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="closeDlg('partHistoryDialog')">Tutup</button>
+  </div>
+  <div class="dlg-body">
+    <div id="partHistSummary" class="hist-summary-grid"></div>
+    <div class="table-wrap" style="max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:10px">
+      <table>
+        <thead>
+          <tr>
+            <th>Tgl Selesai PM</th>
+            <th>Shift</th>
+            <th>Teknisi / PIC</th>
+            <th>Due Berikutnya</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="partHistTbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-secondary" id="partHistEditSchedBtn" style="display:none">✎ Edit Jadwal</button>
+    <button type="button" class="btn btn-done" id="partHistDoneBtn" style="display:none">✓ Catat PM Selesai</button>
+    <button type="button" class="btn btn-primary" onclick="closeDlg('partHistoryDialog')">Tutup</button>
   </div>
 </dialog>
 
@@ -898,10 +1025,60 @@
     return d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear()).slice(-2);
   }
 
+  const PM_CAT_ORDER = ['Mechanical', 'Electrical', 'IPS'];
+  function inferPartCategory(partName) {
+    const p = String(partName || '').trim().toUpperCase();
+    if (/(FTA|CID|IPU|SSD|BHA|SWA|OBS|OLG|CAMERA|LENSA|LENS|OPTIC|VISION|MULTI|MCAL|DIFFUSER|FRESNEL)/.test(p)) return 'IPS';
+    if (/(ELECTR|VFP|LIGHT|MOTOR|RELAY|COUNTER|TRAFO|POWER|INVERTER|\bSID\b|SENSOR|PLC|PANEL|CABLE|KABEL|SWITCH|BOTTLE PRESENCE|INSPECTION CONTROL)/.test(p)) return 'Electrical';
+    return 'Mechanical';
+  }
+  function normalizePartCategory(cat, partName) {
+    const c = String(cat || '').trim().toLowerCase();
+    if (c === 'mechanical' || c === 'mech') return 'Mechanical';
+    if (c === 'electrical' || c === 'electr' || c === 'electr.' || c === 'elec') return 'Electrical';
+    if (c === 'ips') return 'IPS';
+    return inferPartCategory(partName);
+  }
+  function getPartMetaMap() {
+    const map = {};
+    (BOOT.customParts || []).forEach(cp => {
+      const pName = /^ICK\s*[1-6]$/i.test(String(cp.partName || '').trim()) ? 'ICK' : String(cp.partName || '').trim();
+      const key = pName.toUpperCase();
+      if (!key) return;
+      map[key] = {
+        partName: pName,
+        maxAge: Number(cp.defaultIntervalDays) || 180,
+        category: normalizePartCategory(cp.category, pName)
+      };
+    });
+    (BOOT.allParts || []).forEach(raw => {
+      const pName = /^ICK\s*[1-6]$/i.test(String(raw || '').trim()) ? 'ICK' : String(raw || '').trim();
+      const key = pName.toUpperCase();
+      if (key && !map[key]) {
+        map[key] = { partName: pName, maxAge: 180, category: inferPartCategory(pName) };
+      }
+    });
+    return map;
+  }
+  function getGroupedMatrixParts(catFilter, qFilter) {
+    const metaMap = getPartMetaMap();
+    const groups = { Mechanical: [], Electrical: [], IPS: [] };
+    Object.values(metaMap).forEach(item => {
+      if (catFilter && catFilter !== 'all' && item.category !== catFilter) return;
+      if (qFilter && !item.partName.toLowerCase().includes(qFilter) && !item.category.toLowerCase().includes(qFilter)) return;
+      (groups[item.category] = groups[item.category] || []).push(item);
+    });
+    PM_CAT_ORDER.forEach(cat => {
+      groups[cat].sort((a, b) => a.partName.localeCompare(b.partName));
+    });
+    return PM_CAT_ORDER.map(cat => ({ category: cat, items: groups[cat] })).filter(g => g.items.length > 0);
+  }
+
   function renderPmMatrix() {
     const wrap = $('pmMatrixWrap');
     if (!wrap) return;
     const mode = $('matrixLineFilter') ? $('matrixLineFilter').value : 'all';
+    const catFilter = $('matrixCategoryFilter') ? $('matrixCategoryFilter').value : 'all';
     const q = ($('matrixPartSearch') ? $('matrixPartSearch').value : '').trim().toLowerCase();
     const activeStatus = $('filterStatus') ? $('filterStatus').value : 'all';
 
@@ -909,14 +1086,12 @@
     const lineCols = [];
     baseLineOrder.forEach(ln => {
       if (mode !== 'all' && mode !== ln) return;
-      // Kolom matriks cukup FP1..FP6, MCAL4, MULTI4 (ICK1..ICK6 masuk ke baris ICK pada kolom FP1..FP6)
       let machs = (BOOT.lines && BOOT.lines[ln]) ? BOOT.lines[ln].filter(m => !/^ICK/i.test(m)) : [];
       if (machs.length) lineCols.push({ line: ln, machines: machs });
     });
 
-    const partsRaw = (BOOT.allParts || []).map(p => /^ICK\s*[1-6]$/i.test(String(p).trim()) ? 'ICK' : String(p).trim());
-    const parts = [...new Set(partsRaw)].filter(p => !q || p.toLowerCase().includes(q));
-    if (!parts.length || !lineCols.length) {
+    const groupedParts = getGroupedMatrixParts(catFilter, q);
+    if (!groupedParts.length || !lineCols.length) {
       wrap.innerHTML = '<div class="empty">Belum ada part atau mesin untuk ditampilkan pada matriks.</div>';
       return;
     }
@@ -933,25 +1108,59 @@
       if (!schedMap[k] || s.dueDate < schedMap[k].dueDate) schedMap[k] = s;
     });
 
-    const row1 = '<th class="mx-part-col" rowspan="2">Master Part PM</th>' +
-      lineCols.map(lc => `<th class="mx-line-${esc(lc.line)}" colspan="${lc.machines.length}">Line ${esc(lc.line)}</th>`).join('');
-    const row2 = lineCols.map(lc => lc.machines.map(m => `<th>${esc(m)}</th>`).join('')).join('');
+    // Hitung jumlah log riwayat per (part|line|machine) agar terlihat di tooltip/sub-label
+    const logCountMap = {};
+    (BOOT.logs || []).forEach(l => {
+      let pKey = String(l.part || '').trim().toUpperCase();
+      let mKey = String(l.machine || '').trim().toUpperCase();
+      const pIck = pKey.match(/^ICK\s*([1-6])$/i);
+      const mIck = mKey.match(/^ICK\s*([1-6])$/i);
+      if (pIck) { pKey = 'ICK'; if (!mKey || mIck) mKey = 'FP' + pIck[1]; }
+      else if (mIck) { mKey = 'FP' + mIck[1]; }
+      const k = `${pKey}|${String(l.line).trim().toUpperCase()}|${mKey}`;
+      logCountMap[k] = (logCountMap[k] || 0) + 1;
+    });
 
-    const bodyRows = parts.map(part => {
-      const pUp = part.trim().toUpperCase();
-      const cells = lineCols.map(lc => lc.machines.map(m => {
-        const s = schedMap[`${pUp}|${lc.line.toUpperCase()}|${m.toUpperCase()}`];
-        if (!s) {
-          return `<td><button type="button" class="mx-cell-empty" data-mx-add-line="${esc(lc.line)}" data-mx-add-mach="${esc(m)}" data-mx-add-part="${esc(part)}" title="Tambah jadwal PM ${esc(part)} di Line ${esc(lc.line)} · ${esc(m)}">+</button></td>`;
-        }
-        const sub = s.daysRemaining < 0 ? (`Telat ${Math.abs(s.daysRemaining)}h`) : (s.daysRemaining === 0 ? 'Hari ini' : (s.status === 'due_soon' ? `H-${s.daysRemaining}` : 'Aman'));
-        const dim = activeStatus !== 'all' && s.status !== activeStatus ? ' dimmed' : '';
-        return `<td><button type="button" class="mx-cell-btn ${s.status}${dim}" data-mx-sched="${esc(s.id)}" title="Line ${esc(lc.line)} · ${esc(m)} · ${esc(part)} | Due: ${fmtDateId(s.dueDate)} (${sub}) — Klik untuk catat PM selesai"><span class="mx-cell-date">${fmtShortDue(s.dueDate)}</span><span class="mx-cell-sub">${sub}</span></button></td>`;
-      }).join('')).join('');
-      return `<tr><td class="mx-part-col" title="${esc(part)}">${esc(part)}</td>${cells}</tr>`;
+    const row1 = '<th class="mx-cat-col" rowspan="3">Kategori</th>' +
+      '<th class="mx-part-col" rowspan="3">Master Part PM</th>' +
+      '<th class="mx-age-col" rowspan="3" title="Klik angka Max Age di baris part untuk ubah">Max Age<br><span style="font-size:9px;font-weight:600;opacity:.8">(Hari)</span></th>' +
+      lineCols.map(lc => `<th class="mx-line-${esc(lc.line)}" colspan="${lc.machines.length * 2}">Line ${esc(lc.line)}</th>`).join('');
+    const row2 = lineCols.map(lc => lc.machines.map(m => `<th colspan="2">${esc(m)}</th>`).join('')).join('');
+    const row3 = lineCols.map(lc => lc.machines.map(() => `<th class="mx-sub-date">Tgl PM</th><th class="mx-sub-stat">Status / Umur</th>`).join('')).join('');
+
+    const bodyRows = groupedParts.map(grp => {
+      return grp.items.map((item, idx) => {
+        const part = item.partName;
+        const pUp = part.trim().toUpperCase();
+        const catTd = idx === 0
+          ? `<td class="mx-cat-col mx-cat-${esc(grp.category)}" rowspan="${grp.items.length}">${esc(grp.category)}</td>`
+          : '';
+        const ageTd = `<td class="mx-age-col"><button type="button" class="mx-age-btn" data-mx-edit-age="${esc(part)}" data-mx-age-val="${item.maxAge}" data-mx-age-cat="${esc(grp.category)}" title="Klik untuk edit Max Age & Kategori part ${esc(part)}"><span class="mx-age-val">${item.maxAge}</span><span class="mx-age-hint">hari ✎</span></button></td>`;
+        const cells = lineCols.map(lc => lc.machines.map(m => {
+          const k = `${pUp}|${lc.line.toUpperCase()}|${m.toUpperCase()}`;
+          const s = schedMap[k];
+          const histCnt = logCountMap[k] || 0;
+          if (!s) {
+            const dateBtn = histCnt > 0
+              ? `<button type="button" class="mx-date-btn" data-mx-hist-line="${esc(lc.line)}" data-mx-hist-mach="${esc(m)}" data-mx-hist-part="${esc(part)}" title="Lihat ${histCnt} riwayat PM"><span class="mx-dt-main" style="color:#647b85">—</span><span class="mx-dt-sub">${histCnt} log</span></button>`
+              : `<button type="button" class="mx-cell-empty" data-mx-hist-line="${esc(lc.line)}" data-mx-hist-mach="${esc(m)}" data-mx-hist-part="${esc(part)}" title="Belum ada riwayat PM · klik untuk cek">—</button>`;
+            const statBtn = `<button type="button" class="mx-cell-empty" data-mx-add-line="${esc(lc.line)}" data-mx-add-mach="${esc(m)}" data-mx-add-part="${esc(part)}" title="Tambah jadwal PM ${esc(part)} di Line ${esc(lc.line)} · ${esc(m)}">+</button>`;
+            return `<td>${dateBtn}</td><td class="mx-td-stat">${statBtn}</td>`;
+          }
+          const ageDays = Number.isFinite(Number(s.daysElapsed)) ? Number(s.daysElapsed) : 0;
+          const stLabel = s.status === 'overdue' ? 'Telat' : (s.status === 'due_soon' ? 'Segera PM' : 'Aman');
+          const ageSub = `${ageDays} hr`;
+          const dim = activeStatus !== 'all' && s.status !== activeStatus ? ' dimmed' : '';
+          const histSub = histCnt > 0 ? `${histCnt}× riwayat` : 'Riwayat';
+          const dateTd = `<td><button type="button" class="mx-date-btn${dim}" data-mx-hist-line="${esc(lc.line)}" data-mx-hist-mach="${esc(m)}" data-mx-hist-part="${esc(part)}" data-mx-hist-sched="${esc(s.id)}" title="Tgl PM Terakhir: ${fmtDateId(s.lastPmDate)} · Klik untuk lihat pop-up riwayat PM part ini"><span class="mx-dt-main">${fmtShortDue(s.lastPmDate)}</span><span class="mx-dt-sub">${histSub}</span></button></td>`;
+          const statTd = `<td class="mx-td-stat"><button type="button" class="mx-cell-btn ${s.status}${dim}" data-mx-sched="${esc(s.id)}" title="Line ${esc(lc.line)} · ${esc(m)} · ${esc(part)} | Umur: ${ageDays} hari (Max ${s.intervalDays} hr) | Due: ${fmtDateId(s.dueDate)} — Klik untuk catat PM selesai"><span class="mx-cell-date">${stLabel}</span><span class="mx-cell-sub">${ageSub}</span></button></td>`;
+          return dateTd + statTd;
+        }).join('')).join('');
+        return `<tr>${catTd}<td class="mx-part-col" title="${esc(part)}">${esc(part)}</td>${ageTd}${cells}</tr>`;
+      }).join('');
     }).join('');
 
-    wrap.innerHTML = `<table class="pm-matrix"><thead><tr>${row1}</tr><tr>${row2}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+    wrap.innerHTML = `<table class="pm-matrix"><thead><tr>${row1}</tr><tr>${row2}</tr><tr>${row3}</tr></thead><tbody>${bodyRows}</tbody></table>`;
   }
 
   function renderAlertBanner() {
@@ -1054,19 +1263,22 @@
 
   function renderMasterParts() {
     const q = ($('filterMasterParts') ? $('filterMasterParts').value : '').trim().toLowerCase();
-    const all = (BOOT.customParts || []).filter(p => !q || p.partName.toLowerCase().includes(q));
+    const all = (BOOT.customParts || []).filter(p => !q || p.partName.toLowerCase().includes(q) || normalizePartCategory(p.category, p.partName).toLowerCase().includes(q));
     if ($('masterPartsCount')) $('masterPartsCount').textContent = String((BOOT.customParts || []).length);
-    $('customPartsList').innerHTML = all.length ? all.map(p => `
+    $('customPartsList').innerHTML = all.length ? all.map(p => {
+      const cat = normalizePartCategory(p.category, p.partName);
+      return `
       <div class="part-card">
         <div>
-          <strong>${esc(p.partName)}</strong>
-          <small>Default interval: ${p.defaultIntervalDays} hari</small>
+          <strong>${esc(p.partName)}<span class="cat-pill ${esc(cat)}">${esc(cat)}</span></strong>
+          <small>Max Age / Interval: ${p.defaultIntervalDays} hari</small>
         </div>
         <div style="display:flex;align-items:center;gap:5px">
-          <button type="button" class="btn btn-secondary btn-sm" data-edit-part="${esc(p.partName)}" data-edit-interval="${p.defaultIntervalDays}">Edit</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-edit-part="${esc(p.partName)}" data-edit-interval="${p.defaultIntervalDays}" data-edit-category="${esc(cat)}">Edit</button>
           <button type="button" class="btn btn-danger btn-sm" data-del-part="${esc(p.partName)}">Hapus</button>
         </div>
-      </div>`).join('') : '<div class="empty" style="grid-column:1/-1">Tidak ada part yang cocok. Tambahkan part baru di kotak atas.</div>';
+      </div>`;
+    }).join('') : '<div class="empty" style="grid-column:1/-1">Tidak ada part yang cocok. Tambahkan part baru di kotak atas.</div>';
   }
 
   function renderLogsTable() {
@@ -1399,8 +1611,136 @@
     }
   });
 
+  let _activeHistSched = null;
+  function openPartHistoryModal(line, machine, part, schedId) {
+    const lnUp = String(line || '').trim().toUpperCase();
+    const mUp = String(machine || '').trim().toUpperCase();
+    const pUp = String(part || '').trim().toUpperCase();
+    const sched = (BOOT.schedules || []).find(s => s.id === schedId) || (BOOT.schedules || []).find(s => {
+      let sp = String(s.part || '').trim().toUpperCase();
+      let sm = String(s.machine || '').trim().toUpperCase();
+      const pi = sp.match(/^ICK\s*([1-6])$/i), mi = sm.match(/^ICK\s*([1-6])$/i);
+      if (pi) { sp = 'ICK'; if (!sm || mi) sm = 'FP' + pi[1]; }
+      else if (mi) { sm = 'FP' + mi[1]; }
+      return String(s.line || '').trim().toUpperCase() === lnUp && sm === mUp && sp === pUp;
+    });
+    _activeHistSched = sched || null;
+
+    $('partHistTitle').textContent = `${part} — Line ${line} · ${machine}`;
+    const matchingLogs = (BOOT.logs || []).filter(l => {
+      let lp = String(l.part || '').trim().toUpperCase();
+      let lm = String(l.machine || '').trim().toUpperCase();
+      const pi = lp.match(/^ICK\s*([1-6])$/i), mi = lm.match(/^ICK\s*([1-6])$/i);
+      if (pi) { lp = 'ICK'; if (!lm || mi) lm = 'FP' + pi[1]; }
+      else if (mi) { lm = 'FP' + mi[1]; }
+      return String(l.line || '').trim().toUpperCase() === lnUp && lm === mUp && lp === pUp;
+    }).sort((a, b) => String(b.doneDate || '').localeCompare(String(a.doneDate || '')));
+
+    $('partHistSub').textContent = `Total ${matchingLogs.length} catatan pelaksanaan PM untuk mesin & part ini.`;
+    if (sched) {
+      const stLbl = sched.status === 'overdue' ? 'Telat / Overdue' : (sched.status === 'due_soon' ? 'Segera PM' : 'Aman');
+      $('partHistSummary').innerHTML = `
+        <div class="hist-stat"><small>PM Terakhir</small><strong>${fmtDateId(sched.lastPmDate)}</strong></div>
+        <div class="hist-stat"><small>Umur Part</small><strong>${sched.daysElapsed || 0} / ${sched.intervalDays} hr</strong></div>
+        <div class="hist-stat"><small>Due Date</small><strong>${fmtDateId(sched.dueDate)}</strong></div>
+        <div class="hist-stat"><small>Status</small><strong><span class="status-pill ${sched.status}">${stLbl}</span></strong></div>
+      `;
+      $('partHistEditSchedBtn').style.display = '';
+      $('partHistDoneBtn').style.display = '';
+    } else {
+      $('partHistSummary').innerHTML = `
+        <div class="hist-stat" style="grid-column:1/-1"><small>Status Jadwal</small><strong>Belum ada jadwal aktif untuk Line ${esc(line)} · ${esc(machine)} · ${esc(part)}</strong></div>
+      `;
+      $('partHistEditSchedBtn').style.display = 'none';
+      $('partHistDoneBtn').style.display = 'none';
+    }
+
+    $('partHistTbody').innerHTML = matchingLogs.length ? matchingLogs.map(l => {
+      const isAuto = String(l.technician || '').toLowerCase().includes('auto');
+      const picBadge = isAuto
+        ? `<span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:10.5px;font-weight:800">Auto · Daily Report</span>`
+        : esc(l.technician || '—');
+      return `<tr>
+        <td style="white-space:nowrap;font-weight:750">${fmtDateId(l.doneDate)}</td>
+        <td>${esc(l.shift || '—')}</td>
+        <td>${picBadge}</td>
+        <td style="white-space:nowrap">${fmtDateId(l.nextDueDate)}</td>
+        <td style="max-width:240px;color:#5a747f;font-size:12px">${esc(l.notes || '—')}</td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="5" class="empty">Belum ada riwayat PM tercatat untuk ${esc(part)} di Line ${esc(line)} · ${esc(machine)}.</td></tr>`;
+
+    $('partHistoryDialog').showModal();
+  }
+
+  $('partHistEditSchedBtn').addEventListener('click', () => {
+    const sc = _activeHistSched;
+    closeDlg('partHistoryDialog');
+    if (sc) openScheduleModal(sc);
+  });
+  $('partHistDoneBtn').addEventListener('click', () => {
+    const sc = _activeHistSched;
+    closeDlg('partHistoryDialog');
+    if (sc) openCompleteModal(sc);
+  });
+
+  function openMaxAgeModal(partName, currentAge, currentCat) {
+    $('maxAgePartName').value = partName;
+    $('maxAgeDlgTitle').textContent = `Edit Max Age — ${partName}`;
+    $('maxAgeDaysInput').value = String(currentAge || 180);
+    $('maxAgeCatSelect').value = normalizePartCategory(currentCat, partName);
+    $('maxAgeApplyAll').checked = true;
+    $('maxAgeStatus').textContent = '';
+    $('maxAgeStatus').className = 'status-msg';
+    $('maxAgeDialog').showModal();
+    setTimeout(() => { $('maxAgeDaysInput').focus(); $('maxAgeDaysInput').select(); }, 40);
+  }
+
+  document.querySelectorAll('[data-age-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('maxAgeDaysInput').value = btn.dataset.agePreset;
+    });
+  });
+
+  $('saveMaxAgeBtn').addEventListener('click', async () => {
+    const partName = $('maxAgePartName').value.trim();
+    const days = Math.round(Number($('maxAgeDaysInput').value));
+    const cat = $('maxAgeCatSelect').value || 'Mechanical';
+    const applyAll = $('maxAgeApplyAll').checked;
+    if (!partName || !Number.isFinite(days) || days < 1) {
+      $('maxAgeStatus').textContent = 'Masukkan angka Max Age minimal 1 hari.';
+      $('maxAgeStatus').className = 'status-msg err';
+      return;
+    }
+    $('saveMaxAgeBtn').disabled = true;
+    $('maxAgeStatus').textContent = 'Menyimpan Max Age…';
+    $('maxAgeStatus').className = 'status-msg';
+    try {
+      await api('savePmPart', partName, partName, days, cat, applyAll);
+      closeDlg('maxAgeDialog');
+      showToast(`Max Age "${partName}" diperbarui menjadi ${days} hari (${cat}).`);
+      await refreshBootstrap();
+    } catch (err) {
+      $('maxAgeStatus').textContent = err.message || String(err);
+      $('maxAgeStatus').className = 'status-msg err';
+    } finally {
+      $('saveMaxAgeBtn').disabled = false;
+    }
+  });
+
+  if ($('matrixCategoryFilter')) $('matrixCategoryFilter').addEventListener('change', renderPmMatrix);
+
   // Table & Banner delegation
   document.addEventListener('click', async (e) => {
+    const mxEditAge = e.target.closest('[data-mx-edit-age]');
+    if (mxEditAge) {
+      openMaxAgeModal(mxEditAge.dataset.mxEditAge, Number(mxEditAge.dataset.mxAgeVal) || 180, mxEditAge.dataset.mxAgeCat);
+      return;
+    }
+    const mxHist = e.target.closest('[data-mx-hist-part]');
+    if (mxHist) {
+      openPartHistoryModal(mxHist.dataset.mxHistLine, mxHist.dataset.mxHistMach, mxHist.dataset.mxHistPart, mxHist.dataset.mxHistSched || '');
+      return;
+    }
     const mxSched = e.target.closest('[data-mx-sched]');
     if (mxSched) {
       const item = (BOOT.schedules || []).find(s => s.id === mxSched.dataset.mxSched);
@@ -1448,6 +1788,7 @@
       $('editPartOldName').value = editPart.dataset.editPart;
       $('editPartNewName').value = editPart.dataset.editPart;
       $('editPartInterval').value = editPart.dataset.editInterval || '180';
+      if ($('editPartCategory')) $('editPartCategory').value = normalizePartCategory(editPart.dataset.editCategory, editPart.dataset.editPart);
       $('editPartStatus').textContent = '';
       $('editPartStatus').className = 'status-msg';
       $('partEditDialog').showModal();
@@ -1481,11 +1822,12 @@
     const oldName = $('editPartOldName').value.trim();
     const newName = $('editPartNewName').value.trim();
     const interval = Number($('editPartInterval').value) || 180;
+    const category = $('editPartCategory') ? $('editPartCategory').value : inferPartCategory(newName);
     if (!newName) { $('editPartStatus').textContent = 'Nama part wajib diisi.'; $('editPartStatus').className = 'status-msg err'; return; }
     $('saveEditPartBtn').disabled = true;
     $('editPartStatus').textContent = 'Menyimpan…';
     try {
-      await api('savePmPart', oldName, newName, interval);
+      await api('savePmPart', oldName, newName, interval, category, true);
       closeDlg('partEditDialog');
       showToast('Master Part berhasil diperbarui.');
       await refreshBootstrap();
@@ -1511,12 +1853,13 @@
   $('addCustomPartBtn').addEventListener('click', async () => {
     const name = $('newCustomPartName').value.trim();
     const interval = Number($('newCustomPartInterval').value) || 180;
+    const category = $('newCustomPartCategory') ? $('newCustomPartCategory').value : inferPartCategory(name);
     if (!name) { showToast('Masukkan nama part terlebih dahulu.'); return; }
     $('addCustomPartBtn').disabled = true;
     try {
-      await api('addPmCustomPart', name, interval);
+      await api('addPmCustomPart', name, interval, category);
       $('newCustomPartName').value = '';
-      showToast(`Part "${name.toUpperCase()}" berhasil ditambahkan.`);
+      showToast(`Part "${name.toUpperCase()}" (${category}) berhasil ditambahkan.`);
       await refreshBootstrap();
     } catch (err) {
       showToast('Gagal menyimpan part: ' + (err.message || err));
@@ -1745,19 +2088,19 @@
       wsSum.columns = [{ width: 26 }, { width: 16 }, { width: 17 }, { width: 19 }, { width: 15 }, { width: 14 }, { width: 22 }];
 
       // ==========================================================
-      // SHEET 2: MATRIKS DUE DATE PM (SAMA DENGAN DASHBOARD)
+      // SHEET 2: MATRIKS STATUS & UMUR PART PM (SAMA DENGAN DASHBOARD)
       // ==========================================================
       const lineCols = [];
       lineOrder.forEach(ln => {
         const machs = (BOOT.lines && BOOT.lines[ln]) ? BOOT.lines[ln].filter(m => !/^ICK/i.test(m)) : [];
         if (machs.length) lineCols.push({ line: ln, machines: machs });
       });
-      const totalMatrixCols = 1 + lineCols.reduce((s, lc) => s + lc.machines.length, 0);
-      const wsMx = wb.addWorksheet('Matriks Due Date PM', { views: [{ state: 'frozen', xSplit: 1, ySplit: 6 }] });
+      const totalMatrixCols = 3 + lineCols.reduce((s, lc) => s + lc.machines.length * 2, 0);
+      const wsMx = wb.addWorksheet('Matriks Status PM', { views: [{ state: 'frozen', xSplit: 3, ySplit: 7 }] });
       stylePmBanner(
         wsMx, totalMatrixCols,
-        'MATRIKS DUE DATE PLAN MAINTENANCE — LINE 11 s/d LINE 24',
-        `Tanggal Export: ${todayLbl} · Warna Sel: MERAH = Overdue/Telat | KUNING = Segera PM | HIJAU = Aman | ABU = Belum Dijadwalkan`
+        'MATRIKS STATUS & UMUR PART PM — MECHANICAL · ELECTRICAL · IPS (LINE 11 s/d LINE 24)',
+        `Tanggal Export: ${todayLbl} · Warna Status: MERAH = Telat | KUNING = Segera PM | HIJAU = Aman | ABU = Belum Dijadwalkan`
       );
 
       // Legend Row (Row 4)
@@ -1771,29 +2114,37 @@
         cell.alignment = { vertical: 'middle', horizontal: 'center' };
         cell.border = PM_EXCEL_BORDER;
       };
-      setLeg(1, 'KETERANGAN WARNA:', 'FF092B3A', 'FFFFFFFF');
-      wsMx.mergeCells(4, 2, 4, 4); setLeg(2, 'OVERDUE / TELAT', 'FFFFE4E6', 'FF9F1239');
-      wsMx.mergeCells(4, 5, 4, 7); setLeg(5, 'SEGERA PM', 'FFFEF3C7', 'FF92400E');
-      wsMx.mergeCells(4, 8, 4, 10); setLeg(8, 'AMAN', 'FFDCFCE7', 'FF065F46');
-      wsMx.mergeCells(4, 11, 4, 13); setLeg(11, 'BELUM DIJADWALKAN', 'FFF8FAFC', 'FF64748B');
+      wsMx.mergeCells(4, 1, 4, 3); setLeg(1, 'KETERANGAN WARNA:', 'FF092B3A', 'FFFFFFFF');
+      wsMx.mergeCells(4, 4, 4, 6); setLeg(4, 'OVERDUE / TELAT', 'FFFFE4E6', 'FF9F1239');
+      wsMx.mergeCells(4, 7, 4, 9); setLeg(7, 'SEGERA PM', 'FFFEF3C7', 'FF92400E');
+      wsMx.mergeCells(4, 10, 4, 12); setLeg(10, 'AMAN', 'FFDCFCE7', 'FF065F46');
+      wsMx.mergeCells(4, 13, 4, 15); setLeg(13, 'BELUM DIJADWALKAN', 'FFF8FAFC', 'FF64748B');
 
-      // 2-Row Matrix Header (Row 5 = Line, Row 6 = Machine)
+      // 3-Row Matrix Header (Row 5 = Line, Row 6 = Machine, Row 7 = Tgl PM | Status/Umur)
       const rLine = wsMx.getRow(5); rLine.height = 22;
       const rMach = wsMx.getRow(6); rMach.height = 20;
-      wsMx.mergeCells(5, 1, 6, 1);
-      const partHdr = rLine.getCell(1);
-      partHdr.value = 'MASTER PART PM';
-      partHdr.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-      partHdr.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B2833' } };
-      partHdr.alignment = { vertical: 'middle', horizontal: 'center' };
-      partHdr.border = PM_EXCEL_BORDER;
-      rMach.getCell(1).border = PM_EXCEL_BORDER;
+      const rSub  = wsMx.getRow(7); rSub.height = 18;
+      [
+        { c: 1, title: 'KATEGORI' },
+        { c: 2, title: 'MASTER PART PM' },
+        { c: 3, title: 'MAX AGE\n(HARI)' }
+      ].forEach(h => {
+        wsMx.mergeCells(5, h.c, 7, h.c);
+        const cell = rLine.getCell(h.c);
+        cell.value = h.title;
+        cell.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B2833' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        cell.border = PM_EXCEL_BORDER;
+        rMach.getCell(h.c).border = PM_EXCEL_BORDER;
+        rSub.getCell(h.c).border = PM_EXCEL_BORDER;
+      });
 
-      let colCursor = 2;
+      let colCursor = 4;
       lineCols.forEach(lc => {
         const pal = PM_LINE_COLORS_EX[lc.line] || { hdr: 'FF334155', fill: 'FFF4F9F8', text: 'FF0E2430' };
         const startC = colCursor;
-        const endC = colCursor + lc.machines.length - 1;
+        const endC = colCursor + lc.machines.length * 2 - 1;
         if (endC > startC) wsMx.mergeCells(5, startC, 5, endC);
         const lCell = rLine.getCell(startC);
         lCell.value = 'Line ' + lc.line;
@@ -1803,12 +2154,24 @@
         for (let k = startC; k <= endC; k++) rLine.getCell(k).border = PM_EXCEL_BORDER;
 
         lc.machines.forEach((m, idx) => {
-          const mCell = rMach.getCell(startC + idx);
+          const mcStart = startC + idx * 2;
+          wsMx.mergeCells(6, mcStart, 6, mcStart + 1);
+          const mCell = rMach.getCell(mcStart);
           mCell.value = m;
           mCell.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: pal.text } };
           mCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: pal.fill } };
           mCell.alignment = { vertical: 'middle', horizontal: 'center' };
           mCell.border = PM_EXCEL_BORDER;
+          rMach.getCell(mcStart + 1).border = PM_EXCEL_BORDER;
+
+          ['Tgl PM', 'Status / Umur'].forEach((subLbl, sIdx) => {
+            const sc = rSub.getCell(mcStart + sIdx);
+            sc.value = subLbl;
+            sc.font = { name: 'Calibri', size: 8.5, bold: true, color: { argb: 'FF475569' } };
+            sc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7FBFA' } };
+            sc.alignment = { vertical: 'middle', horizontal: 'center' };
+            sc.border = PM_EXCEL_BORDER;
+          });
         });
         colCursor = endC + 1;
       });
@@ -1825,43 +2188,86 @@
         if (!schedMap[k] || s.dueDate < schedMap[k].dueDate) schedMap[k] = s;
       });
 
-      const matrixParts = [...new Set((BOOT.allParts || []).map(p => /^ICK\s*[1-6]$/i.test(String(p).trim()) ? 'ICK' : String(p).trim()))];
-      matrixParts.forEach((part, rIdx) => {
-        const row = wsMx.getRow(7 + rIdx);
-        row.height = 28;
-        const pCell = row.getCell(1);
-        pCell.value = part;
-        pCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0E2430' } };
-        pCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rIdx % 2 === 0 ? 'FFFFFFFF' : 'FFF6FAFA' } };
-        pCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-        pCell.border = PM_EXCEL_BORDER;
+      const catExPal = {
+        Mechanical: { fill: 'FFE0F2FE', text: 'FF0369A1' },
+        Electrical: { fill: 'FFFEF3C7', text: 'FFB45309' },
+        IPS:        { fill: 'FFEDE9FE', text: 'FF6D28D9' }
+      };
+      const groupedEx = getGroupedMatrixParts('all', '');
+      let exRowIdx = 8;
+      groupedEx.forEach(grp => {
+        const grpStart = exRowIdx;
+        const cPal = catExPal[grp.category] || { fill: 'FFF1F5F9', text: 'FF334155' };
+        grp.items.forEach((item, rIdx) => {
+          const row = wsMx.getRow(exRowIdx);
+          row.height = 26;
+          const catCell = row.getCell(1);
+          if (rIdx === 0) catCell.value = grp.category.toUpperCase();
+          catCell.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: cPal.text } };
+          catCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cPal.fill } };
+          catCell.alignment = { vertical: 'middle', horizontal: 'center' };
+          catCell.border = PM_EXCEL_BORDER;
 
-        let cPtr = 2;
-        const pUp = part.trim().toUpperCase();
-        lineCols.forEach(lc => {
-          lc.machines.forEach(m => {
-            const cell = row.getCell(cPtr++);
-            cell.border = PM_EXCEL_BORDER;
-            const s = schedMap[`${pUp}|${lc.line.toUpperCase()}|${m.toUpperCase()}`];
-            if (!s) {
-              cell.value = '—';
-              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
-              cell.font = { name: 'Calibri', size: 9, color: { argb: 'FFCBD5E1' } };
-              cell.alignment = { vertical: 'middle', horizontal: 'center' };
-            } else {
-              const st = PM_STATUS_STYLE[s.status] || PM_STATUS_STYLE.ok;
-              const sub = s.daysRemaining < 0 ? `Telat ${Math.abs(s.daysRemaining)}h` : (s.daysRemaining === 0 ? 'Hari ini' : (s.status === 'due_soon' ? `H-${s.daysRemaining}` : 'Aman'));
-              cell.value = `${fmtShortDue(s.dueDate)}\n${sub}`;
-              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: st.fill } };
-              cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: st.text } };
-              cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-            }
+          const pCell = row.getCell(2);
+          pCell.value = item.partName;
+          pCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0E2430' } };
+          pCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rIdx % 2 === 0 ? 'FFFFFFFF' : 'FFF6FAFA' } };
+          pCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+          pCell.border = PM_EXCEL_BORDER;
+
+          const aCell = row.getCell(3);
+          aCell.value = item.maxAge;
+          aCell.numFmt = '#,##0';
+          aCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0E2430' } };
+          aCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FBFA' } };
+          aCell.alignment = { vertical: 'middle', horizontal: 'center' };
+          aCell.border = PM_EXCEL_BORDER;
+
+          let cPtr = 4;
+          const pUp = item.partName.trim().toUpperCase();
+          lineCols.forEach(lc => {
+            lc.machines.forEach(m => {
+              const dtCell = row.getCell(cPtr++);
+              const stCell = row.getCell(cPtr++);
+              dtCell.border = PM_EXCEL_BORDER;
+              stCell.border = PM_EXCEL_BORDER;
+              const s = schedMap[`${pUp}|${lc.line.toUpperCase()}|${m.toUpperCase()}`];
+              if (!s) {
+                dtCell.value = '—';
+                dtCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+                dtCell.font = { name: 'Calibri', size: 9, color: { argb: 'FFCBD5E1' } };
+                dtCell.alignment = { vertical: 'middle', horizontal: 'center' };
+                stCell.value = '—';
+                stCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+                stCell.font = { name: 'Calibri', size: 9, color: { argb: 'FFCBD5E1' } };
+                stCell.alignment = { vertical: 'middle', horizontal: 'center' };
+              } else {
+                const st = PM_STATUS_STYLE[s.status] || PM_STATUS_STYLE.ok;
+                const ageDays = Number.isFinite(Number(s.daysElapsed)) ? Number(s.daysElapsed) : 0;
+                const stLabel = s.status === 'overdue' ? 'Telat' : (s.status === 'due_soon' ? 'Segera PM' : 'Aman');
+                dtCell.value = fmtShortDue(s.lastPmDate);
+                dtCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+                dtCell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FF183743' } };
+                dtCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+                stCell.value = `${stLabel}\n(${ageDays} hr)`;
+                stCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: st.fill } };
+                stCell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: st.text } };
+                stCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+              }
+            });
           });
+          exRowIdx++;
         });
+        if (exRowIdx - 1 > grpStart) {
+          wsMx.mergeCells(grpStart, 1, exRowIdx - 1, 1);
+        }
       });
 
-      wsMx.getColumn(1).width = 24;
-      for (let i = 2; i <= totalMatrixCols; i++) wsMx.getColumn(i).width = 11.5;
+      wsMx.getColumn(1).width = 14;
+      wsMx.getColumn(2).width = 24;
+      wsMx.getColumn(3).width = 11;
+      for (let i = 4; i <= totalMatrixCols; i++) wsMx.getColumn(i).width = (i % 2 === 0) ? 11 : 12.5;
 
       // ==========================================================
       // SHEET 3: DAFTAR JADWAL PM
