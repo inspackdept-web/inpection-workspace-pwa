@@ -232,15 +232,18 @@
     .pm-anim-row.st-due_soon td:first-child{box-shadow:inset 4px 0 0 #d97706}
     .pm-anim-row.st-ok td:first-child{box-shadow:inset 4px 0 0 #059669}
     @keyframes pmRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-    .pm-compact-tbl{width:100%;font-size:12px}
-    .pm-compact-tbl th{padding:8px 6px;font-size:10px;letter-spacing:.04em}
-    .pm-compact-tbl td{padding:8px 6px;vertical-align:middle}
-    .pm-compact-tbl .line-chip{padding:2px 7px;font-size:10.5px}
-    .pm-compact-tbl .mach-chip{padding:2px 6px;font-size:10.5px;margin-left:3px}
-    .pm-compact-tbl .date-chip{padding:2px 7px;font-size:11px}
-    .pm-compact-tbl .prog-wrap{min-width:110px;max-width:142px}
-    .pm-compact-tbl .row-actions{gap:4px}
-    .pm-compact-tbl .btn-sm{padding:4px 7px;font-size:11px}
+    .pm-compact-tbl{width:100%;font-size:11.5px}
+    .pm-compact-tbl th{padding:7px 5px;font-size:9.5px;letter-spacing:.03em;white-space:nowrap}
+    .pm-compact-tbl td{padding:7px 5px;vertical-align:middle}
+    .pm-compact-tbl .line-chip{padding:2px 6px;font-size:10px}
+    .pm-compact-tbl .mach-chip{padding:2px 5px;font-size:10px;margin-left:3px}
+    .pm-compact-tbl .date-chip{padding:2px 6px;font-size:10.5px}
+    .pm-compact-tbl .prog-wrap{min-width:104px;max-width:136px}
+    .pm-compact-tbl .row-actions{gap:3px}
+    .pm-compact-tbl .btn-sm{padding:3px 6px;font-size:10.5px}
+    .cat-pill.CustomCat{background:#fce7f3;color:#be185d;border:1px solid #fbcfe8}
+    .mx-cat-CustomCat{background:#fce7f3!important;color:#be185d!important}
+    .part-card.cat-CustomCat{border-left-color:#db2777}
     .part-cell-stack{display:flex;flex-direction:column;gap:3px;min-width:0}
     .part-cell-title{font-weight:800;color:var(--ink);font-size:12px;line-height:1.25}
     .part-cell-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
@@ -652,15 +655,16 @@
           <button type="button" class="btn btn-secondary btn-sm" id="resetDefaultPartsBtn" title="Tambahkan kembali part default dari Daily Report yang terhapus">↺ Muat Ulang Default Daily Report</button>
         </div>
         <div class="filter-bar">
-          <input type="text" id="newCustomPartName" placeholder="Nama Part baru (contoh: SENSOR LASER, BEARING TURRET)" style="min-width:220px;flex:1">
-          <select id="newCustomPartCategory" style="width:140px" title="Kategori Part">
+          <input type="text" id="newCustomPartName" placeholder="Nama Part baru (contoh: SENSOR LASER, BEARING TURRET)" style="min-width:200px;flex:1">
+          <select id="newCustomPartCategory" style="width:145px" title="Kategori Part">
             <option value="Mechanical">Mechanical</option>
             <option value="Electrical">Electrical</option>
             <option value="IPS">IPS</option>
             <option value="Laser Print">Laser Print</option>
           </select>
-          <input type="number" id="newCustomPartInterval" min="1" value="180" style="width:115px" title="Max Age / Interval default (hari)">
-          <button type="button" class="btn btn-primary" id="addCustomPartBtn">+ Simpan Part Baru</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="addCustomCatBtn" title="Tambah kategori baru untuk pengelompokan Master Part & Dashboard">+ Kategori</button>
+          <input type="number" id="newCustomPartInterval" min="1" value="180" style="width:105px" title="Max Age / Interval default (hari)">
+          <button type="button" class="btn btn-primary" id="addCustomPartBtn">+ Simpan Part</button>
         </div>
       </div>
 
@@ -693,12 +697,12 @@
           <table class="pm-compact-tbl">
             <thead>
               <tr>
-                <th>Tgl Selesai</th>
+                <th>Tgl PM</th>
                 <th>Line / Mesin</th>
                 <th>Part &amp; Kategori</th>
                 <th>Shift</th>
                 <th>PIC</th>
-                <th>Due Berikutnya</th>
+                <th>Due Next</th>
                 <th>Catatan</th>
                 <th>Aksi</th>
               </tr>
@@ -1108,6 +1112,7 @@
     $('kpiTodayHint').textContent = 'Hari ini: ' + fmtDateId(BOOT.todayWib);
     syncParentBadge();
     renderAlertBanner();
+    populateCategorySelects();
     populateFilters();
     renderPmMatrix();
     renderSchedulesTable();
@@ -1122,9 +1127,58 @@
     return d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear()).slice(-2);
   }
 
-  const PM_CAT_ORDER = ['Mechanical', 'Electrical', 'IPS', 'Laser Print'];
+  const PM_CAT_DEFAULT = ['Mechanical', 'Electrical', 'IPS', 'Laser Print'];
+  const PM_CAT_STORE_KEY = 'kci_pm_custom_cats_v1';
+  function getSavedCustomCategories() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(PM_CAT_STORE_KEY) || '[]');
+      return Array.isArray(arr) ? arr.map(s => String(s || '').trim()).filter(Boolean) : [];
+    } catch (_e) { return []; }
+  }
+  function addSavedCustomCategory(catName) {
+    const clean = String(catName || '').trim();
+    if (!clean) return '';
+    const existing = getAllPmCategories();
+    const match = existing.find(c => c.toLowerCase() === clean.toLowerCase());
+    if (match) return match;
+    const saved = getSavedCustomCategories();
+    saved.push(clean);
+    try { localStorage.setItem(PM_CAT_STORE_KEY, JSON.stringify(saved)); } catch (_e) {}
+    return clean;
+  }
+  function getAllPmCategories() {
+    const seen = new Set();
+    const out = [];
+    const add = (c) => {
+      const clean = String(c || '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (!seen.has(key)) { seen.add(key); out.push(clean); }
+    };
+    PM_CAT_DEFAULT.forEach(add);
+    getSavedCustomCategories().forEach(add);
+    (BOOT.customParts || []).forEach(cp => { if (cp && cp.category) add(cp.category); });
+    return out;
+  }
+  function populateCategorySelects(preferredValue) {
+    const cats = getAllPmCategories();
+    ['newCustomPartCategory', 'editPartCategory', 'maxAgeCatSelect'].forEach(id => {
+      const sel = $(id);
+      if (!sel) return;
+      const cur = preferredValue && id === 'newCustomPartCategory' ? preferredValue : sel.value;
+      sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (cur && cats.includes(cur)) sel.value = cur;
+    });
+    const fSel = $('matrixCategoryFilter');
+    if (fSel) {
+      const curF = fSel.value || 'all';
+      fSel.innerHTML = '<option value="all">Semua Kategori</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (curF === 'all' || cats.includes(curF)) fSel.value = curF;
+    }
+  }
   function catClassKey(cat) {
-    return String(cat || 'Mechanical').replace(/\s+/g, '');
+    const k = String(cat || 'Mechanical').replace(/\s+/g, '');
+    return ['Mechanical', 'Electrical', 'IPS', 'LaserPrint'].includes(k) ? k : 'CustomCat';
   }
   function isAutoDailyPart(partName) {
     const up = /^ICK\s*[1-6]$/i.test(String(partName || '').trim()) ? 'ICK' : String(partName || '').trim().toUpperCase();
@@ -1144,12 +1198,14 @@
     return 'Mechanical';
   }
   function normalizePartCategory(cat, partName) {
-    const c = String(cat || '').trim().toLowerCase();
+    const raw = String(cat || '').trim();
+    if (!raw) return inferPartCategory(partName);
+    const c = raw.toLowerCase();
     if (c === 'mechanical' || c === 'mech') return 'Mechanical';
     if (c === 'electrical' || c === 'electr' || c === 'electr.' || c === 'elec') return 'Electrical';
     if (c === 'ips') return 'IPS';
     if (c === 'laser print' || c === 'laserprint' || c === 'laser') return 'Laser Print';
-    return inferPartCategory(partName);
+    return raw;
   }
   function getPartMetaMap() {
     const map = {};
@@ -1174,16 +1230,19 @@
   }
   function getGroupedMatrixParts(catFilter, qFilter) {
     const metaMap = getPartMetaMap();
-    const groups = { Mechanical: [], Electrical: [], IPS: [], 'Laser Print': [] };
+    const catOrder = getAllPmCategories();
+    const groups = {};
+    catOrder.forEach(c => { groups[c] = []; });
     Object.values(metaMap).forEach(item => {
       if (catFilter && catFilter !== 'all' && item.category !== catFilter) return;
       if (qFilter && !item.partName.toLowerCase().includes(qFilter) && !item.category.toLowerCase().includes(qFilter)) return;
-      (groups[item.category] = groups[item.category] || []).push(item);
+      if (!groups[item.category]) { groups[item.category] = []; catOrder.push(item.category); }
+      groups[item.category].push(item);
     });
-    PM_CAT_ORDER.forEach(cat => {
-      groups[cat].sort((a, b) => a.partName.localeCompare(b.partName));
+    catOrder.forEach(cat => {
+      if (groups[cat]) groups[cat].sort((a, b) => a.partName.localeCompare(b.partName));
     });
-    return PM_CAT_ORDER.map(cat => ({ category: cat, items: groups[cat] })).filter(g => g.items.length > 0);
+    return catOrder.map(cat => ({ category: cat, items: groups[cat] || [] })).filter(g => g.items.length > 0);
   }
 
   function syncMatrixTopScrollWidth() {
@@ -1569,7 +1628,7 @@
         <td>${shiftChipHtml(l.shift)}</td>
         <td>${picBadge}</td>
         <td style="white-space:nowrap"><span class="date-chip ok">${fmtShortDue(l.nextDueDate)}</span></td>
-        <td style="max-width:190px;color:#526b75;font-size:11.5px;line-height:1.35;word-break:break-word">${esc(cleanNote || '—')}</td>
+        <td style="max-width:150px;color:#526b75;font-size:11px;line-height:1.3;word-break:break-word">${esc(cleanNote || '—')}</td>
         <td><button type="button" class="btn btn-danger btn-sm" data-del-log="${esc(l.id)}" title="Hapus Riwayat">🗑</button></td>
       </tr>`;
     }).join('');
@@ -2191,6 +2250,16 @@
       await refreshBootstrap();
     } catch (err) {
       showToast('Gagal memuat default: ' + (err.message || err));
+    }
+  });
+
+  if ($('addCustomCatBtn')) $('addCustomCatBtn').addEventListener('click', () => {
+    const input = window.prompt('Masukkan nama Kategori baru (contoh: Pneumatic, Conveyor, Cooling):', '');
+    if (!input || !input.trim()) return;
+    const added = addSavedCustomCategory(input.trim());
+    if (added) {
+      populateCategorySelects(added);
+      showToast(`Kategori "${added}" ditambahkan & siap dipilih.`);
     }
   });
 
