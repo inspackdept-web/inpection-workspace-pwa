@@ -1204,9 +1204,12 @@
     const row2 = lineCols.map(lc => lc.machines.map(m => `<th colspan="2">${esc(m)}</th>`).join('')).join('');
     const row3 = lineCols.map(lc => lc.machines.map(() => `<th class="mx-sub-date">Tgl PM</th><th class="mx-sub-stat">Status / Umur</th>`).join('')).join('');
 
+    let isFirstBodyRow = true;
     const bodyRows = groupedParts.map(grp => {
       const catCls = catClassKey(grp.category);
       return grp.items.map((item, idx) => {
+        const markLineCells = isFirstBodyRow;
+        isFirstBodyRow = false;
         const part = item.partName;
         const pUp = part.trim().toUpperCase();
         const isAuto = isAutoDailyPart(part);
@@ -1217,7 +1220,8 @@
           ? `<td class="mx-cat-col mx-cat-${esc(catCls)}" rowspan="${grp.items.length}">${esc(grp.category)}</td>`
           : '';
         const ageTd = `<td class="mx-age-col"><button type="button" class="mx-age-btn" data-mx-edit-age="${esc(part)}" data-mx-age-val="${item.maxAge}" data-mx-age-cat="${esc(grp.category)}" title="Klik untuk edit Max Age & Kategori part ${esc(part)}"><span class="mx-age-val">${item.maxAge}</span><span class="mx-age-hint">hari ✎</span></button></td>`;
-        const cells = lineCols.map(lc => lc.machines.map(m => {
+        const cells = lineCols.map(lc => lc.machines.map((m, mIdx) => {
+          const lineAnchorAttr = (markLineCells && mIdx === 0) ? ` data-line-anchor="${esc(lc.line)}"` : '';
           const k = `${pUp}|${lc.line.toUpperCase()}|${m.toUpperCase()}`;
           const s = schedMap[k];
           const histCnt = logCountMap[k] || 0;
@@ -1226,14 +1230,14 @@
               ? `<button type="button" class="mx-date-btn" data-mx-hist-line="${esc(lc.line)}" data-mx-hist-mach="${esc(m)}" data-mx-hist-part="${esc(part)}" title="Lihat ${histCnt} riwayat PM"><span class="mx-dt-main" style="color:#647b85">—</span><span class="mx-dt-sub">${histCnt} log</span></button>`
               : `<button type="button" class="mx-cell-empty" data-mx-hist-line="${esc(lc.line)}" data-mx-hist-mach="${esc(m)}" data-mx-hist-part="${esc(part)}" title="Belum ada riwayat PM · klik untuk cek">—</button>`;
             const statBtn = `<button type="button" class="mx-cell-empty" data-mx-add-line="${esc(lc.line)}" data-mx-add-mach="${esc(m)}" data-mx-add-part="${esc(part)}" title="Tambah jadwal PM ${esc(part)} di Line ${esc(lc.line)} · ${esc(m)}">+</button>`;
-            return `<td>${dateBtn}</td><td class="mx-td-stat">${statBtn}</td>`;
+            return `<td${lineAnchorAttr}>${dateBtn}</td><td class="mx-td-stat">${statBtn}</td>`;
           }
           const ageDays = Number.isFinite(Number(s.daysElapsed)) ? Number(s.daysElapsed) : 0;
           const stLabel = s.status === 'overdue' ? 'Telat' : (s.status === 'due_soon' ? 'Segera PM' : 'Aman');
           const ageSub = `${ageDays} hr`;
           const dim = activeStatus !== 'all' && s.status !== activeStatus ? ' dimmed' : '';
           const histSub = histCnt > 0 ? `${histCnt}× riwayat` : 'Riwayat';
-          const dateTd = `<td><button type="button" class="mx-date-btn${dim}" data-mx-hist-line="${esc(lc.line)}" data-mx-hist-mach="${esc(m)}" data-mx-hist-part="${esc(part)}" data-mx-hist-sched="${esc(s.id)}" title="Tgl PM Terakhir: ${fmtDateId(s.lastPmDate)} · Klik untuk lihat pop-up riwayat PM part ini"><span class="mx-dt-main">${fmtShortDue(s.lastPmDate)}</span><span class="mx-dt-sub">${histSub}</span></button></td>`;
+          const dateTd = `<td${lineAnchorAttr}><button type="button" class="mx-date-btn${dim}" data-mx-hist-line="${esc(lc.line)}" data-mx-hist-mach="${esc(m)}" data-mx-hist-part="${esc(part)}" data-mx-hist-sched="${esc(s.id)}" title="Tgl PM Terakhir: ${fmtDateId(s.lastPmDate)} · Klik untuk lihat pop-up riwayat PM part ini"><span class="mx-dt-main">${fmtShortDue(s.lastPmDate)}</span><span class="mx-dt-sub">${histSub}</span></button></td>`;
           const statTd = `<td class="mx-td-stat"><button type="button" class="mx-cell-btn ${s.status}${dim}" data-mx-sched="${esc(s.id)}" title="Line ${esc(lc.line)} · ${esc(m)} · ${esc(part)} | Umur: ${ageDays} hari (Max ${s.intervalDays} hr) | Due: ${fmtDateId(s.dueDate)} — Klik untuk catat PM selesai"><span class="mx-cell-date">${stLabel}</span><span class="mx-cell-sub">${ageSub}</span></button></td>`;
           return dateTd + statTd;
         }).join('')).join('');
@@ -1831,57 +1835,57 @@
 
   if ($('matrixCategoryFilter')) $('matrixCategoryFilter').addEventListener('change', renderPmMatrix);
 
-  // Navigasi Geser Tepat 1 Mesin (Snap Presisi) + Tombol Loncat Cepat per Line
+  // Navigasi Loncat Presisi per Line (FP1 tiap MC nempel pas di sebelah kiri MAX AGE)
   (function initMatrixNavigation() {
     const wrap = $('pmMatrixWrap');
-    function getStickyLeftWidth() {
-      if (!wrap) return 396;
-      const c1 = wrap.querySelector('thead th.mx-cat-col');
-      const c2 = wrap.querySelector('thead th.mx-part-col');
-      const c3 = wrap.querySelector('thead th.mx-age-col');
-      const total = (c1 ? c1.offsetWidth : 96) + (c2 ? c2.offsetWidth : 224) + (c3 ? c3.offsetWidth : 76);
-      return total || 396;
-    }
-    function getMachineSnapOffsets() {
+    function getLineSnapTargets() {
       if (!wrap) return [];
-      const stickyW = getStickyLeftWidth();
-      return Array.from(wrap.querySelectorAll('thead tr:nth-child(2) th'))
-        .map(th => Math.max(0, Math.round(th.offsetLeft - stickyW)));
+      const ageTh = wrap.querySelector('thead th.mx-age-col');
+      const anchorEdge = ageTh ? ageTh.getBoundingClientRect().right : (wrap.getBoundingClientRect().left + 396);
+      const curScroll = wrap.scrollLeft;
+      return Array.from(wrap.querySelectorAll('tbody td[data-line-anchor]')).map(td => ({
+        line: td.getAttribute('data-line-anchor'),
+        left: Math.max(0, Math.round(curScroll + (td.getBoundingClientRect().left - anchorEdge)))
+      }));
+    }
+    function scrollToLineExact(lineCode) {
+      if (!wrap) return;
+      const targets = getLineSnapTargets();
+      const found = targets.find(t => t.line === String(lineCode));
+      if (found) {
+        wrap.scrollTo({ left: found.left, behavior: 'smooth' });
+      } else if ($('matrixLineFilter') && $('matrixLineFilter').value !== 'all') {
+        $('matrixLineFilter').value = String(lineCode);
+        renderPmMatrix();
+      }
     }
     if ($('pmScrollLeftBtn') && wrap) {
       $('pmScrollLeftBtn').addEventListener('click', () => {
         const cur = Math.round(wrap.scrollLeft);
-        const snaps = getMachineSnapOffsets();
-        let target = 0;
-        for (let i = snaps.length - 1; i >= 0; i--) {
-          if (snaps[i] < cur - 4) { target = snaps[i]; break; }
+        const targets = getLineSnapTargets();
+        let dest = 0;
+        for (let i = targets.length - 1; i >= 0; i--) {
+          if (targets[i].left < cur - 8) { dest = targets[i].left; break; }
         }
-        wrap.scrollTo({ left: target, behavior: 'smooth' });
+        wrap.scrollTo({ left: dest, behavior: 'smooth' });
       });
     }
     if ($('pmScrollRightBtn') && wrap) {
       $('pmScrollRightBtn').addEventListener('click', () => {
         const cur = Math.round(wrap.scrollLeft);
-        const snaps = getMachineSnapOffsets();
-        let target = cur;
-        for (let i = 0; i < snaps.length; i++) {
-          if (snaps[i] > cur + 4) { target = snaps[i]; break; }
+        const targets = getLineSnapTargets();
+        let dest = cur;
+        for (let i = 0; i < targets.length; i++) {
+          if (targets[i].left > cur + 8) { dest = targets[i].left; break; }
         }
-        wrap.scrollTo({ left: target, behavior: 'smooth' });
+        wrap.scrollTo({ left: dest, behavior: 'smooth' });
       });
     }
     if ($('pmLineJumps') && wrap) {
       $('pmLineJumps').addEventListener('click', (ev) => {
         const btn = ev.target.closest('[data-jump-line]');
         if (!btn) return;
-        const ln = btn.dataset.jumpLine;
-        const th = wrap.querySelector(`th[data-line-hdr="${ln}"]`);
-        if (th) {
-          wrap.scrollTo({ left: Math.max(0, Math.round(th.offsetLeft - getStickyLeftWidth())), behavior: 'smooth' });
-        } else if ($('matrixLineFilter') && $('matrixLineFilter').value !== 'all') {
-          $('matrixLineFilter').value = ln;
-          renderPmMatrix();
-        }
+        scrollToLineExact(btn.dataset.jumpLine);
       });
     }
   })();
