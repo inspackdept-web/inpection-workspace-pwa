@@ -130,7 +130,7 @@
     .filter-bar input,.filter-bar select{padding:7px 10px;border:1px solid #cfe0dd;border-radius:8px;background:#fff;color:var(--ink);font-size:12.5px}
     .filter-bar input[type="search"]{min-width:190px;flex:1;max-width:280px}
 
-    .table-wrap{overflow-x:auto}
+    .table-wrap{overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
     table{width:100%;border-collapse:collapse;font-size:12.5px}
     th{text-align:left;padding:9px 10px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5a747f;border-bottom:1px solid var(--line);white-space:nowrap}
     td{padding:10px;border-bottom:1px solid #eef4f3;vertical-align:middle}
@@ -178,7 +178,7 @@
     .part-tag.custom{background:#eff6ff;color:#1d4ed8}
 
     dialog{border:none;border-radius:16px;padding:0;max-width:580px;width:calc(100% - 28px);box-shadow:0 22px 60px rgba(8,32,41,.28);color:var(--ink)}
-    dialog::backdrop{background:rgba(8,32,41,.52);backdrop-filter:blur(2px)}
+    dialog::backdrop{background:rgba(8,32,41,.48);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
     .dlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
     .dlg-head h3{margin:2px 0 0;font-size:17px;font-weight:850}
     .dlg-body{padding:16px 20px;max-height:70vh;overflow-y:auto}
@@ -985,6 +985,42 @@
     <button type="button" class="btn btn-secondary" id="partHistEditSchedBtn" style="display:none">✎ Edit Jadwal</button>
     <button type="button" class="btn btn-done" id="partHistDoneBtn" style="display:none">✓ Catat PM Selesai</button>
     <button type="button" class="btn btn-primary" onclick="closeDlg('partHistoryDialog')">Tutup</button>
+  </div>
+</dialog>
+
+<!-- DIALOG TAMBAH KATEGORI CUSTOM -->
+<dialog id="addCategoryDialog" style="max-width:440px">
+  <div class="dlg-head">
+    <div><div class="eyebrow">MASTER KATEGORI PM</div><h3>Tambah Kategori Baru</h3></div>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="closeDlg('addCategoryDialog')">Tutup</button>
+  </div>
+  <div class="dlg-body">
+    <div class="form-grid">
+      <div class="field full">
+        <label for="newCatModalInput">Nama Kategori</label>
+        <input type="text" id="newCatModalInput" placeholder="Contoh: Pneumatic, Conveyor, Cooling">
+      </div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <span id="newCatModalStatus" class="status-msg"></span>
+    <button type="button" class="btn btn-secondary" onclick="closeDlg('addCategoryDialog')">Batal</button>
+    <button type="button" class="btn btn-primary" id="saveNewCatModalBtn">Simpan Kategori</button>
+  </div>
+</dialog>
+
+<!-- DIALOG KONFIRMASI MODERN (PENGGANTI POP-UP BROWSER) -->
+<dialog id="pmConfirmDialog" style="max-width:430px">
+  <div class="dlg-head">
+    <div><div class="eyebrow" id="pmConfirmEyebrow">KONFIRMASI</div><h3 id="pmConfirmTitle">Hapus data?</h3></div>
+    <button type="button" class="btn btn-secondary btn-sm" id="pmConfirmCloseX">Tutup</button>
+  </div>
+  <div class="dlg-body">
+    <p id="pmConfirmMessage" style="margin:0;font-size:13px;color:#35545f;line-height:1.55"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-secondary" id="pmConfirmCancelBtn">Batal</button>
+    <button type="button" class="btn btn-danger" id="pmConfirmOkBtn">Ya, Hapus</button>
   </div>
 </dialog>
 
@@ -2119,11 +2155,45 @@
     }
   })();
 
+  // Modal Konfirmasi Modern (pengganti confirm() browser)
+  let _confirmResolver = null;
+  function showPmConfirm({ eyebrow = 'KONFIRMASI', title = 'Konfirmasi Tindakan', message = '', confirmLabel = 'Ya, Lanjutkan', danger = true } = {}) {
+    return new Promise((resolve) => {
+      _confirmResolver = resolve;
+      $('pmConfirmEyebrow').textContent = eyebrow;
+      $('pmConfirmTitle').textContent = title;
+      $('pmConfirmMessage').textContent = message;
+      const okBtn = $('pmConfirmOkBtn');
+      okBtn.textContent = confirmLabel;
+      okBtn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
+      $('pmConfirmDialog').showModal();
+    });
+  }
+  function resolvePmConfirm(val) {
+    closeDlg('pmConfirmDialog');
+    if (_confirmResolver) {
+      const fn = _confirmResolver;
+      _confirmResolver = null;
+      fn(Boolean(val));
+    }
+  }
+  $('pmConfirmOkBtn').addEventListener('click', () => resolvePmConfirm(true));
+  $('pmConfirmCancelBtn').addEventListener('click', () => resolvePmConfirm(false));
+  $('pmConfirmCloseX').addEventListener('click', () => resolvePmConfirm(false));
+  $('pmConfirmDialog').addEventListener('cancel', (e) => { e.preventDefault(); resolvePmConfirm(false); });
+
   // Table & Banner delegation
   document.addEventListener('click', async (e) => {
     const histDel = e.target.closest('[data-hist-del-log]');
     if (histDel) {
-      if (!confirm('Hapus catatan riwayat PM ini? Tanggal PM terakhir di matriks akan otomatis mengikuti riwayat tersisa.')) return;
+      const ok = await showPmConfirm({
+        eyebrow: 'HAPUS RIWAYAT PM',
+        title: 'Hapus catatan riwayat PM?',
+        message: 'Tanggal PM terakhir & due date di matriks akan otomatis kembali mengikuti riwayat PM tersisa.',
+        confirmLabel: 'Ya, Hapus',
+        danger: true
+      });
+      if (!ok) return;
       try {
         await api('deletePmLog', histDel.dataset.histDelLog);
         showToast('Riwayat PM dihapus & tanggal PM terakhir diperbarui.');
@@ -2177,7 +2247,14 @@
       if (actBtn.dataset.action === 'done') openCompleteModal(item);
       else if (actBtn.dataset.action === 'edit') openScheduleModal(item);
       else if (actBtn.dataset.action === 'del') {
-        if (!confirm(`Hapus jadwal PM untuk Line ${item.line} · ${item.machine} · ${item.part}?`)) return;
+        const ok = await showPmConfirm({
+          eyebrow: 'HAPUS JADWAL PM',
+          title: 'Hapus jadwal PM ini?',
+          message: `Jadwal PM untuk Line ${item.line} · ${item.machine} · ${item.part} akan dihapus dari daftar.`,
+          confirmLabel: 'Ya, Hapus',
+          danger: true
+        });
+        if (!ok) return;
         try {
           await api('deletePmSchedule', item.id);
           showToast('Jadwal PM dihapus.');
@@ -2200,7 +2277,14 @@
     const delPart = e.target.closest('[data-del-part]');
     if (delPart) {
       const name = delPart.dataset.delPart;
-      if (!confirm(`Hapus part "${name}" dari Master Part PM?`)) return;
+      const ok = await showPmConfirm({
+        eyebrow: 'HAPUS MASTER PART',
+        title: `Hapus part "${name}"?`,
+        message: `Part "${name}" beserta jadwal dan riwayat PM terkait akan dihapus dari Master Part PM.`,
+        confirmLabel: 'Ya, Hapus Part',
+        danger: true
+      });
+      if (!ok) return;
       try {
         await api('deletePmCustomPart', name);
         showToast('Part "' + name + '" dihapus.');
@@ -2210,7 +2294,14 @@
     }
     const delLog = e.target.closest('[data-del-log]');
     if (delLog) {
-      if (!confirm('Hapus catatan riwayat PM ini?')) return;
+      const ok = await showPmConfirm({
+        eyebrow: 'HAPUS RIWAYAT PM',
+        title: 'Hapus catatan riwayat PM?',
+        message: 'Catatan riwayat ini akan dihapus dan tanggal PM terakhir akan disesuaikan dengan riwayat tersisa.',
+        confirmLabel: 'Ya, Hapus',
+        danger: true
+      });
+      if (!ok) return;
       try {
         await api('deletePmLog', delLog.dataset.delLog);
         showToast('Riwayat PM dihapus.');
@@ -2243,7 +2334,14 @@
   });
 
   if ($('resetDefaultPartsBtn')) $('resetDefaultPartsBtn').addEventListener('click', async () => {
-    if (!confirm('Tambahkan kembali part default dari Daily Report yang belum ada di daftar Master Part PM?')) return;
+    const ok = await showPmConfirm({
+      eyebrow: 'MASTER PART DEFAULT',
+      title: 'Muat ulang part default?',
+      message: 'Tambahkan kembali part default dari Daily Report yang belum ada di daftar Master Part PM?',
+      confirmLabel: 'Ya, Muat Ulang',
+      danger: false
+    });
+    if (!ok) return;
     try {
       await api('resetPmDefaultParts');
       showToast('Part default dari Daily Report berhasil dimuat ulang.');
@@ -2254,13 +2352,29 @@
   });
 
   if ($('addCustomCatBtn')) $('addCustomCatBtn').addEventListener('click', () => {
-    const input = window.prompt('Masukkan nama Kategori baru (contoh: Pneumatic, Conveyor, Cooling):', '');
-    if (!input || !input.trim()) return;
-    const added = addSavedCustomCategory(input.trim());
+    $('newCatModalInput').value = '';
+    $('newCatModalStatus').textContent = '';
+    $('newCatModalStatus').className = 'status-msg';
+    $('addCategoryDialog').showModal();
+    setTimeout(() => $('newCatModalInput').focus(), 40);
+  });
+  function submitNewCategoryModal() {
+    const val = $('newCatModalInput').value.trim();
+    if (!val) {
+      $('newCatModalStatus').textContent = 'Nama kategori wajib diisi.';
+      $('newCatModalStatus').className = 'status-msg err';
+      return;
+    }
+    const added = addSavedCustomCategory(val);
     if (added) {
       populateCategorySelects(added);
+      closeDlg('addCategoryDialog');
       showToast(`Kategori "${added}" ditambahkan & siap dipilih.`);
     }
+  }
+  if ($('saveNewCatModalBtn')) $('saveNewCatModalBtn').addEventListener('click', submitNewCategoryModal);
+  if ($('newCatModalInput')) $('newCatModalInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitNewCategoryModal(); }
   });
 
   $('addCustomPartBtn').addEventListener('click', async () => {
