@@ -158,10 +158,22 @@
     .row-actions{display:flex;gap:5px;white-space:nowrap}
     .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
 
-    .parts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-    .part-card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fbfdfd}
-    .part-card strong{display:block;font-size:12.5px;color:var(--ink)}
-    .part-card small{display:block;font-size:11px;color:var(--muted)}
+    .parts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(278px,1fr));gap:12px;align-items:stretch}
+    .part-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:13px 14px 12px;border:1px solid var(--line);border-left:4px solid #0f766e;border-radius:12px;background:#fff;text-align:left;box-shadow:0 2px 6px rgba(14,36,48,.03);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .22s ease;animation:partCardIn .32s cubic-bezier(.22,.75,.25,1) both;animation-delay:calc(var(--card-idx,0) * 24ms)}
+    .part-card:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(14,36,48,.1);border-color:#93d5c6}
+    .part-card.cat-Mechanical{border-left-color:#0284c7}
+    .part-card.cat-Electrical{border-left-color:#d97706}
+    .part-card.cat-IPS{border-left-color:#7c3aed}
+    .part-card.cat-LaserPrint{border-left-color:#059669}
+    @keyframes partCardIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .part-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+    .part-card-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+    .part-card-badges .cat-pill,.part-card-badges .sync-pill{margin-left:0}
+    .part-card-age{font-size:10.5px;font-weight:850;color:#0f766e;background:#edf8f5;border:1px solid #cce8e1;padding:2px 8px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .part-card-body{display:flex;flex-direction:column;gap:3px;text-align:left}
+    .part-card strong{display:block;font-size:13.5px;font-weight:850;color:var(--ink);line-height:1.3;word-break:break-word}
+    .part-card small{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+    .part-card-foot{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-top:9px;border-top:1px solid #eef4f3}
     .part-tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:#e7f3f1;color:#0f766e}
     .part-tag.custom{background:#eff6ff;color:#1d4ed8}
 
@@ -528,11 +540,10 @@
             <button type="button" class="pm-jump-btn" data-jump-line="24">Line 24</button>
           </div>
           <div style="display:flex;align-items:center;gap:5px">
-            <button type="button" class="pm-jump-step" id="pmScrollLeftBtn" title="Geser ke kiri">◀ Kiri</button>
-            <button type="button" class="pm-jump-step" id="pmScrollRightBtn" title="Geser ke kanan">Kanan ▶</button>
+            <button type="button" class="pm-jump-step" id="pmScrollLeftBtn" title="Geser 1 mesin ke kiri">◀ Kiri</button>
+            <button type="button" class="pm-jump-step" id="pmScrollRightBtn" title="Geser 1 mesin ke kanan">Kanan ▶</button>
           </div>
         </div>
-        <div id="pmMatrixTopScroll" class="pm-top-scroll" title="Geser horizontal tabel ke kiri/kanan"><div id="pmMatrixTopScrollInner" class="pm-top-scroll-inner"></div></div>
         <div id="pmMatrixWrap" class="pm-matrix-wrap"><div class="empty">Memuat matriks PM…</div></div>
       </div>
     </section>
@@ -1340,21 +1351,29 @@
       return p.partName.toLowerCase().includes(q) || normalizePartCategory(p.category, p.partName).toLowerCase().includes(q) || syncTxt.includes(q);
     });
     if ($('masterPartsCount')) $('masterPartsCount').textContent = String((BOOT.customParts || []).length);
-    $('customPartsList').innerHTML = all.length ? all.map(p => {
+    $('customPartsList').innerHTML = all.length ? all.map((p, idx) => {
       const cat = normalizePartCategory(p.category, p.partName);
       const catCls = catClassKey(cat);
       const isAuto = isAutoDailyPart(p.partName);
       const syncBadge = isAuto
         ? `<span class="sync-pill auto" title="Otomatis sinkron dari Daily Report (Ganti Part = YES)">AUTO</span>`
         : `<span class="sync-pill manual" title="Part khusus PM (input manual)">MANUAL</span>`;
+      const delayIdx = Math.min(idx, 14);
       return `
-      <div class="part-card">
-        <div>
-          <strong>${esc(p.partName)}<span class="cat-pill ${esc(catCls)}">${esc(cat)}</span>${syncBadge}</strong>
-          <small>Max Age / Interval: ${p.defaultIntervalDays} hari${isAuto ? ' · Otomatis terhubung ke Daily Report' : ' · Input manual di PM'}</small>
+      <div class="part-card cat-${esc(catCls)}" style="--card-idx:${delayIdx}">
+        <div class="part-card-top">
+          <div class="part-card-badges">
+            <span class="cat-pill ${esc(catCls)}">${esc(cat)}</span>
+            ${syncBadge}
+          </div>
+          <span class="part-card-age">${p.defaultIntervalDays} hr</span>
         </div>
-        <div style="display:flex;align-items:center;gap:5px">
-          <button type="button" class="btn btn-secondary btn-sm" data-edit-part="${esc(p.partName)}" data-edit-interval="${p.defaultIntervalDays}" data-edit-category="${esc(cat)}">Edit</button>
+        <div class="part-card-body">
+          <strong title="${esc(p.partName)}">${esc(p.partName)}</strong>
+          <small>${isAuto ? 'Otomatis sinkron dari Daily Report' : 'Input manual di Plan Maintenance'}</small>
+        </div>
+        <div class="part-card-foot">
+          <button type="button" class="btn btn-secondary btn-sm" data-edit-part="${esc(p.partName)}" data-edit-interval="${p.defaultIntervalDays}" data-edit-category="${esc(cat)}">✎ Edit</button>
           <button type="button" class="btn btn-danger btn-sm" data-del-part="${esc(p.partName)}">Hapus</button>
         </div>
       </div>`;
@@ -1812,31 +1831,23 @@
 
   if ($('matrixCategoryFilter')) $('matrixCategoryFilter').addEventListener('change', renderPmMatrix);
 
-  // Sinkronisasi Scrollbar Horizontal Atas + Tombol Loncat Cepat per Line
-  (function initMatrixTopScroll() {
-    const topBar = $('pmMatrixTopScroll');
+  // Navigasi Geser 1 Mesin (Kiri / Kanan) + Tombol Loncat Cepat per Line
+  (function initMatrixNavigation() {
     const wrap = $('pmMatrixWrap');
-    let syncing = false;
-    if (topBar && wrap) {
-      topBar.addEventListener('scroll', () => {
-        if (syncing) return;
-        syncing = true;
-        wrap.scrollLeft = topBar.scrollLeft;
-        requestAnimationFrame(() => { syncing = false; });
-      });
-      wrap.addEventListener('scroll', () => {
-        if (syncing) return;
-        syncing = true;
-        topBar.scrollLeft = wrap.scrollLeft;
-        requestAnimationFrame(() => { syncing = false; });
-      });
-      window.addEventListener('resize', syncMatrixTopScrollWidth);
+    function getOneMachineStep() {
+      if (!wrap) return 154;
+      const machTh = wrap.querySelector('thead tr:nth-child(2) th');
+      return machTh && machTh.offsetWidth > 40 ? machTh.offsetWidth : 154;
     }
     if ($('pmScrollLeftBtn') && wrap) {
-      $('pmScrollLeftBtn').addEventListener('click', () => { wrap.scrollBy({ left: -340, behavior: 'smooth' }); });
+      $('pmScrollLeftBtn').addEventListener('click', () => {
+        wrap.scrollBy({ left: -getOneMachineStep(), behavior: 'smooth' });
+      });
     }
     if ($('pmScrollRightBtn') && wrap) {
-      $('pmScrollRightBtn').addEventListener('click', () => { wrap.scrollBy({ left: 340, behavior: 'smooth' }); });
+      $('pmScrollRightBtn').addEventListener('click', () => {
+        wrap.scrollBy({ left: getOneMachineStep(), behavior: 'smooth' });
+      });
     }
     if ($('pmLineJumps') && wrap) {
       $('pmLineJumps').addEventListener('click', (ev) => {
@@ -1845,7 +1856,6 @@
         const ln = btn.dataset.jumpLine;
         const th = wrap.querySelector(`th[data-line-hdr="${ln}"]`);
         if (th) {
-          // 370px = lebar 3 kolom sticky kiri (Kategori + Part + Max Age)
           wrap.scrollTo({ left: Math.max(0, th.offsetLeft - 370), behavior: 'smooth' });
         } else if ($('matrixLineFilter') && $('matrixLineFilter').value !== 'all') {
           $('matrixLineFilter').value = ln;
