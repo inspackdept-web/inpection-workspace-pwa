@@ -204,13 +204,34 @@
     .toast{position:fixed;bottom:20px;right:20px;padding:11px 16px;border-radius:10px;background:var(--navy);color:#fff;font-size:12.5px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);pointer-events:none;transition:all .22s ease;z-index:99}
     .toast.show{opacity:1;transform:none}
 
-    .pm-matrix-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+    .pm-matrix-legend{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+    .pm-leg-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
     .pm-leg-item{display:inline-flex;align-items:center;gap:5px;font-weight:700}
     .pm-leg-dot{width:11px;height:11px;padding:0!important;border-radius:3px;display:inline-block;flex:none}
     .pm-leg-dot.red{background:#fee2e2;border:1.5px solid #e11d48}
     .pm-leg-dot.yellow{background:#fef3c7;border:1.5px solid #d97706}
     .pm-leg-dot.green{background:#dcfce7;border:1.5px solid #059669}
     .pm-leg-dot.is-empty{background:#f8fafc;border:1.5px dashed #cbd5e1}
+    .line-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:850;color:#fff;letter-spacing:.02em;white-space:nowrap}
+    .line-chip.l-11{background:#6d28d9}.line-chip.l-12{background:#0e7490}.line-chip.l-14{background:#d97706}.line-chip.l-21{background:#4338ca}.line-chip.l-22{background:#0f766e}.line-chip.l-24{background:#9d174d}.line-chip.l-other{background:#334155}
+    .mach-chip{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;background:#eef5f4;border:1px solid #d3e4e1;color:#183743;font-size:11px;font-weight:800;margin-left:4px;white-space:nowrap}
+    .shift-chip{display:inline-flex;align-items:center;justify-content:center;min-width:30px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:850;white-space:nowrap}
+    .shift-chip.s-a{background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe}
+    .shift-chip.s-b{background:#dcfce7;color:#047857;border:1px solid #bbf7d0}
+    .shift-chip.s-c{background:#ede9fe;color:#6d28d9;border:1px solid #ddd6fe}
+    .shift-chip.s-dw{background:#fef3c7;color:#b45309;border:1px solid #fde68a}
+    .shift-chip.s-other{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+    .date-chip{display:inline-flex;align-items:center;padding:3px 8px;border-radius:7px;font-size:11.5px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .date-chip.neutral{background:#f1f7f6;color:#183743;border:1px solid #d7e7e4}
+    .date-chip.overdue{background:#ffe4e6;color:#9f1239;border:1px solid #fecdd3}
+    .date-chip.due_soon{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+    .date-chip.ok{background:#dcfce7;color:#065f46;border:1px solid #a7f3d0}
+    .pm-anim-row{animation:pmRowIn .28s cubic-bezier(.22,.75,.25,1) both;animation-delay:calc(var(--row-idx,0) * 18ms);transition:background .15s ease,transform .15s ease}
+    .pm-anim-row:hover{background:#f1faf7!important}
+    .pm-anim-row.st-overdue td:first-child{box-shadow:inset 4px 0 0 #e11d48}
+    .pm-anim-row.st-due_soon td:first-child{box-shadow:inset 4px 0 0 #d97706}
+    .pm-anim-row.st-ok td:first-child{box-shadow:inset 4px 0 0 #059669}
+    @keyframes pmRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
     .pm-matrix-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding:7px 10px;background:#f4f9f8;border:1px solid var(--line);border-radius:10px}
     .pm-line-jumps{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
     .pm-jump-lbl{font-size:10.5px;font-weight:800;color:#5a747f;margin-right:2px}
@@ -522,12 +543,16 @@
           </div>
         </div>
         <div class="pm-matrix-legend">
-          <span class="pm-leg-item"><i class="pm-leg-dot red"></i>Merah: Overdue / Telat PM</span>
-          <span class="pm-leg-item"><i class="pm-leg-dot yellow"></i>Kuning: Segera PM (≤ Lead Time)</span>
-          <span class="pm-leg-item"><i class="pm-leg-dot green"></i>Hijau: Aman</span>
-          <span class="pm-leg-item"><i class="pm-leg-dot is-empty"></i>Kosong (+): Belum dijadwalkan</span>
-          <span class="pm-leg-item"><span class="sync-pill auto" style="margin:0">AUTO</span>Sinkron Daily Report</span>
-          <span class="pm-leg-item"><span class="sync-pill manual" style="margin:0">MANUAL</span>Input Manual PM</span>
+          <div class="pm-leg-row">
+            <span class="pm-leg-item"><i class="pm-leg-dot red"></i>Merah: Overdue / Telat PM</span>
+            <span class="pm-leg-item"><i class="pm-leg-dot yellow"></i>Kuning: Segera PM (≤ Lead Time)</span>
+            <span class="pm-leg-item"><i class="pm-leg-dot green"></i>Hijau: Aman</span>
+            <span class="pm-leg-item"><i class="pm-leg-dot is-empty"></i>Kosong (+): Belum dijadwalkan</span>
+          </div>
+          <div class="pm-leg-row">
+            <span class="pm-leg-item"><span class="sync-pill auto" style="margin:0">AUTO</span>Sinkron Daily Report</span>
+            <span class="pm-leg-item"><span class="sync-pill manual" style="margin:0">MANUAL</span>Input Manual PM</span>
+          </div>
         </div>
         <div class="pm-matrix-nav">
           <div class="pm-line-jumps" id="pmLineJumps">
@@ -554,11 +579,11 @@
         <div class="panel-head">
           <div>
             <h3>Daftar Jadwal Preventive Maintenance</h3>
-            <p class="panel-sub">Pantau due date setiap kombinasi Line · Machine · Part. Klik <b>✓ Selesai</b> untuk mencatat pengerjaan &amp; mereset siklus berikutnya.</p>
+            <p class="panel-sub">Pantau status, umur pakai, dan due date tiap mesin. Klik <b>✓ Selesai</b> untuk mencatat pengerjaan &amp; mereset siklus berikutnya.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-secondary btn-sm" id="syncDailyPmBtn" title="Tarik data Pergantian Part = YES dari Daily Report & reset due date otomatis">🔄 Sinkron Daily Report (Ganti Part: YES)</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="exportSchedulesBtn">Export Excel</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="syncDailyPmBtn" title="Sinkron otomatis data Pergantian Part = YES dari Daily Report">🔄 Sinkron Daily Report</button>
+            <button type="button" class="btn btn-primary btn-sm" id="exportSchedulesBtn">📊 Export Excel</button>
           </div>
         </div>
         <div class="filter-bar">
@@ -1307,6 +1332,31 @@
     });
   }
 
+  function lineChipHtml(line, machine) {
+    const ln = String(line || '').trim();
+    const cls = ['11','12','14','21','22','24'].includes(ln) ? ('l-' + ln) : 'l-other';
+    return `<span class="line-chip ${cls}">Line ${esc(ln)}</span><span class="mach-chip">${esc(machine)}</span>`;
+  }
+  function shiftChipHtml(shift) {
+    const s = String(shift || '').trim().toUpperCase();
+    if (!s || s === '—') return '<span style="color:#94a3b8">—</span>';
+    let cls = 's-other';
+    if (s === 'A') cls = 's-a';
+    else if (s === 'B') cls = 's-b';
+    else if (s === 'C') cls = 's-c';
+    else if (s.includes('D/W') || s === 'DW') cls = 's-dw';
+    return `<span class="shift-chip ${cls}">${esc(shift)}</span>`;
+  }
+  function cleanAutoNotes(notes) {
+    const raw = String(notes || '').trim();
+    if (!raw) return '';
+    if (/^otomatis dari daily report/i.test(raw)) {
+      const stripped = raw.replace(/^otomatis dari daily report\s*(\([^)]*\))?\s*[:·\-–]?\s*/i, '').trim();
+      return stripped;
+    }
+    return raw;
+  }
+
   function renderSchedulesTable() {
     const list = getFilteredSchedules();
     const tbody = $('scheduleTbody');
@@ -1314,24 +1364,41 @@
       tbody.innerHTML = '<tr><td colspan="8" class="empty">Belum ada jadwal PM yang sesuai filter. Klik <b>+ Tambah Jadwal PM</b> atau <b>+ Tambah Massal</b> untuk mulai.</td></tr>';
       return;
     }
-    tbody.innerHTML = list.map(s => {
+    const metaMap = getPartMetaMap();
+    tbody.innerHTML = list.map((s, idx) => {
       const remLabel = s.daysRemaining < 0
-        ? `Telat ${Math.abs(s.daysRemaining)} hari`
-        : (s.daysRemaining === 0 ? 'Jatuh Tempo Hari Ini' : `H-${s.daysRemaining} hari`);
+        ? `Telat ${Math.abs(s.daysRemaining)} hr`
+        : (s.daysRemaining === 0 ? 'Hari Ini' : `H-${s.daysRemaining} hr`);
       const fillW = Math.min(100, Math.max(4, s.progressPct));
       const probBadge = s.problemsSincePm > 0
         ? `<span class="corr-badge" title="Tercatat ${s.problemsSincePm}× problem di Daily Report sejak PM terakhir (${fmtDateId(s.lastPmDate)})">⚠ ${s.problemsSincePm}× problem</span>`
         : `<span class="corr-badge zero">0 problem</span>`;
-      return `<tr class="${s.status === 'overdue' ? 'row-overdue' : ''}">
-        <td><b>Line ${esc(s.line)}</b> · ${esc(s.machine)}</td>
-        <td><b>${esc(s.part)}</b>${s.notes ? `<div style="font-size:11px;color:#647b85">${esc(s.notes)}</div>` : ''}</td>
-        <td style="white-space:nowrap">${s.intervalDays} hr <small style="color:#647b85">(H-${s.leadDays})</small></td>
-        <td style="white-space:nowrap">${fmtDateId(s.lastPmDate)}</td>
-        <td style="white-space:nowrap;font-weight:750">${fmtDateId(s.dueDate)}</td>
+      const pUp = String(s.part || '').trim().toUpperCase();
+      const cat = (metaMap[pUp] && metaMap[pUp].category) || inferPartCategory(s.part);
+      const catCls = catClassKey(cat);
+      const isAutoRow = /^otomatis dari daily report/i.test(String(s.notes || '').trim()) || isAutoDailyPart(s.part);
+      const syncTag = isAutoRow
+        ? `<span class="sync-pill auto" title="Otomatis sinkron dari Daily Report">AUTO</span>`
+        : `<span class="sync-pill manual" title="Input manual PM">MANUAL</span>`;
+      const cleanNote = cleanAutoNotes(s.notes);
+      const delayIdx = Math.min(idx, 18);
+      return `<tr class="pm-anim-row st-${s.status} ${s.status === 'overdue' ? 'row-overdue' : ''}" style="--row-idx:${delayIdx}">
+        <td style="white-space:nowrap">${lineChipHtml(s.line, s.machine)}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+            <b>${esc(s.part)}</b>
+            <span class="cat-pill ${esc(catCls)}" style="margin-left:2px">${esc(cat)}</span>
+            ${syncTag}
+          </div>
+          ${cleanNote ? `<div style="font-size:11px;color:#647b85;margin-top:2px">${esc(cleanNote)}</div>` : ''}
+        </td>
+        <td style="white-space:nowrap"><span class="part-card-age">${s.intervalDays} hr</span> <small style="color:#647b85">H-${s.leadDays}</small></td>
+        <td style="white-space:nowrap"><span class="date-chip neutral">${fmtDateId(s.lastPmDate)}</span></td>
+        <td style="white-space:nowrap"><span class="date-chip ${s.status}">${fmtDateId(s.dueDate)}</span></td>
         <td class="prog-wrap">
           <div class="prog-meta">
             <span class="status-pill ${s.status}">${remLabel}</span>
-            <span style="color:#647b85;font-weight:700">${s.progressPct}%</span>
+            <span style="color:#526b75;font-weight:800">${s.daysElapsed || 0} hr (${s.progressPct}%)</span>
           </div>
           <div class="prog-track"><div class="prog-fill ${s.status}" style="width:${fillW}%"></div></div>
         </td>
@@ -1390,20 +1457,31 @@
       if (!q) return true;
       return (`line ${l.line} ${l.machine} ${l.part} ${l.shift} ${l.technician} ${l.notes} ${l.doneDate}`).toLowerCase().includes(q);
     });
-    $('logsTbody').innerHTML = logs.length ? logs.map(l => {
+    const metaMap = getPartMetaMap();
+    $('logsTbody').innerHTML = logs.length ? logs.map((l, idx) => {
       const isAuto = String(l.technician || '').toLowerCase().includes('auto');
       const picBadge = isAuto
-        ? `<span class="part-tag custom" title="Otomatis tercatat dari Daily Report (Ganti Part: YES)">Auto · Daily Report</span>`
-        : esc(l.technician || '—');
+        ? `<span class="sync-pill auto" style="margin:0" title="Otomatis dari Daily Report (Ganti Part: YES)">AUTO</span>`
+        : `<span style="font-weight:700;color:#183743">${esc(l.technician || '—')}</span>`;
+      const pUp = String(l.part || '').trim().toUpperCase();
+      const cat = (metaMap[pUp] && metaMap[pUp].category) || inferPartCategory(l.part);
+      const catCls = catClassKey(cat);
+      const cleanNote = cleanAutoNotes(l.notes);
+      const delayIdx = Math.min(idx, 18);
       return `
-      <tr>
-        <td style="white-space:nowrap;font-weight:750">${fmtDateId(l.doneDate)}</td>
-        <td><b>Line ${esc(l.line)}</b> · ${esc(l.machine)}</td>
-        <td><b>${esc(l.part)}</b></td>
-        <td>${esc(l.shift || '—')}</td>
+      <tr class="pm-anim-row" style="--row-idx:${delayIdx}">
+        <td style="white-space:nowrap"><span class="date-chip neutral">${fmtDateId(l.doneDate)}</span></td>
+        <td style="white-space:nowrap">${lineChipHtml(l.line, l.machine)}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+            <b>${esc(l.part)}</b>
+            <span class="cat-pill ${esc(catCls)}" style="margin-left:2px">${esc(cat)}</span>
+          </div>
+        </td>
+        <td>${shiftChipHtml(l.shift)}</td>
         <td>${picBadge}</td>
-        <td style="white-space:nowrap;font-weight:700;color:#0f766e">${fmtDateId(l.nextDueDate)}</td>
-        <td>${esc(l.notes || '—')}</td>
+        <td style="white-space:nowrap"><span class="date-chip ok">${fmtDateId(l.nextDueDate)}</span></td>
+        <td style="color:#526b75;font-size:12px">${esc(cleanNote || '—')}</td>
         <td><button type="button" class="btn btn-danger btn-sm" data-del-log="${esc(l.id)}">Hapus</button></td>
       </tr>`;
     }).join('') : '<tr><td colspan="8" class="empty">Belum ada riwayat pelaksanaan PM yang cocok.</td></tr>';
@@ -1763,14 +1841,15 @@
     $('partHistTbody').innerHTML = matchingLogs.length ? matchingLogs.map(l => {
       const isAuto = String(l.technician || '').toLowerCase().includes('auto');
       const picBadge = isAuto
-        ? `<span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:10.5px;font-weight:800">Auto · Daily Report</span>`
+        ? `<span class="sync-pill auto" style="margin:0" title="Otomatis dari Daily Report">AUTO</span>`
         : esc(l.technician || '—');
+      const cleanNote = cleanAutoNotes(l.notes);
       return `<tr>
-        <td style="white-space:nowrap;font-weight:750">${fmtDateId(l.doneDate)}</td>
-        <td>${esc(l.shift || '—')}</td>
+        <td style="white-space:nowrap"><span class="date-chip neutral">${fmtDateId(l.doneDate)}</span></td>
+        <td>${shiftChipHtml(l.shift)}</td>
         <td>${picBadge}</td>
-        <td style="white-space:nowrap">${fmtDateId(l.nextDueDate)}</td>
-        <td style="max-width:210px;color:#5a747f;font-size:12px">${esc(l.notes || '—')}</td>
+        <td style="white-space:nowrap"><span class="date-chip ok">${fmtDateId(l.nextDueDate)}</span></td>
+        <td style="max-width:210px;color:#5a747f;font-size:12px">${esc(cleanNote || '—')}</td>
         <td><button type="button" class="btn btn-danger btn-sm" data-hist-del-log="${esc(l.id)}">Hapus</button></td>
       </tr>`;
     }).join('') : `<tr><td colspan="6" class="empty">Belum ada riwayat PM tercatat untuk ${esc(part)} di Line ${esc(line)} · ${esc(machine)}.</td></tr>`;
@@ -2553,7 +2632,7 @@
     } finally {
       btns.forEach(b => { b.disabled = false; });
       if ($('syncDailyDashBtn')) $('syncDailyDashBtn').textContent = '🔄 Sinkron Daily Report';
-      if ($('syncDailyPmBtn')) $('syncDailyPmBtn').textContent = '🔄 Sinkron Daily Report (Ganti Part: YES)';
+      if ($('syncDailyPmBtn')) $('syncDailyPmBtn').textContent = '🔄 Sinkron Daily Report';
     }
   }
   if ($('syncDailyDashBtn')) $('syncDailyDashBtn').addEventListener('click', () => runSyncDailyPm($('syncDailyDashBtn')));
