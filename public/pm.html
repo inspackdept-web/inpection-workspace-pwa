@@ -206,11 +206,11 @@
 
     .pm-matrix-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:10px}
     .pm-leg-item{display:inline-flex;align-items:center;gap:5px;font-weight:700}
-    .pm-leg-dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+    .pm-leg-dot{width:11px;height:11px;padding:0!important;border-radius:3px;display:inline-block;flex:none}
     .pm-leg-dot.red{background:#fee2e2;border:1.5px solid #e11d48}
     .pm-leg-dot.yellow{background:#fef3c7;border:1.5px solid #d97706}
     .pm-leg-dot.green{background:#dcfce7;border:1.5px solid #059669}
-    .pm-leg-dot.empty{background:#f8fafc;border:1.5px dashed #cbd5e1}
+    .pm-leg-dot.is-empty{background:#f8fafc;border:1.5px dashed #cbd5e1}
     .pm-matrix-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding:7px 10px;background:#f4f9f8;border:1px solid var(--line);border-radius:10px}
     .pm-line-jumps{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
     .pm-jump-lbl{font-size:10.5px;font-weight:800;color:#5a747f;margin-right:2px}
@@ -232,8 +232,8 @@
     .pm-matrix thead tr:nth-child(3) th.mx-sub-stat{min-width:80px;border-right:2px solid #cbdcd9}
     .pm-matrix td.mx-td-stat{border-right:2px solid #cbdcd9}
     .pm-matrix th.mx-cat-col,.pm-matrix td.mx-cat-col{position:sticky;left:0;z-index:4;width:96px;min-width:96px;max-width:96px;padding:6px 6px;font-size:10px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;border-right:1px solid #cbdcd9;vertical-align:middle}
-    .pm-matrix th.mx-part-col,.pm-matrix td.mx-part-col{position:sticky;left:96px;z-index:4;width:196px;min-width:196px;max-width:215px;text-align:left;padding:6px 10px;background:#fff;border-right:1px solid #cbdcd9;font-weight:800;color:#0e2430;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .pm-matrix th.mx-age-col,.pm-matrix td.mx-age-col{position:sticky;left:292px;z-index:4;width:78px;min-width:78px;max-width:78px;background:#fff;border-right:2px solid #9cb8b3;padding:0}
+    .pm-matrix th.mx-part-col,.pm-matrix td.mx-part-col{position:sticky;left:96px;z-index:4;width:224px;min-width:224px;max-width:224px;text-align:left;padding:6px 10px;background:#fff;border-right:1px solid #cbdcd9;font-weight:800;color:#0e2430;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pm-matrix th.mx-age-col,.pm-matrix td.mx-age-col{position:sticky;left:320px;z-index:4;width:76px;min-width:76px;max-width:76px;background:#fff;border-right:2px solid #9cb8b3;padding:0}
     .pm-matrix thead th.mx-cat-col,.pm-matrix thead th.mx-part-col,.pm-matrix thead th.mx-age-col{z-index:8;background:#0b2833!important;color:#fff!important;vertical-align:middle}
     .mx-cat-Mechanical{background:#e0f2fe!important;color:#0369a1!important}
     .mx-cat-Electrical{background:#fef3c7!important;color:#b45309!important}
@@ -525,7 +525,7 @@
           <span class="pm-leg-item"><i class="pm-leg-dot red"></i>Merah: Overdue / Telat PM</span>
           <span class="pm-leg-item"><i class="pm-leg-dot yellow"></i>Kuning: Segera PM (≤ Lead Time)</span>
           <span class="pm-leg-item"><i class="pm-leg-dot green"></i>Hijau: Aman</span>
-          <span class="pm-leg-item"><i class="pm-leg-dot empty"></i>Kosong (+): Belum dijadwalkan</span>
+          <span class="pm-leg-item"><i class="pm-leg-dot is-empty"></i>Kosong (+): Belum dijadwalkan</span>
           <span class="pm-leg-item"><span class="sync-pill auto" style="margin:0">AUTO</span>Sinkron Daily Report</span>
           <span class="pm-leg-item"><span class="sync-pill manual" style="margin:0">MANUAL</span>Input Manual PM</span>
         </div>
@@ -1831,22 +1831,43 @@
 
   if ($('matrixCategoryFilter')) $('matrixCategoryFilter').addEventListener('change', renderPmMatrix);
 
-  // Navigasi Geser 1 Mesin (Kiri / Kanan) + Tombol Loncat Cepat per Line
+  // Navigasi Geser Tepat 1 Mesin (Snap Presisi) + Tombol Loncat Cepat per Line
   (function initMatrixNavigation() {
     const wrap = $('pmMatrixWrap');
-    function getOneMachineStep() {
-      if (!wrap) return 154;
-      const machTh = wrap.querySelector('thead tr:nth-child(2) th');
-      return machTh && machTh.offsetWidth > 40 ? machTh.offsetWidth : 154;
+    function getStickyLeftWidth() {
+      if (!wrap) return 396;
+      const c1 = wrap.querySelector('thead th.mx-cat-col');
+      const c2 = wrap.querySelector('thead th.mx-part-col');
+      const c3 = wrap.querySelector('thead th.mx-age-col');
+      const total = (c1 ? c1.offsetWidth : 96) + (c2 ? c2.offsetWidth : 224) + (c3 ? c3.offsetWidth : 76);
+      return total || 396;
+    }
+    function getMachineSnapOffsets() {
+      if (!wrap) return [];
+      const stickyW = getStickyLeftWidth();
+      return Array.from(wrap.querySelectorAll('thead tr:nth-child(2) th'))
+        .map(th => Math.max(0, Math.round(th.offsetLeft - stickyW)));
     }
     if ($('pmScrollLeftBtn') && wrap) {
       $('pmScrollLeftBtn').addEventListener('click', () => {
-        wrap.scrollBy({ left: -getOneMachineStep(), behavior: 'smooth' });
+        const cur = Math.round(wrap.scrollLeft);
+        const snaps = getMachineSnapOffsets();
+        let target = 0;
+        for (let i = snaps.length - 1; i >= 0; i--) {
+          if (snaps[i] < cur - 4) { target = snaps[i]; break; }
+        }
+        wrap.scrollTo({ left: target, behavior: 'smooth' });
       });
     }
     if ($('pmScrollRightBtn') && wrap) {
       $('pmScrollRightBtn').addEventListener('click', () => {
-        wrap.scrollBy({ left: getOneMachineStep(), behavior: 'smooth' });
+        const cur = Math.round(wrap.scrollLeft);
+        const snaps = getMachineSnapOffsets();
+        let target = cur;
+        for (let i = 0; i < snaps.length; i++) {
+          if (snaps[i] > cur + 4) { target = snaps[i]; break; }
+        }
+        wrap.scrollTo({ left: target, behavior: 'smooth' });
       });
     }
     if ($('pmLineJumps') && wrap) {
@@ -1856,7 +1877,7 @@
         const ln = btn.dataset.jumpLine;
         const th = wrap.querySelector(`th[data-line-hdr="${ln}"]`);
         if (th) {
-          wrap.scrollTo({ left: Math.max(0, th.offsetLeft - 370), behavior: 'smooth' });
+          wrap.scrollTo({ left: Math.max(0, Math.round(th.offsetLeft - getStickyLeftWidth())), behavior: 'smooth' });
         } else if ($('matrixLineFilter') && $('matrixLineFilter').value !== 'all') {
           $('matrixLineFilter').value = ln;
           renderPmMatrix();
