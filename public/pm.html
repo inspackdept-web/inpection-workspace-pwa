@@ -244,6 +244,36 @@
     .cat-pill.CustomCat{background:#fce7f3;color:#be185d;border:1px solid #fbcfe8}
     .mx-cat-CustomCat{background:#fce7f3!important;color:#be185d!important}
     .part-card.cat-CustomCat{border-left-color:#db2777}
+    .cat-manage-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #d5e5e2;font-size:11.5px;color:var(--muted)}
+    .cat-manage-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:#fce7f3;color:#be185d;border:1px solid #fbcfe8;font-size:11px;font-weight:800}
+    .cat-manage-chip button{border:0;background:transparent;color:#9d174d;cursor:pointer;padding:0 2px;font-size:11.5px;font-weight:900;line-height:1}
+    .cat-manage-chip button:hover{color:#be123c;transform:scale(1.15)}
+    .an-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-bottom:16px}
+    .an-line-list{display:flex;flex-direction:column;gap:11px}
+    .an-line-row{display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:10px;background:#f8fbfa;border:1px solid #e4efed;transition:transform .16s ease,border-color .16s ease}
+    .an-line-row:hover{transform:translateX(3px);border-color:#93d5c6}
+    .an-line-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+    .an-line-counts{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:750}
+    .an-bar-track{height:10px;border-radius:999px;background:#e4efed;overflow:hidden;display:flex}
+    .an-bar-seg{height:100%;transition:width .55s cubic-bezier(.22,.75,.25,1)}
+    .an-bar-seg.ok{background:linear-gradient(90deg,#059669,#10b981)}
+    .an-bar-seg.soon{background:linear-gradient(90deg,#d97706,#fbbf24)}
+    .an-bar-seg.ov{background:linear-gradient(90deg,#e11d48,#fb7185)}
+    .an-cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+    .an-cat-card{padding:11px 12px;border-radius:11px;background:#f8fbfa;border:1px solid #e4efed;border-left:4px solid #0f766e;display:flex;flex-direction:column;gap:6px;transition:transform .18s ease,box-shadow .18s ease}
+    .an-cat-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,36,48,.07)}
+    .an-cat-card.cat-Mechanical{border-left-color:#0284c7}.an-cat-card.cat-Electrical{border-left-color:#d97706}.an-cat-card.cat-IPS{border-left-color:#7c3aed}.an-cat-card.cat-LaserPrint{border-left-color:#059669}.an-cat-card.cat-CustomCat{border-left-color:#db2777}
+    .an-cat-nums{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:800}
+    .radar-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .radar-col{border:1px solid var(--line);border-radius:12px;background:#fbfdfd;overflow:hidden;display:flex;flex-direction:column}
+    .radar-col-head{padding:10px 12px;font-size:12px;font-weight:850;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .radar-col-head.ov{background:#fff1f2;color:#9f1239}
+    .radar-col-head.wk{background:#fffbeb;color:#92400e}
+    .radar-col-head.mo{background:#ecfdf5;color:#065f46}
+    .radar-list{padding:8px;display:flex;flex-direction:column;gap:7px;max-height:360px;overflow-y:auto}
+    .radar-item{padding:8px 10px;border-radius:9px;background:#fff;border:1px solid #e4efed;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;transition:border-color .14s ease,transform .14s ease}
+    .radar-item:hover{border-color:#93d5c6;transform:translateY(-1px)}
+    @media(max-width:960px){.an-grid,.radar-cols{grid-template-columns:1fr}}
     .part-cell-stack{display:flex;flex-direction:column;gap:3px;min-width:0}
     .part-cell-title{font-weight:800;color:var(--ink);font-size:12px;line-height:1.25}
     .part-cell-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
@@ -258,8 +288,8 @@
     .pm-matrix-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding:7px 10px;background:#f4f9f8;border:1px solid var(--line);border-radius:10px}
     .pm-line-jumps{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
     .pm-jump-lbl{font-size:10.5px;font-weight:800;color:#5a747f;margin-right:2px}
-    .pm-jump-btn{padding:4px 9px;border-radius:7px;border:1px solid #cfe0dd;background:#fff;color:#183743;font-size:11px;font-weight:800;cursor:pointer;transition:transform .12s ease,background .12s ease,color .12s ease}
-    .pm-jump-btn:hover{background:#0f766e;color:#fff;border-color:#0f766e;transform:translateY(-1px)}
+    .pm-jump-btn{padding:4px 9px;border-radius:7px;border:1px solid #cfe0dd;background:#fff;color:#183743;font-size:11px;font-weight:800;cursor:pointer;transition:transform .12s ease,background .12s ease,color .12s ease,box-shadow .12s ease}
+    .pm-jump-btn:hover,.pm-jump-btn.active{background:#0f766e;color:#fff;border-color:#0f766e;transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,118,110,.22)}
     .pm-jump-step{padding:4px 8px;border-radius:7px;border:1px solid #cfe0dd;background:#fff;color:#0e2430;font-size:11.5px;font-weight:850;cursor:pointer}
     .pm-jump-step:hover{background:#e2f3ef;color:#0f766e}
     .pm-top-scroll{overflow-x:auto;overflow-y:hidden;height:14px;margin-bottom:4px;border-radius:8px;background:#eef5f4}
@@ -329,10 +359,12 @@
     @media(max-width:640px){
       .main{padding:12px}.form-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}
       .pm-matrix-wrap{max-height:calc(100vh - 180px)}
-      .pm-matrix th.mx-cat-col,.pm-matrix td.mx-cat-col{position:static;left:auto;z-index:1;width:68px;min-width:68px;max-width:68px}
-      .pm-matrix th.mx-age-col,.pm-matrix td.mx-age-col{position:static;left:auto;z-index:1;width:62px;min-width:62px;max-width:62px;border-right:1px solid #cbdcd9}
+      .pm-matrix tbody td.mx-cat-col{position:static;left:auto;z-index:1;width:68px;min-width:68px;max-width:68px}
+      .pm-matrix tbody td.mx-age-col{position:static;left:auto;z-index:1;width:62px;min-width:62px;max-width:62px;border-right:1px solid #cbdcd9}
+      .pm-matrix thead th.mx-cat-col{position:sticky;top:0;left:auto;z-index:6;width:68px;min-width:68px;max-width:68px}
+      .pm-matrix thead th.mx-age-col{position:sticky;top:0;left:auto;z-index:6;width:62px;min-width:62px;max-width:62px;border-right:1px solid #cbdcd9}
       .pm-matrix th.mx-part-col,.pm-matrix td.mx-part-col{position:sticky;left:0;z-index:5;width:136px;min-width:136px;max-width:136px;border-right:2px solid #9cb8b3}
-      .pm-matrix thead th.mx-part-col{z-index:8}
+      .pm-matrix thead th.mx-part-col{top:0;z-index:9}
     }
   </style>
 </head>
@@ -348,6 +380,7 @@
       <span class="nav-active-indicator" aria-hidden="true"></span>
       <button type="button" class="active" data-page="dashboard"><span>◫</span><span>Dashboard</span></button>
       <button type="button" data-page="schedules"><span>📅</span><span>Jadwal PM</span><span id="navAlertBadge" class="nav-badge" hidden>0</span></button>
+      <button type="button" data-page="analytics"><span>📊</span><span>Analisa PM</span></button>
       <button type="button" data-page="parts"><span>🧩</span><span>Master Part</span></button>
       <button type="button" data-page="logs"><span>📜</span><span>Riwayat PM</span></button>
     </nav>
@@ -618,6 +651,8 @@
             <p class="panel-sub">Pantau status, umur pakai, dan due date tiap mesin. Klik <b>✓ Selesai</b> untuk mencatat pengerjaan &amp; mereset siklus berikutnya.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="file" id="importExcelFile" accept=".xlsx,.xls" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" id="importExcelBtn" title="Import massal jadwal & part dari file Excel MC PM DATABASE">📥 Import Excel</button>
             <button type="button" class="btn btn-secondary btn-sm" id="syncDailyPmBtn" title="Sinkron otomatis data Pergantian Part = YES dari Daily Report">🔄 Sinkron Daily Report</button>
             <button type="button" class="btn btn-primary btn-sm" id="exportSchedulesBtn">📊 Export Excel</button>
           </div>
@@ -626,6 +661,12 @@
           <input type="search" id="filterSearch" placeholder="Cari part, mesin, atau catatan…">
           <select id="filterLine"><option value="">Semua Line</option></select>
           <select id="filterMachine"><option value="">Semua Machine</option></select>
+          <select id="filterCategory"><option value="all">Semua Kategori</option></select>
+          <select id="filterSyncType">
+            <option value="all">Auto &amp; Manual</option>
+            <option value="auto">Auto (Daily Report)</option>
+            <option value="manual">Manual PM</option>
+          </select>
           <select id="filterPart"><option value="">Semua Part</option></select>
           <select id="filterStatus">
             <option value="all">Semua Status</option>
@@ -657,6 +698,54 @@
       </div>
     </section>
 
+    <!-- PAGE 1B: ANALISA PM -->
+    <section class="section" id="page-analytics">
+      <div class="an-grid">
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <div>
+              <h3>Kepatuhan PM (% Compliance) per Line</h3>
+              <p class="panel-sub">Perbandingan persentase jadwal tepat waktu (Aman + Segera) dibanding Overdue pada Line 11 s/d Line 24.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="exportAnalyticsExcelBtn">📊 Export Excel</button>
+          </div>
+          <div id="analyticsLineBars" class="an-line-list"><div class="empty">Memuat analisa per Line…</div></div>
+        </div>
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <div>
+              <h3>Ringkasan per Kategori Part</h3>
+              <p class="panel-sub">Distribusi status jadwal PM pada setiap kategori (Mechanical, Electrical, IPS, Laser Print &amp; Custom).</p>
+            </div>
+          </div>
+          <div id="analyticsCatGrid" class="an-cat-grid"><div class="empty">Memuat analisa kategori…</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Radar &amp; Agenda PM (30 Hari ke Depan)</h3>
+            <p class="panel-sub">Daftar prioritas part yang sudah lewat jatuh tempo maupun yang akan jatuh tempo dalam 7–30 hari ke depan untuk persiapan spare part.</p>
+          </div>
+        </div>
+        <div class="radar-cols">
+          <div class="radar-col">
+            <div class="radar-col-head ov"><span>🔴 Lewat Jatuh Tempo</span><span id="radarOvCount">0</span></div>
+            <div id="radarOvList" class="radar-list"></div>
+          </div>
+          <div class="radar-col">
+            <div class="radar-col-head wk"><span>🟡 7 Hari ke Depan</span><span id="radarWkCount">0</span></div>
+            <div id="radarWkList" class="radar-list"></div>
+          </div>
+          <div class="radar-col">
+            <div class="radar-col-head mo"><span>🟢 8 – 30 Hari ke Depan</span><span id="radarMoCount">0</span></div>
+            <div id="radarMoList" class="radar-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- PAGE 2: MASTER PART -->
     <section class="section" id="page-parts">
       <div class="panel">
@@ -679,15 +768,26 @@
           <input type="number" id="newCustomPartInterval" min="1" value="180" style="width:105px" title="Max Age / Interval default (hari)">
           <button type="button" class="btn btn-primary" id="addCustomPartBtn">+ Simpan Part</button>
         </div>
+        <div id="customCatsBar" class="cat-manage-bar" style="display:none"></div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
           <div>
             <h3>Daftar Master Part PM (<span id="masterPartsCount">0</span> Part)</h3>
-            <p class="panel-sub">Semua part di bawah bisa di-<b>Edit</b> (nama &amp; interval default) maupun di-<b>Hapus</b> sesuai kebutuhan PM.</p>
+            <p class="panel-sub">Semua part di bawah bisa di-<b>Edit</b> (nama, kategori &amp; Max Age) maupun di-<b>Hapus</b> sesuai kebutuhan PM.</p>
           </div>
-          <input type="search" id="filterMasterParts" placeholder="Cari part…" style="padding:7px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12.5px;min-width:190px">
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+            <select id="filterMasterCat" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px">
+              <option value="all">Semua Kategori</option>
+            </select>
+            <select id="filterMasterSync" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px">
+              <option value="all">Auto &amp; Manual</option>
+              <option value="auto">Auto (Daily Report)</option>
+              <option value="manual">Manual PM</option>
+            </select>
+            <input type="search" id="filterMasterParts" placeholder="Cari part…" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px;min-width:170px">
+          </div>
         </div>
         <div id="customPartsList" class="parts-grid"><div class="empty">Memuat master part…</div></div>
       </div>
@@ -1022,6 +1122,28 @@
   </div>
 </dialog>
 
+<!-- DIALOG UBAH NAMA KATEGORI CUSTOM -->
+<dialog id="renameCategoryDialog" style="max-width:440px">
+  <div class="dlg-head">
+    <div><div class="eyebrow">UBAH KATEGORI</div><h3>Ganti Nama Kategori</h3></div>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="closeDlg('renameCategoryDialog')">Tutup</button>
+  </div>
+  <div class="dlg-body">
+    <input type="hidden" id="renameCatOldInput">
+    <div class="form-grid">
+      <div class="field full">
+        <label for="renameCatNewInput">Nama Kategori Baru</label>
+        <input type="text" id="renameCatNewInput" placeholder="Nama kategori baru…">
+      </div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <span id="renameCatStatus" class="status-msg"></span>
+    <button type="button" class="btn btn-secondary" onclick="closeDlg('renameCategoryDialog')">Batal</button>
+    <button type="button" class="btn btn-primary" id="saveRenameCatBtn">Simpan Nama</button>
+  </div>
+</dialog>
+
 <!-- DIALOG KONFIRMASI MODERN (PENGGANTI POP-UP BROWSER) -->
 <dialog id="pmConfirmDialog" style="max-width:430px">
   <div class="dlg-head">
@@ -1165,7 +1287,9 @@
     populateFilters();
     renderPmMatrix();
     renderSchedulesTable();
+    renderAnalytics();
     renderMasterParts();
+    renderCustomCategoriesBar();
     renderLogsTable();
   }
 
@@ -1219,12 +1343,13 @@
       sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       if (cur && cats.includes(cur)) sel.value = cur;
     });
-    const fSel = $('matrixCategoryFilter');
-    if (fSel) {
+    ['matrixCategoryFilter', 'filterCategory', 'filterMasterCat'].forEach(fId => {
+      const fSel = $(fId);
+      if (!fSel) return;
       const curF = fSel.value || 'all';
       fSel.innerHTML = '<option value="all">Semua Kategori</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       if (curF === 'all' || cats.includes(curF)) fSel.value = curF;
-    }
+    });
   }
   function catClassKey(cat) {
     const k = String(cat || 'Mechanical').replace(/\s+/g, '');
@@ -1293,17 +1418,6 @@
       if (groups[cat]) groups[cat].sort((a, b) => a.partName.localeCompare(b.partName));
     });
     return catOrder.map(cat => ({ category: cat, items: groups[cat] || [] })).filter(g => g.items.length > 0);
-  }
-
-  function syncMatrixTopScrollWidth() {
-    const wrap = $('pmMatrixWrap');
-    const topBar = $('pmMatrixTopScroll');
-    const inner = $('pmMatrixTopScrollInner');
-    if (!wrap || !topBar || !inner) return;
-    const tbl = wrap.querySelector('table.pm-matrix');
-    const w = tbl ? tbl.scrollWidth : wrap.scrollWidth;
-    inner.style.width = Math.max(w, wrap.clientWidth) + 'px';
-    topBar.style.display = w > wrap.clientWidth + 4 ? 'block' : 'none';
   }
 
   function renderPmMatrix() {
@@ -1402,7 +1516,7 @@
     }).join('');
 
     wrap.innerHTML = `<table class="pm-matrix"><thead><tr>${row1}</tr><tr>${row2}</tr><tr>${row3}</tr></thead><tbody>${bodyRows}</tbody></table>`;
-    requestAnimationFrame(syncMatrixTopScrollWidth);
+    requestAnimationFrame(() => { if (typeof window._updateActiveLineJump === 'function') window._updateActiveLineJump(); });
   }
 
   function renderAlertBanner() {
@@ -1450,11 +1564,24 @@
   function getFilteredSchedules() {
     const q = $('filterSearch').value.trim().toLowerCase();
     const fl = $('filterLine').value, fm = $('filterMachine').value, fp = $('filterPart').value, fs = $('filterStatus').value;
+    const fc = $('filterCategory') ? $('filterCategory').value : 'all';
+    const fSync = $('filterSyncType') ? $('filterSyncType').value : 'all';
+    const metaMap = getPartMetaMap();
     return (BOOT.schedules || []).filter(s => {
       if (fl && s.line !== fl) return false;
       if (fm && s.machine !== fm) return false;
       if (fp && s.part !== fp) return false;
       if (fs !== 'all' && s.status !== fs) return false;
+      if (fc !== 'all') {
+        const pUp = String(s.part || '').trim().toUpperCase();
+        const cat = (metaMap[pUp] && metaMap[pUp].category) || inferPartCategory(s.part);
+        if (cat !== fc) return false;
+      }
+      if (fSync !== 'all') {
+        const isAuto = /^otomatis dari daily report/i.test(String(s.notes || '').trim()) || isAutoDailyPart(s.part);
+        if (fSync === 'auto' && !isAuto) return false;
+        if (fSync === 'manual' && isAuto) return false;
+      }
       if (q) {
         const hay = (`line ${s.line} ${s.machine} ${s.part} ${s.notes}`).toLowerCase();
         if (!hay.includes(q)) return false;
@@ -1600,12 +1727,124 @@
     renderPaginationBar('schedulePagination', list.length, SCHED_PAGE, (p) => { SCHED_PAGE = p; renderSchedulesTable(); });
   }
 
+  function renderAnalytics() {
+    const scheds = BOOT.schedules || [];
+    const lineOrder = ['11', '12', '14', '21', '22', '24'];
+    const lineWrap = $('analyticsLineBars');
+    if (lineWrap) {
+      lineWrap.innerHTML = lineOrder.map(ln => {
+        const arr = scheds.filter(s => String(s.line) === ln);
+        const tot = arr.length;
+        const ov = arr.filter(s => s.status === 'overdue').length;
+        const soon = arr.filter(s => s.status === 'due_soon').length;
+        const ok = arr.filter(s => s.status === 'ok').length;
+        const comp = tot ? Math.round(((tot - ov) / tot) * 100) : 100;
+        const pOk = tot ? (ok / tot) * 100 : 0;
+        const pSoon = tot ? (soon / tot) * 100 : 0;
+        const pOv = tot ? (ov / tot) * 100 : 0;
+        const compColor = comp >= 90 ? '#047857' : (comp >= 70 ? '#b45309' : '#be123c');
+        return `<div class="an-line-row">
+          <div class="an-line-head">
+            <div><span class="line-chip l-${ln}">Line ${ln}</span> <span style="font-size:11.5px;color:#526b75;font-weight:750;margin-left:4px">${tot} jadwal</span></div>
+            <div class="an-line-counts">
+              <span style="color:#be123c">Telat: ${ov}</span> ·
+              <span style="color:#b45309">Segera: ${soon}</span> ·
+              <span style="color:#047857">Aman: ${ok}</span>
+              <span style="margin-left:6px;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid #d3e4e1;color:${compColor};font-weight:850">${comp}%</span>
+            </div>
+          </div>
+          <div class="an-bar-track">
+            <div class="an-bar-seg ok" style="width:${pOk}%"></div>
+            <div class="an-bar-seg soon" style="width:${pSoon}%"></div>
+            <div class="an-bar-seg ov" style="width:${pOv}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    const catWrap = $('analyticsCatGrid');
+    if (catWrap) {
+      const metaMap = getPartMetaMap();
+      const cats = getAllPmCategories();
+      catWrap.innerHTML = cats.map(cat => {
+        const arr = scheds.filter(s => {
+          const pUp = String(s.part || '').trim().toUpperCase();
+          const c = (metaMap[pUp] && metaMap[pUp].category) || inferPartCategory(s.part);
+          return c === cat;
+        });
+        const ov = arr.filter(s => s.status === 'overdue').length;
+        const soon = arr.filter(s => s.status === 'due_soon').length;
+        const ok = arr.filter(s => s.status === 'ok').length;
+        const cls = catClassKey(cat);
+        return `<div class="an-cat-card cat-${esc(cls)}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span class="cat-pill ${esc(cls)}" style="margin:0">${esc(cat)}</span>
+            <b style="font-size:12px;color:#0e2430">${arr.length} jadwal</b>
+          </div>
+          <div class="an-cat-nums">
+            <span style="color:#be123c">🔴 ${ov}</span>
+            <span style="color:#b45309">🟡 ${soon}</span>
+            <span style="color:#047857">🟢 ${ok}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    const ovItems = scheds.filter(s => s.daysRemaining < 0).sort((a, b) => a.daysRemaining - b.daysRemaining);
+    const wkItems = scheds.filter(s => s.daysRemaining >= 0 && s.daysRemaining <= 7).sort((a, b) => a.daysRemaining - b.daysRemaining);
+    const moItems = scheds.filter(s => s.daysRemaining >= 8 && s.daysRemaining <= 30).sort((a, b) => a.daysRemaining - b.daysRemaining);
+
+    const renderRadarList = (items, emptyMsg) => {
+      if (!items.length) return `<div class="empty" style="padding:18px 10px;font-size:12px">${emptyMsg}</div>`;
+      return items.slice(0, 40).map(s => {
+        const lbl = s.daysRemaining < 0 ? `Telat ${Math.abs(s.daysRemaining)} hr` : (s.daysRemaining === 0 ? 'Hari Ini' : `H-${s.daysRemaining} hr`);
+        return `<div class="radar-item">
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">${lineChipHtml(s.line, s.machine)}</div>
+            <div style="font-weight:800;color:#0e2430;margin-top:3px">${esc(s.part)}</div>
+            <div style="font-size:10.5px;color:#647b85">Due: <b>${fmtShortDue(s.dueDate)}</b> · <span style="font-weight:800">${lbl}</span></div>
+          </div>
+          <button type="button" class="btn btn-done btn-sm" data-quick-done="${esc(s.id)}" title="Catat PM selesai">✓</button>
+        </div>`;
+      }).join('');
+    };
+    if ($('radarOvCount')) $('radarOvCount').textContent = String(ovItems.length);
+    if ($('radarWkCount')) $('radarWkCount').textContent = String(wkItems.length);
+    if ($('radarMoCount')) $('radarMoCount').textContent = String(moItems.length);
+    if ($('radarOvList')) $('radarOvList').innerHTML = renderRadarList(ovItems, 'Tidak ada part yang telat PM. Mantap!');
+    if ($('radarWkList')) $('radarWkList').innerHTML = renderRadarList(wkItems, 'Tidak ada jadwal PM dalam 7 hari ke depan.');
+    if ($('radarMoList')) $('radarMoList').innerHTML = renderRadarList(moItems, 'Tidak ada jadwal PM dalam 8–30 hari ke depan.');
+  }
+
+  function renderCustomCategoriesBar() {
+    const bar = $('customCatsBar');
+    if (!bar) return;
+    const defLower = new Set(PM_CAT_DEFAULT.map(c => c.toLowerCase()));
+    const customs = getAllPmCategories().filter(c => !defLower.has(c.toLowerCase()));
+    if (!customs.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+    bar.style.display = 'flex';
+    bar.innerHTML = `<span style="font-weight:800">Kategori Custom:</span>` + customs.map(cat => `
+      <span class="cat-manage-chip">
+        <span>${esc(cat)}</span>
+        <button type="button" data-rename-cat="${esc(cat)}" title="Ubah nama kategori ${esc(cat)}">✎</button>
+        <button type="button" data-del-cat="${esc(cat)}" title="Hapus kategori ${esc(cat)}">×</button>
+      </span>
+    `).join('');
+  }
+
   function renderMasterParts() {
     const q = ($('filterMasterParts') ? $('filterMasterParts').value : '').trim().toLowerCase();
+    const catF = $('filterMasterCat') ? $('filterMasterCat').value : 'all';
+    const syncF = $('filterMasterSync') ? $('filterMasterSync').value : 'all';
     const all = (BOOT.customParts || []).filter(p => {
+      const cat = normalizePartCategory(p.category, p.partName);
+      const isAuto = isAutoDailyPart(p.partName);
+      if (catF !== 'all' && cat !== catF) return false;
+      if (syncF === 'auto' && !isAuto) return false;
+      if (syncF === 'manual' && isAuto) return false;
       if (!q) return true;
-      const syncTxt = isAutoDailyPart(p.partName) ? 'auto daily report' : 'manual';
-      return p.partName.toLowerCase().includes(q) || normalizePartCategory(p.category, p.partName).toLowerCase().includes(q) || syncTxt.includes(q);
+      const syncTxt = isAuto ? 'auto daily report' : 'manual';
+      return p.partName.toLowerCase().includes(q) || cat.toLowerCase().includes(q) || syncTxt.includes(q);
     });
     if ($('masterPartsCount')) $('masterPartsCount').textContent = String((BOOT.customParts || []).length);
     $('customPartsList').innerHTML = all.length ? all.map((p, idx) => {
@@ -1787,6 +2026,18 @@
   async function refreshBootstrap() {
     try {
       BOOT = await api('getPmBootstrapData');
+      // Sinkronkan otomatis kategori lokal (mis. ICK dari laptop) yang belum tercatat di D1 agar muncul di HP/Tablet
+      const localCats = getSavedCustomCategories();
+      const serverCatsLower = new Set((BOOT.categories || []).map(c => String(c || '').trim().toLowerCase()));
+      const missingOnServer = localCats.filter(c => c && !serverCatsLower.has(c.toLowerCase()));
+      if (missingOnServer.length) {
+        for (const cat of missingOnServer) {
+          try {
+            const res = await api('addPmCategory', cat);
+            if (res && Array.isArray(res.categories)) BOOT.categories = res.categories;
+          } catch (_e) {}
+        }
+      }
       try { localStorage.setItem(PM_CACHE_KEY, JSON.stringify(BOOT)); } catch (e) {}
       renderAll();
     } catch (err) {
@@ -1837,12 +2088,12 @@
     nav.style.setProperty('--active-height', activeBtn.offsetHeight + 'px');
   }
   function switchPmPage(target) {
-    const valid = ['dashboard', 'schedules', 'parts', 'logs'].includes(target) ? target : 'dashboard';
+    const valid = ['dashboard', 'schedules', 'analytics', 'parts', 'logs'].includes(target) ? target : 'dashboard';
     document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === valid));
     document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'page-' + valid));
     const topSummary = $('pmTopSummaryWrap');
     if (topSummary) topSummary.style.display = (valid === 'dashboard' || valid === 'schedules') ? '' : 'none';
-    $('pageTitle').textContent = { dashboard: 'Dashboard Plan Maintenance', schedules: 'Jadwal Plan Maintenance', parts: 'Master Part PM', logs: 'Riwayat Pelaksanaan PM' }[valid] || 'Plan Maintenance';
+    $('pageTitle').textContent = { dashboard: 'Dashboard Plan Maintenance', schedules: 'Jadwal Plan Maintenance', analytics: 'Analisa Plan Maintenance', parts: 'Master Part PM', logs: 'Riwayat Pelaksanaan PM' }[valid] || 'Plan Maintenance';
     requestAnimationFrame(updateNavIndicator);
   }
   window.page = switchPmPage;
@@ -1865,7 +2116,8 @@
   if ($('matrixPartSearch')) $('matrixPartSearch').addEventListener('input', renderPmMatrix);
 
   // Filter events
-  ['filterSearch', 'filterLine', 'filterMachine', 'filterPart', 'filterStatus'].forEach(id => {
+  ['filterSearch', 'filterLine', 'filterMachine', 'filterCategory', 'filterSyncType', 'filterPart', 'filterStatus'].forEach(id => {
+    if (!$(id)) return;
     $(id).addEventListener(id === 'filterSearch' ? 'input' : 'change', () => {
       SCHED_PAGE = 1;
       if (id === 'filterLine') populateFilters();
@@ -1875,6 +2127,9 @@
       renderSchedulesTable();
     });
   });
+  if ($('filterMasterCat')) $('filterMasterCat').addEventListener('change', renderMasterParts);
+  if ($('filterMasterSync')) $('filterMasterSync').addEventListener('change', renderMasterParts);
+  if ($('exportAnalyticsExcelBtn')) $('exportAnalyticsExcelBtn').addEventListener('click', () => exportFullPmExcel('Analisa_PM_Lengkap'));
 
   // Buttons
   $('openAddBtn').addEventListener('click', () => openScheduleModal(null));
@@ -2130,15 +2385,43 @@
         left: Math.max(0, Math.round(curScroll + (td.getBoundingClientRect().left - anchorEdge)))
       }));
     }
+    function updateActiveLineJump(explicitLine) {
+      const jumpWrap = $('pmLineJumps');
+      if (!jumpWrap || !wrap) return;
+      let activeLine = explicitLine || '';
+      if (!activeLine) {
+        const cur = Math.round(wrap.scrollLeft);
+        const targets = getLineSnapTargets();
+        if (targets.length) {
+          activeLine = targets[0].line;
+          for (let i = 0; i < targets.length; i++) {
+            if (targets[i].left <= cur + 24) activeLine = targets[i].line;
+          }
+        }
+      }
+      jumpWrap.querySelectorAll('[data-jump-line]').forEach(b => {
+        b.classList.toggle('active', b.dataset.jumpLine === String(activeLine));
+      });
+    }
+    window._updateActiveLineJump = updateActiveLineJump;
+    if (wrap) {
+      let scrollTick = null;
+      wrap.addEventListener('scroll', () => {
+        if (scrollTick) return;
+        scrollTick = requestAnimationFrame(() => { scrollTick = null; updateActiveLineJump(); });
+      }, { passive: true });
+    }
     function scrollToLineExact(lineCode) {
       if (!wrap) return;
       const targets = getLineSnapTargets();
       const found = targets.find(t => t.line === String(lineCode));
       if (found) {
         wrap.scrollTo({ left: found.left, behavior: 'smooth' });
+        updateActiveLineJump(lineCode);
       } else if ($('matrixLineFilter') && $('matrixLineFilter').value !== 'all') {
         $('matrixLineFilter').value = String(lineCode);
         renderPmMatrix();
+        updateActiveLineJump(lineCode);
       }
     }
     if ($('pmScrollLeftBtn') && wrap) {
@@ -2405,6 +2688,160 @@
   if ($('newCatModalInput')) $('newCatModalInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); submitNewCategoryModal(); }
   });
+
+  // Rename & Hapus Kategori Custom
+  document.addEventListener('click', async (e) => {
+    const renBtn = e.target.closest('[data-rename-cat]');
+    if (renBtn) {
+      const oldCat = renBtn.dataset.renameCat;
+      $('renameCatOldInput').value = oldCat;
+      $('renameCatNewInput').value = oldCat;
+      $('renameCatStatus').textContent = '';
+      $('renameCatStatus').className = 'status-msg';
+      $('renameCategoryDialog').showModal();
+      setTimeout(() => { $('renameCatNewInput').focus(); $('renameCatNewInput').select(); }, 40);
+      return;
+    }
+    const delBtn = e.target.closest('[data-del-cat]');
+    if (delBtn) {
+      const cat = delBtn.dataset.delCat;
+      const ok = await showPmConfirm({
+        eyebrow: 'HAPUS KATEGORI',
+        title: `Hapus kategori "${cat}"?`,
+        message: `Kategori "${cat}" akan dihapus dari semua perangkat. Part yang memakai kategori ini akan dipindahkan ke kategori "Mechanical".`,
+        confirmLabel: 'Ya, Hapus Kategori',
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        const res = await api('deletePmCategory', cat);
+        const saved = getSavedCustomCategories().filter(c => c.toLowerCase() !== cat.toLowerCase());
+        try { localStorage.setItem(PM_CAT_STORE_KEY, JSON.stringify(saved)); } catch (_e) {}
+        if (res && Array.isArray(res.categories)) BOOT.categories = res.categories;
+        showToast(`Kategori "${cat}" dihapus.`);
+        await refreshBootstrap();
+      } catch (err) {
+        showToast('Gagal menghapus kategori: ' + (err.message || err));
+      }
+    }
+  });
+
+  if ($('saveRenameCatBtn')) $('saveRenameCatBtn').addEventListener('click', async () => {
+    const oldCat = $('renameCatOldInput').value.trim();
+    const newCat = $('renameCatNewInput').value.trim();
+    if (!newCat) { $('renameCatStatus').textContent = 'Nama kategori baru wajib diisi.'; $('renameCatStatus').className = 'status-msg err'; return; }
+    $('saveRenameCatBtn').disabled = true;
+    $('renameCatStatus').textContent = 'Menyimpan…';
+    try {
+      const res = await api('renamePmCategory', oldCat, newCat);
+      const saved = getSavedCustomCategories().map(c => c.toLowerCase() === oldCat.toLowerCase() ? newCat : c);
+      try { localStorage.setItem(PM_CAT_STORE_KEY, JSON.stringify([...new Set(saved)])); } catch (_e) {}
+      if (res && Array.isArray(res.categories)) BOOT.categories = res.categories;
+      closeDlg('renameCategoryDialog');
+      showToast(`Kategori "${oldCat}" diubah menjadi "${newCat}".`);
+      await refreshBootstrap();
+    } catch (err) {
+      $('renameCatStatus').textContent = err.message || String(err);
+      $('renameCatStatus').className = 'status-msg err';
+    } finally {
+      $('saveRenameCatBtn').disabled = false;
+    }
+  });
+
+  // Import Massal Excel (Format MC PM DATABASE)
+  if ($('importExcelBtn') && $('importExcelFile')) {
+    $('importExcelBtn').addEventListener('click', () => { $('importExcelFile').value = ''; $('importExcelFile').click(); });
+    $('importExcelFile').addEventListener('change', async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        if (typeof ExcelJS === 'undefined') {
+          showToast('Menyiapkan library Excel…');
+          await ensureExcelJsLoaded();
+        }
+        const buf = await file.arrayBuffer();
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(buf);
+        const ws = wb.getWorksheet('MC PM DATABASE') || wb.worksheets[0];
+        if (!ws) throw new Error('Sheet Excel tidak ditemukan.');
+
+        // Baca peta kolom Line & FP dari baris 2 & baris 4
+        const lineColsMap = [];
+        let curLine = '';
+        for (let c = 4; c <= ws.columnCount; c++) {
+          const r2Val = String(ws.getRow(2).getCell(c).text || ws.getRow(2).getCell(c).value || '').trim().toUpperCase();
+          const mLine = r2Val.match(/MC\s*(11|12|14|21|22|24)/);
+          if (mLine) curLine = mLine[1];
+          const r4Val = String(ws.getRow(4).getCell(c).text || ws.getRow(4).getCell(c).value || '').trim().toUpperCase();
+          const mFp = r4Val.match(/FP\s*([1-6])/);
+          if (curLine && mFp) {
+            lineColsMap.push({ col: c, line: curLine, machine: 'FP' + mFp[1] });
+          }
+        }
+        if (!lineColsMap.length) throw new Error('Header MC 11–24 / FP 1–6 tidak ditemukan (gunakan format MC PM DATABASE).');
+
+        const items = [];
+        let curCat = 'Mechanical';
+        const skipCats = ['PALETIZER', 'FAST MOVING'];
+        const toIso = (val) => {
+          if (val instanceof Date && !isNaN(val.getTime())) {
+            return val.toISOString().slice(0, 10);
+          }
+          if (typeof val === 'number' && val > 20000 && val < 80000) {
+            const dt = new Date(Date.UTC(1899, 11, 30) + Math.round(val) * 86400000);
+            return dt.toISOString().slice(0, 10);
+          }
+          return '';
+        };
+
+        for (let r = 5; r <= ws.rowCount; r++) {
+          const row = ws.getRow(r);
+          const catRaw = String(row.getCell(1).text || row.getCell(1).value || '').trim();
+          if (catRaw) curCat = catRaw;
+          const catUp = curCat.toUpperCase();
+          if (skipCats.some(sk => catUp.includes(sk))) continue;
+          const normCat = normalizePartCategory(curCat, '');
+          const partName = String(row.getCell(2).text || row.getCell(2).value || '').trim().toUpperCase();
+          const maxAge = Math.round(Number(row.getCell(3).value) || 0);
+          if (!partName || maxAge < 1) continue;
+
+          lineColsMap.forEach(mc => {
+            const rawDt = row.getCell(mc.col).value;
+            const iso = toIso(rawDt);
+            if (!iso) return;
+            items.push({
+              line: mc.line,
+              machine: mc.machine,
+              part: partName,
+              category: normCat,
+              intervalDays: maxAge,
+              leadDays: 14,
+              lastPmDate: iso,
+              dueDate: addDaysIso(iso, maxAge) || iso,
+              notes: 'Import Excel'
+            });
+          });
+        }
+        if (!items.length) throw new Error('Tidak ada data PM valid (Mechanical/Electrical/IPS/Laser Print) yang ditemukan di Excel.');
+
+        const uniqParts = new Set(items.map(i => i.part)).size;
+        const ok = await showPmConfirm({
+          eyebrow: 'IMPORT EXCEL PM',
+          title: `Import ${items.length} jadwal (${uniqParts} part)?`,
+          message: `Ditemukan ${items.length} jadwal valid untuk ${uniqParts} part (kategori Mechanical, Electrical, IPS & Laser Print; Paletizer & Fast Moving dilewati). Data duplikat akan otomatis diperbarui.`,
+          confirmLabel: 'Ya, Import Sekarang',
+          danger: false
+        });
+        if (!ok) return;
+        showToast(`Mengimport ${items.length} jadwal PM…`);
+        await api('savePmSchedule', { items });
+        showToast(`Berhasil mengimport ${items.length} jadwal PM.`);
+        await refreshBootstrap();
+      } catch (err) {
+        showToast('Gagal import Excel: ' + (err.message || err));
+      }
+    });
+  }
 
   $('addCustomPartBtn').addEventListener('click', async () => {
     const name = $('newCustomPartName').value.trim();
