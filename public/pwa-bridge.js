@@ -820,6 +820,7 @@
       pm: [
         { id: 'dashboard', icon: '◫', label: 'Dashboard' },
         { id: 'schedules', icon: '📅', label: 'Jadwal PM' },
+        { id: 'analytics', icon: '📊', label: 'Analisa PM' },
         { id: 'parts',     icon: '🧩', label: 'Master Part' },
         { id: 'logs',      icon: '📜', label: 'Riwayat PM' }
       ]
