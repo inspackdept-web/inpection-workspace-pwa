@@ -199,24 +199,39 @@
     .pm-leg-dot.yellow{background:#fef3c7;border:1.5px solid #d97706}
     .pm-leg-dot.green{background:#dcfce7;border:1.5px solid #059669}
     .pm-leg-dot.empty{background:#f8fafc;border:1.5px dashed #cbd5e1}
-    .pm-matrix-wrap{overflow-x:auto;overflow-y:visible;border:1px solid var(--line);border-radius:11px;background:#fff}
+    .pm-matrix-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding:7px 10px;background:#f4f9f8;border:1px solid var(--line);border-radius:10px}
+    .pm-line-jumps{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+    .pm-jump-lbl{font-size:10.5px;font-weight:800;color:#5a747f;margin-right:2px}
+    .pm-jump-btn{padding:4px 9px;border-radius:7px;border:1px solid #cfe0dd;background:#fff;color:#183743;font-size:11px;font-weight:800;cursor:pointer;transition:transform .12s ease,background .12s ease,color .12s ease}
+    .pm-jump-btn:hover{background:#0f766e;color:#fff;border-color:#0f766e;transform:translateY(-1px)}
+    .pm-jump-step{padding:4px 8px;border-radius:7px;border:1px solid #cfe0dd;background:#fff;color:#0e2430;font-size:11.5px;font-weight:850;cursor:pointer}
+    .pm-jump-step:hover{background:#e2f3ef;color:#0f766e}
+    .pm-top-scroll{overflow-x:auto;overflow-y:hidden;height:14px;margin-bottom:4px;border-radius:8px;background:#eef5f4}
+    .pm-top-scroll-inner{height:1px}
+    .pm-matrix-wrap{overflow:auto;max-height:calc(100vh - 220px);min-height:320px;border:1px solid var(--line);border-radius:11px;background:#fff;scroll-behavior:smooth}
     html.in-workspace .project-switcher{display:none!important}
     .pm-matrix{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:11.5px}
     .pm-matrix th,.pm-matrix td{border-right:1px solid #e6efed;border-bottom:1px solid #e6efed;padding:0;text-align:center}
-    .pm-matrix thead th{position:sticky;z-index:3;background:#f1f7f6;font-weight:850}
-    .pm-matrix thead tr:first-child th{top:0;padding:7px 8px;font-size:11px;letter-spacing:.04em;color:#fff;border-bottom:1px solid rgba(255,255,255,.22)}
-    .pm-matrix thead tr:nth-child(2) th{top:30px;padding:5px 6px;font-size:10.5px;color:#183743;background:#eaf3f1;border-bottom:1px solid #cfe0dd;border-right:2px solid #cbdcd9}
-    .pm-matrix thead tr:nth-child(3) th{top:55px;padding:4px 5px;font-size:9.5px;letter-spacing:.03em;color:#526b75;background:#f7fbfa;border-bottom:2px solid #cbdcd9;white-space:nowrap}
+    .pm-matrix thead th{position:sticky;z-index:5;background:#f1f7f6;font-weight:850}
+    .pm-matrix thead tr:first-child th{top:0;height:30px;padding:6px 8px;font-size:11px;letter-spacing:.04em;color:#fff;border-bottom:1px solid rgba(255,255,255,.22)}
+    .pm-matrix thead tr:nth-child(2) th{top:30px;height:25px;padding:4px 6px;font-size:10.5px;color:#183743;background:#eaf3f1;border-bottom:1px solid #cfe0dd;border-right:2px solid #cbdcd9}
+    .pm-matrix thead tr:nth-child(3) th{top:55px;height:23px;padding:3px 5px;font-size:9.5px;letter-spacing:.03em;color:#526b75;background:#f7fbfa;border-bottom:2px solid #cbdcd9;white-space:nowrap}
     .pm-matrix thead tr:nth-child(3) th.mx-sub-date{min-width:74px}
     .pm-matrix thead tr:nth-child(3) th.mx-sub-stat{min-width:80px;border-right:2px solid #cbdcd9}
     .pm-matrix td.mx-td-stat{border-right:2px solid #cbdcd9}
-    .pm-matrix th.mx-cat-col,.pm-matrix td.mx-cat-col{position:sticky;left:0;z-index:4;width:96px;min-width:96px;max-width:96px;padding:6px 6px;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;border-right:1px solid #cbdcd9;vertical-align:middle}
-    .pm-matrix th.mx-part-col,.pm-matrix td.mx-part-col{position:sticky;left:96px;z-index:4;width:170px;min-width:170px;max-width:190px;text-align:left;padding:6px 10px;background:#fff;border-right:1px solid #cbdcd9;font-weight:800;color:#0e2430;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .pm-matrix th.mx-age-col,.pm-matrix td.mx-age-col{position:sticky;left:266px;z-index:4;width:78px;min-width:78px;max-width:78px;background:#fff;border-right:2px solid #9cb8b3;padding:0}
-    .pm-matrix thead th.mx-cat-col,.pm-matrix thead th.mx-part-col,.pm-matrix thead th.mx-age-col{z-index:7;background:#0b2833!important;color:#fff!important;vertical-align:middle}
+    .pm-matrix th.mx-cat-col,.pm-matrix td.mx-cat-col{position:sticky;left:0;z-index:4;width:96px;min-width:96px;max-width:96px;padding:6px 6px;font-size:10px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;border-right:1px solid #cbdcd9;vertical-align:middle}
+    .pm-matrix th.mx-part-col,.pm-matrix td.mx-part-col{position:sticky;left:96px;z-index:4;width:196px;min-width:196px;max-width:215px;text-align:left;padding:6px 10px;background:#fff;border-right:1px solid #cbdcd9;font-weight:800;color:#0e2430;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pm-matrix th.mx-age-col,.pm-matrix td.mx-age-col{position:sticky;left:292px;z-index:4;width:78px;min-width:78px;max-width:78px;background:#fff;border-right:2px solid #9cb8b3;padding:0}
+    .pm-matrix thead th.mx-cat-col,.pm-matrix thead th.mx-part-col,.pm-matrix thead th.mx-age-col{z-index:8;background:#0b2833!important;color:#fff!important;vertical-align:middle}
     .mx-cat-Mechanical{background:#e0f2fe!important;color:#0369a1!important}
     .mx-cat-Electrical{background:#fef3c7!important;color:#b45309!important}
     .mx-cat-IPS{background:#ede9fe!important;color:#6d28d9!important}
+    .mx-cat-LaserPrint{background:#d1fae5!important;color:#047857!important}
+    .sync-pill{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.04em;text-transform:uppercase;margin-left:5px;vertical-align:middle;line-height:1.35}
+    .sync-pill.auto{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd}
+    .sync-pill.manual{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
+    .mx-part-wrap{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%}
+    .mx-part-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .mx-age-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:42px;padding:4px 6px;border:0;background:#f8fbfa;color:#0e2430;cursor:pointer;font-family:inherit;transition:background .14s ease,color .14s ease}
     .mx-age-btn:hover{background:#dff5ef;color:#0f766e}
     .mx-age-val{font-size:11.5px;font-weight:850;font-variant-numeric:tabular-nums}
@@ -242,6 +257,7 @@
     .cat-pill.Mechanical{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
     .cat-pill.Electrical{background:#fef3c7;color:#b45309;border:1px solid #fde68a}
     .cat-pill.IPS{background:#ede9fe;color:#6d28d9;border:1px solid #ddd6fe}
+    .cat-pill.LaserPrint{background:#d1fae5;color:#047857;border:1px solid #a7f3d0}
     .hist-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
     .hist-stat{padding:9px 10px;border-radius:10px;background:#f4f9f8;border:1px solid var(--line)}
     .hist-stat small{display:block;font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -469,7 +485,7 @@
         <div class="panel-head">
           <div>
             <h3>Matriks Status &amp; Umur Part PM per Line &amp; Machine</h3>
-            <p class="panel-sub">Dikelompokkan per <b>Mechanical · Electrical · IPS</b> dengan <b>Max Age</b> (klik angka untuk ubah). Klik <b>Tgl PM</b> untuk lihat pop-up riwayat PM part, klik <b>Status</b> untuk catat PM selesai.</p>
+            <p class="panel-sub">Dikelompokkan per <b>Mechanical · Electrical · IPS · Laser Print</b> dengan <b>Max Age</b> (klik angka untuk ubah). Badge <span class="sync-pill auto" style="margin:0">AUTO</span> = otomatis sinkron Daily Report. Klik <b>Tgl PM</b> untuk riwayat PM, klik <b>Status</b> untuk catat selesai.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <button type="button" class="btn btn-secondary btn-sm" id="syncDailyDashBtn" title="Tarik data Pergantian Part = YES dari Daily Report & reset due date otomatis">🔄 Sinkron Daily Report</button>
@@ -479,6 +495,7 @@
               <option value="Mechanical">Mechanical</option>
               <option value="Electrical">Electrical</option>
               <option value="IPS">IPS</option>
+              <option value="Laser Print">Laser Print</option>
             </select>
             <select id="matrixLineFilter" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px">
               <option value="all">Semua Line (11–24)</option>
@@ -497,7 +514,25 @@
           <span class="pm-leg-item"><i class="pm-leg-dot yellow"></i>Kuning: Segera PM (≤ Lead Time)</span>
           <span class="pm-leg-item"><i class="pm-leg-dot green"></i>Hijau: Aman</span>
           <span class="pm-leg-item"><i class="pm-leg-dot empty"></i>Kosong (+): Belum dijadwalkan</span>
+          <span class="pm-leg-item"><span class="sync-pill auto" style="margin:0">AUTO</span>Sinkron Daily Report</span>
+          <span class="pm-leg-item"><span class="sync-pill manual" style="margin:0">MANUAL</span>Input Manual PM</span>
         </div>
+        <div class="pm-matrix-nav">
+          <div class="pm-line-jumps" id="pmLineJumps">
+            <span class="pm-jump-lbl">Loncat Cepat:</span>
+            <button type="button" class="pm-jump-btn" data-jump-line="11">Line 11</button>
+            <button type="button" class="pm-jump-btn" data-jump-line="12">Line 12</button>
+            <button type="button" class="pm-jump-btn" data-jump-line="14">Line 14</button>
+            <button type="button" class="pm-jump-btn" data-jump-line="21">Line 21</button>
+            <button type="button" class="pm-jump-btn" data-jump-line="22">Line 22</button>
+            <button type="button" class="pm-jump-btn" data-jump-line="24">Line 24</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px">
+            <button type="button" class="pm-jump-step" id="pmScrollLeftBtn" title="Geser ke kiri">◀ Kiri</button>
+            <button type="button" class="pm-jump-step" id="pmScrollRightBtn" title="Geser ke kanan">Kanan ▶</button>
+          </div>
+        </div>
+        <div id="pmMatrixTopScroll" class="pm-top-scroll" title="Geser horizontal tabel ke kiri/kanan"><div id="pmMatrixTopScrollInner" class="pm-top-scroll-inner"></div></div>
         <div id="pmMatrixWrap" class="pm-matrix-wrap"><div class="empty">Memuat matriks PM…</div></div>
       </div>
     </section>
@@ -565,6 +600,7 @@
             <option value="Mechanical">Mechanical</option>
             <option value="Electrical">Electrical</option>
             <option value="IPS">IPS</option>
+            <option value="Laser Print">Laser Print</option>
           </select>
           <input type="number" id="newCustomPartInterval" min="1" value="180" style="width:115px" title="Max Age / Interval default (hari)">
           <button type="button" class="btn btn-primary" id="addCustomPartBtn">+ Simpan Part Baru</button>
@@ -791,6 +827,7 @@
           <option value="Mechanical">Mechanical</option>
           <option value="Electrical">Electrical</option>
           <option value="IPS">IPS</option>
+          <option value="Laser Print">Laser Print</option>
         </select>
       </div>
       <div class="field">
@@ -825,6 +862,7 @@
           <option value="Mechanical">Mechanical</option>
           <option value="Electrical">Electrical</option>
           <option value="IPS">IPS</option>
+          <option value="Laser Print">Laser Print</option>
         </select>
       </div>
       <div class="field full">
@@ -874,6 +912,7 @@
             <th>Teknisi / PIC</th>
             <th>Due Berikutnya</th>
             <th>Catatan</th>
+            <th>Aksi</th>
           </tr>
         </thead>
         <tbody id="partHistTbody"></tbody>
@@ -1025,9 +1064,23 @@
     return d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear()).slice(-2);
   }
 
-  const PM_CAT_ORDER = ['Mechanical', 'Electrical', 'IPS'];
+  const PM_CAT_ORDER = ['Mechanical', 'Electrical', 'IPS', 'Laser Print'];
+  function catClassKey(cat) {
+    return String(cat || 'Mechanical').replace(/\s+/g, '');
+  }
+  function isAutoDailyPart(partName) {
+    const up = /^ICK\s*[1-6]$/i.test(String(partName || '').trim()) ? 'ICK' : String(partName || '').trim().toUpperCase();
+    if (!up) return false;
+    const defList = BOOT.defaultParts || [];
+    for (let i = 0; i < defList.length; i++) {
+      const dp = /^ICK\s*[1-6]$/i.test(String(defList[i] || '').trim()) ? 'ICK' : String(defList[i] || '').trim().toUpperCase();
+      if (dp === up) return true;
+    }
+    return false;
+  }
   function inferPartCategory(partName) {
     const p = String(partName || '').trim().toUpperCase();
+    if (/(LASER\s*PRINT|LASER|PRINTER|MARKING|DOMINO|VIDEOJET|CODER)/.test(p)) return 'Laser Print';
     if (/(FTA|CID|IPU|SSD|BHA|SWA|OBS|OLG|CAMERA|LENSA|LENS|OPTIC|VISION|MULTI|MCAL|DIFFUSER|FRESNEL)/.test(p)) return 'IPS';
     if (/(ELECTR|VFP|LIGHT|MOTOR|RELAY|COUNTER|TRAFO|POWER|INVERTER|\bSID\b|SENSOR|PLC|PANEL|CABLE|KABEL|SWITCH|BOTTLE PRESENCE|INSPECTION CONTROL)/.test(p)) return 'Electrical';
     return 'Mechanical';
@@ -1037,6 +1090,7 @@
     if (c === 'mechanical' || c === 'mech') return 'Mechanical';
     if (c === 'electrical' || c === 'electr' || c === 'electr.' || c === 'elec') return 'Electrical';
     if (c === 'ips') return 'IPS';
+    if (c === 'laser print' || c === 'laserprint' || c === 'laser') return 'Laser Print';
     return inferPartCategory(partName);
   }
   function getPartMetaMap() {
@@ -1062,7 +1116,7 @@
   }
   function getGroupedMatrixParts(catFilter, qFilter) {
     const metaMap = getPartMetaMap();
-    const groups = { Mechanical: [], Electrical: [], IPS: [] };
+    const groups = { Mechanical: [], Electrical: [], IPS: [], 'Laser Print': [] };
     Object.values(metaMap).forEach(item => {
       if (catFilter && catFilter !== 'all' && item.category !== catFilter) return;
       if (qFilter && !item.partName.toLowerCase().includes(qFilter) && !item.category.toLowerCase().includes(qFilter)) return;
@@ -1072,6 +1126,17 @@
       groups[cat].sort((a, b) => a.partName.localeCompare(b.partName));
     });
     return PM_CAT_ORDER.map(cat => ({ category: cat, items: groups[cat] })).filter(g => g.items.length > 0);
+  }
+
+  function syncMatrixTopScrollWidth() {
+    const wrap = $('pmMatrixWrap');
+    const topBar = $('pmMatrixTopScroll');
+    const inner = $('pmMatrixTopScrollInner');
+    if (!wrap || !topBar || !inner) return;
+    const tbl = wrap.querySelector('table.pm-matrix');
+    const w = tbl ? tbl.scrollWidth : wrap.scrollWidth;
+    inner.style.width = Math.max(w, wrap.clientWidth) + 'px';
+    topBar.style.display = w > wrap.clientWidth + 4 ? 'block' : 'none';
   }
 
   function renderPmMatrix() {
@@ -1124,16 +1189,21 @@
     const row1 = '<th class="mx-cat-col" rowspan="3">Kategori</th>' +
       '<th class="mx-part-col" rowspan="3">Master Part PM</th>' +
       '<th class="mx-age-col" rowspan="3" title="Klik angka Max Age di baris part untuk ubah">Max Age<br><span style="font-size:9px;font-weight:600;opacity:.8">(Hari)</span></th>' +
-      lineCols.map(lc => `<th class="mx-line-${esc(lc.line)}" colspan="${lc.machines.length * 2}">Line ${esc(lc.line)}</th>`).join('');
+      lineCols.map(lc => `<th class="mx-line-${esc(lc.line)}" data-line-hdr="${esc(lc.line)}" colspan="${lc.machines.length * 2}">Line ${esc(lc.line)}</th>`).join('');
     const row2 = lineCols.map(lc => lc.machines.map(m => `<th colspan="2">${esc(m)}</th>`).join('')).join('');
     const row3 = lineCols.map(lc => lc.machines.map(() => `<th class="mx-sub-date">Tgl PM</th><th class="mx-sub-stat">Status / Umur</th>`).join('')).join('');
 
     const bodyRows = groupedParts.map(grp => {
+      const catCls = catClassKey(grp.category);
       return grp.items.map((item, idx) => {
         const part = item.partName;
         const pUp = part.trim().toUpperCase();
+        const isAuto = isAutoDailyPart(part);
+        const syncBadge = isAuto
+          ? `<span class="sync-pill auto" title="Otomatis sinkron dari Daily Report (Ganti Part = YES)">AUTO</span>`
+          : `<span class="sync-pill manual" title="Part khusus PM (input manual)">MANUAL</span>`;
         const catTd = idx === 0
-          ? `<td class="mx-cat-col mx-cat-${esc(grp.category)}" rowspan="${grp.items.length}">${esc(grp.category)}</td>`
+          ? `<td class="mx-cat-col mx-cat-${esc(catCls)}" rowspan="${grp.items.length}">${esc(grp.category)}</td>`
           : '';
         const ageTd = `<td class="mx-age-col"><button type="button" class="mx-age-btn" data-mx-edit-age="${esc(part)}" data-mx-age-val="${item.maxAge}" data-mx-age-cat="${esc(grp.category)}" title="Klik untuk edit Max Age & Kategori part ${esc(part)}"><span class="mx-age-val">${item.maxAge}</span><span class="mx-age-hint">hari ✎</span></button></td>`;
         const cells = lineCols.map(lc => lc.machines.map(m => {
@@ -1156,11 +1226,12 @@
           const statTd = `<td class="mx-td-stat"><button type="button" class="mx-cell-btn ${s.status}${dim}" data-mx-sched="${esc(s.id)}" title="Line ${esc(lc.line)} · ${esc(m)} · ${esc(part)} | Umur: ${ageDays} hari (Max ${s.intervalDays} hr) | Due: ${fmtDateId(s.dueDate)} — Klik untuk catat PM selesai"><span class="mx-cell-date">${stLabel}</span><span class="mx-cell-sub">${ageSub}</span></button></td>`;
           return dateTd + statTd;
         }).join('')).join('');
-        return `<tr>${catTd}<td class="mx-part-col" title="${esc(part)}">${esc(part)}</td>${ageTd}${cells}</tr>`;
+        return `<tr>${catTd}<td class="mx-part-col" title="${esc(part)} (${isAuto ? 'Auto sinkron Daily Report' : 'Manual PM'})"><div class="mx-part-wrap"><span class="mx-part-name">${esc(part)}</span>${syncBadge}</div></td>${ageTd}${cells}</tr>`;
       }).join('');
     }).join('');
 
     wrap.innerHTML = `<table class="pm-matrix"><thead><tr>${row1}</tr><tr>${row2}</tr><tr>${row3}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+    requestAnimationFrame(syncMatrixTopScrollWidth);
   }
 
   function renderAlertBanner() {
@@ -1263,15 +1334,24 @@
 
   function renderMasterParts() {
     const q = ($('filterMasterParts') ? $('filterMasterParts').value : '').trim().toLowerCase();
-    const all = (BOOT.customParts || []).filter(p => !q || p.partName.toLowerCase().includes(q) || normalizePartCategory(p.category, p.partName).toLowerCase().includes(q));
+    const all = (BOOT.customParts || []).filter(p => {
+      if (!q) return true;
+      const syncTxt = isAutoDailyPart(p.partName) ? 'auto daily report' : 'manual';
+      return p.partName.toLowerCase().includes(q) || normalizePartCategory(p.category, p.partName).toLowerCase().includes(q) || syncTxt.includes(q);
+    });
     if ($('masterPartsCount')) $('masterPartsCount').textContent = String((BOOT.customParts || []).length);
     $('customPartsList').innerHTML = all.length ? all.map(p => {
       const cat = normalizePartCategory(p.category, p.partName);
+      const catCls = catClassKey(cat);
+      const isAuto = isAutoDailyPart(p.partName);
+      const syncBadge = isAuto
+        ? `<span class="sync-pill auto" title="Otomatis sinkron dari Daily Report (Ganti Part = YES)">AUTO</span>`
+        : `<span class="sync-pill manual" title="Part khusus PM (input manual)">MANUAL</span>`;
       return `
       <div class="part-card">
         <div>
-          <strong>${esc(p.partName)}<span class="cat-pill ${esc(cat)}">${esc(cat)}</span></strong>
-          <small>Max Age / Interval: ${p.defaultIntervalDays} hari</small>
+          <strong>${esc(p.partName)}<span class="cat-pill ${esc(catCls)}">${esc(cat)}</span>${syncBadge}</strong>
+          <small>Max Age / Interval: ${p.defaultIntervalDays} hari${isAuto ? ' · Otomatis terhubung ke Daily Report' : ' · Input manual di PM'}</small>
         </div>
         <div style="display:flex;align-items:center;gap:5px">
           <button type="button" class="btn btn-secondary btn-sm" data-edit-part="${esc(p.partName)}" data-edit-interval="${p.defaultIntervalDays}" data-edit-category="${esc(cat)}">Edit</button>
@@ -1612,7 +1692,9 @@
   });
 
   let _activeHistSched = null;
+  let _activeHistCtx = null;
   function openPartHistoryModal(line, machine, part, schedId) {
+    _activeHistCtx = { line, machine, part, schedId };
     const lnUp = String(line || '').trim().toUpperCase();
     const mUp = String(machine || '').trim().toUpperCase();
     const pUp = String(part || '').trim().toUpperCase();
@@ -1665,11 +1747,12 @@
         <td>${esc(l.shift || '—')}</td>
         <td>${picBadge}</td>
         <td style="white-space:nowrap">${fmtDateId(l.nextDueDate)}</td>
-        <td style="max-width:240px;color:#5a747f;font-size:12px">${esc(l.notes || '—')}</td>
+        <td style="max-width:210px;color:#5a747f;font-size:12px">${esc(l.notes || '—')}</td>
+        <td><button type="button" class="btn btn-danger btn-sm" data-hist-del-log="${esc(l.id)}">Hapus</button></td>
       </tr>`;
-    }).join('') : `<tr><td colspan="5" class="empty">Belum ada riwayat PM tercatat untuk ${esc(part)} di Line ${esc(line)} · ${esc(machine)}.</td></tr>`;
+    }).join('') : `<tr><td colspan="6" class="empty">Belum ada riwayat PM tercatat untuk ${esc(part)} di Line ${esc(line)} · ${esc(machine)}.</td></tr>`;
 
-    $('partHistoryDialog').showModal();
+    if (!$('partHistoryDialog').open) $('partHistoryDialog').showModal();
   }
 
   $('partHistEditSchedBtn').addEventListener('click', () => {
@@ -1729,8 +1812,64 @@
 
   if ($('matrixCategoryFilter')) $('matrixCategoryFilter').addEventListener('change', renderPmMatrix);
 
+  // Sinkronisasi Scrollbar Horizontal Atas + Tombol Loncat Cepat per Line
+  (function initMatrixTopScroll() {
+    const topBar = $('pmMatrixTopScroll');
+    const wrap = $('pmMatrixWrap');
+    let syncing = false;
+    if (topBar && wrap) {
+      topBar.addEventListener('scroll', () => {
+        if (syncing) return;
+        syncing = true;
+        wrap.scrollLeft = topBar.scrollLeft;
+        requestAnimationFrame(() => { syncing = false; });
+      });
+      wrap.addEventListener('scroll', () => {
+        if (syncing) return;
+        syncing = true;
+        topBar.scrollLeft = wrap.scrollLeft;
+        requestAnimationFrame(() => { syncing = false; });
+      });
+      window.addEventListener('resize', syncMatrixTopScrollWidth);
+    }
+    if ($('pmScrollLeftBtn') && wrap) {
+      $('pmScrollLeftBtn').addEventListener('click', () => { wrap.scrollBy({ left: -340, behavior: 'smooth' }); });
+    }
+    if ($('pmScrollRightBtn') && wrap) {
+      $('pmScrollRightBtn').addEventListener('click', () => { wrap.scrollBy({ left: 340, behavior: 'smooth' }); });
+    }
+    if ($('pmLineJumps') && wrap) {
+      $('pmLineJumps').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-jump-line]');
+        if (!btn) return;
+        const ln = btn.dataset.jumpLine;
+        const th = wrap.querySelector(`th[data-line-hdr="${ln}"]`);
+        if (th) {
+          // 370px = lebar 3 kolom sticky kiri (Kategori + Part + Max Age)
+          wrap.scrollTo({ left: Math.max(0, th.offsetLeft - 370), behavior: 'smooth' });
+        } else if ($('matrixLineFilter') && $('matrixLineFilter').value !== 'all') {
+          $('matrixLineFilter').value = ln;
+          renderPmMatrix();
+        }
+      });
+    }
+  })();
+
   // Table & Banner delegation
   document.addEventListener('click', async (e) => {
+    const histDel = e.target.closest('[data-hist-del-log]');
+    if (histDel) {
+      if (!confirm('Hapus catatan riwayat PM ini? Tanggal PM terakhir di matriks akan otomatis mengikuti riwayat tersisa.')) return;
+      try {
+        await api('deletePmLog', histDel.dataset.histDelLog);
+        showToast('Riwayat PM dihapus & tanggal PM terakhir diperbarui.');
+        await refreshBootstrap();
+        if (_activeHistCtx && $('partHistoryDialog').open) {
+          openPartHistoryModal(_activeHistCtx.line, _activeHistCtx.machine, _activeHistCtx.part, '');
+        }
+      } catch (err) { showToast('Gagal menghapus riwayat: ' + (err.message || err)); }
+      return;
+    }
     const mxEditAge = e.target.closest('[data-mx-edit-age]');
     if (mxEditAge) {
       openMaxAgeModal(mxEditAge.dataset.mxEditAge, Number(mxEditAge.dataset.mxAgeVal) || 180, mxEditAge.dataset.mxAgeCat);
@@ -2099,7 +2238,7 @@
       const wsMx = wb.addWorksheet('Matriks Status PM', { views: [{ state: 'frozen', xSplit: 3, ySplit: 7 }] });
       stylePmBanner(
         wsMx, totalMatrixCols,
-        'MATRIKS STATUS & UMUR PART PM — MECHANICAL · ELECTRICAL · IPS (LINE 11 s/d LINE 24)',
+        'MATRIKS STATUS & UMUR PART PM — MECHANICAL · ELECTRICAL · IPS · LASER PRINT (LINE 11 s/d LINE 24)',
         `Tanggal Export: ${todayLbl} · Warna Status: MERAH = Telat | KUNING = Segera PM | HIJAU = Aman | ABU = Belum Dijadwalkan`
       );
 
@@ -2189,9 +2328,10 @@
       });
 
       const catExPal = {
-        Mechanical: { fill: 'FFE0F2FE', text: 'FF0369A1' },
-        Electrical: { fill: 'FFFEF3C7', text: 'FFB45309' },
-        IPS:        { fill: 'FFEDE9FE', text: 'FF6D28D9' }
+        Mechanical:   { fill: 'FFE0F2FE', text: 'FF0369A1' },
+        Electrical:   { fill: 'FFFEF3C7', text: 'FFB45309' },
+        IPS:          { fill: 'FFEDE9FE', text: 'FF6D28D9' },
+        'Laser Print':{ fill: 'FFD1FAE5', text: 'FF047857' }
       };
       const groupedEx = getGroupedMatrixParts('all', '');
       let exRowIdx = 8;
