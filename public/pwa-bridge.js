@@ -878,7 +878,7 @@
       ],
       jc: [
         { id: 'dashboard', icon: ICONS.dashboard, label: 'Dashboard' },
-        { id: 'input',     icon: ICONS.calendar,  label: 'Input Data' },
+        { id: 'master',    icon: ICONS.parts,     label: 'Master Job' },
         { id: 'database',  icon: ICONS.database,  label: 'Database' },
         { id: 'history',   icon: ICONS.history,   label: 'Riwayat' }
       ]
