@@ -2251,23 +2251,13 @@
       const thinBorder = { top:{style:'thin',color:{argb:'FF9DB4B0'}}, left:{style:'thin',color:{argb:'FF9DB4B0'}}, bottom:{style:'thin',color:{argb:'FF9DB4B0'}}, right:{style:'thin',color:{argb:'FF9DB4B0'}} };
       const darkBorder = { style:'medium', color:{argb:'FF092B3A'} };
 
-      // HEADER BOX (Rows 1-3, persis PDF: Logo kiri, Judul tengah, Kotak Success Rate kanan)
+      // HEADER BOX (Rows 1-3, persis PDF: Logo penuh A1:B3, Judul tengah, Kotak Success Rate kanan, border tebal keliling)
       const srSpan = lastCol >= 7 ? 2 : 1;
       const srStartCol = lastCol - srSpan + 1;
       const titleEndCol = srStartCol - 1;
-      ws.getRow(1).height = 24; ws.getRow(2).height = 22; ws.getRow(3).height = 20;
-      for (let r = 1; r <= 3; r++) {
-        for (let c = 1; c <= lastCol; c++) {
-          const cell = ws.getCell(r, c);
-          cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFF4F9F8'} };
-          cell.border = {
-            top: r === 1 ? darkBorder : undefined,
-            bottom: r === 3 ? darkBorder : undefined,
-            left: c === 1 ? darkBorder : undefined,
-            right: c === lastCol ? darkBorder : undefined
-          };
-        }
-      }
+      ws.getRow(1).height = 28; ws.getRow(2).height = 26; ws.getRow(3).height = 24;
+
+      // Merge cells FIRST so outer borders stay intact on every perimeter cell
       ws.mergeCells(1, 1, 3, 2);
       if (titleEndCol >= 3) {
         ws.mergeCells(1, 3, 2, titleEndCol);
@@ -2289,22 +2279,26 @@
       srCell.value = `Success Rate JC: ${srVal.toFixed(1)}%\nPass ${rec.totalPass}/${rec.totalTests}`;
       srCell.font = { name:'Arial', bold:true, size:11.5, color:{argb:srCol.fg} };
       srCell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+
+      // Apply fills & thick perimeter border AFTER mergeCells
+      const thickDark = { style:'medium', color:{argb:'FF092B3A'} };
       for (let r = 1; r <= 3; r++) {
-        for (let c = srStartCol; c <= lastCol; c++) {
+        for (let c = 1; c <= lastCol; c++) {
           const cell = ws.getCell(r, c);
-          cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:srCol.bg} };
+          const inSr = c >= srStartCol;
+          cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb: inSr ? srCol.bg : 'FFF4F9F8'} };
           cell.border = {
-            top: r === 1 ? { style:'medium', color:{argb:srCol.bd} } : undefined,
-            bottom: r === 3 ? { style:'medium', color:{argb:srCol.bd} } : undefined,
-            left: c === srStartCol ? { style:'medium', color:{argb:srCol.bd} } : undefined,
-            right: c === lastCol ? { style:'medium', color:{argb:srCol.bd} } : undefined
+            top: r === 1 ? thickDark : undefined,
+            bottom: r === 3 ? thickDark : undefined,
+            left: c === 1 ? thickDark : (c === srStartCol ? { style:'medium', color:{argb:srCol.bd} } : undefined),
+            right: c === lastCol ? thickDark : undefined
           };
         }
       }
 
       if (KCI_LOGO_DATAURL && KCI_LOGO_DATAURL.includes('base64,')) {
         const imgId = wb.addImage({ base64: KCI_LOGO_DATAURL.split('base64,')[1], extension: 'png' });
-        ws.addImage(imgId, { tl:{ col:0.12, row:0.18 }, ext:{ width:136, height:48 } });
+        ws.addImage(imgId, { tl:{ col:0.06, row:0.12 }, br:{ col:1.94, row:2.88 } });
       }
 
       ws.getRow(4).height = 8;
