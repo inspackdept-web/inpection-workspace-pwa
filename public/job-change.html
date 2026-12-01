@@ -159,20 +159,40 @@
     .spark-line{stroke-dasharray:360;stroke-dashoffset:0;animation:jcSparkDraw .85s cubic-bezier(.22,1,.36,1) both;animation-delay:140ms}
     .spark-bar-rect{transform-box:fill-box;transform-origin:center bottom;animation:jcBarGrowY .62s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--bar-d,120ms)}
 
-    /* Master Job Cards */
+    /* Master Job Cards (Colored Header Band) */
     .mj-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-    .mj-card{background:var(--surface);border:1.5px solid var(--line);border-radius:13px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;cursor:pointer;text-align:left;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-    .mj-card:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:0 12px 26px rgba(9,43,58,.1)}
-    .mj-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-    .mj-job-no{font-size:15.5px;font-weight:860;color:var(--navy);letter-spacing:-.015em}
-    .mj-job-name{font-size:12.5px;font-weight:720;color:var(--muted);margin-top:1px}
-    .mj-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 0;border-top:1px solid #edf3f1;border-bottom:1px solid #edf3f1}
-    .mj-metric small{display:block;font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-    .mj-metric b{display:block;font-size:13px;font-weight:840;margin-top:2px;color:var(--ink)}
-    .mj-lines{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+    .mj-card{background:var(--surface);border:1.5px solid var(--line);border-radius:13px;padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+    .mj-card:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:0 12px 26px rgba(9,43,58,.12)}
+    .mj-card-head{padding:11px 14px;color:#fff;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;background:linear-gradient(125deg,#0f766e,#137c9b)}
+    .mj-card-head.h-11{background:linear-gradient(125deg,#5b21b6,#7c3aed)}
+    .mj-card-head.h-12{background:linear-gradient(125deg,#155e75,#0891b2)}
+    .mj-card-head.h-14{background:linear-gradient(125deg,#9a3412,#ea580c)}
+    .mj-card-head.h-21{background:linear-gradient(125deg,#3730a3,#4f46e5)}
+    .mj-card-head.h-22{background:linear-gradient(125deg,#115e59,#0d9488)}
+    .mj-card-head.h-24{background:linear-gradient(125deg,#831843,#be185d)}
+    .mj-job-no{font-size:15.5px;font-weight:860;color:#fff;letter-spacing:-.015em;line-height:1.2}
+    .mj-job-name{font-size:11.5px;font-weight:680;color:rgba(255,255,255,.88);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+    .mj-run-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:820;background:rgba(255,255,255,.22);color:#fff;white-space:nowrap;flex:none}
+    .mj-card-body{padding:11px 14px 13px;display:flex;flex-direction:column;gap:9px;flex:1}
+    .mj-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-bottom:8px;border-bottom:1px solid #edf3f1}
+    .mj-metric small{display:block;font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+    .mj-metric b{display:block;font-size:12.5px;font-weight:840;margin-top:2px;color:var(--ink)}
+    .mj-lines{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:auto}
     .mj-line-chips{display:flex;gap:4px;flex-wrap:wrap}
     @media (max-width:1100px){.mj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media (max-width:768px){.mj-grid{grid-template-columns:1fr}}
+
+    /* Compact Database Table (no horizontal scroll on desktop) */
+    table.db-compact-tbl{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11.5px}
+    table.db-compact-tbl th{position:sticky;top:0;z-index:2;background:#f1f7f6;color:#3d5762;font-size:10px;font-weight:820;text-transform:uppercase;letter-spacing:.03em;padding:8px 6px;border-bottom:1.5px solid #cfe0dd;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    table.db-compact-tbl td{padding:7px 6px;border-bottom:1px solid #edf3f1;vertical-align:middle;overflow-wrap:anywhere;line-height:1.35}
+    table.db-compact-tbl tbody tr:hover{background:#f7fbfa}
+    .db-act-grp{display:flex;gap:3px;flex-wrap:wrap}
+    .db-act-btn{min-height:26px;padding:0 6px;border-radius:6px;border:1px solid #cddede;background:#fff;color:var(--ink);font-size:10.5px;font-weight:780;cursor:pointer;line-height:1}
+    .db-act-btn:hover{background:#eef7f5;border-color:var(--teal)}
+    .db-act-btn.del{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+    .db-act-btn.del:hover{background:#ffe4e6}
+    @media (max-width:960px){table.db-compact-tbl{table-layout:auto;min-width:780px}}
     .line-chip{display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:850;color:#fff;white-space:nowrap}
     .line-chip.l-11{background:#6d28d9}.line-chip.l-12{background:#0e7490}.line-chip.l-14{background:#c2410c}
     .line-chip.l-21{background:#4338ca}.line-chip.l-22{background:#0f766e}.line-chip.l-24{background:#9d174d}
@@ -492,11 +512,15 @@
           </div>
         </div>
         <div class="table-wrap">
-          <table class="data-tbl">
+          <table class="db-compact-tbl">
+            <colgroup>
+              <col style="width:10%"><col style="width:7%"><col style="width:16%"><col style="width:15%">
+              <col style="width:7%"><col style="width:11%"><col style="width:9%"><col style="width:11%"><col style="width:14%">
+            </colgroup>
             <thead>
               <tr>
-                <th>Tanggal &amp; Jam</th><th>Line</th><th>No. Job &amp; Nama Job</th><th>Status</th>
-                <th>Mesin</th><th>Success Rate JC</th><th>CID Invalid %</th><th>PIC Serah Terima</th><th>Aksi</th>
+                <th>Tanggal</th><th>Line</th><th>Job Baru</th><th>Job Sebelumnya</th>
+                <th>Status</th><th>Mesin</th><th>Success Rate</th><th>PIC</th><th>Aksi</th>
               </tr>
             </thead>
             <tbody id="dbTableBody"></tbody>
@@ -668,7 +692,37 @@
   <div class="modal-body" id="jcMasterBody"></div>
   <div class="modal-foot">
     <div class="status-msg" id="jcMasterFoot"></div>
-    <button type="button" class="btn btn-secondary" id="jcMasterCloseBtn">Tutup</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-primary" id="jcMasterEditJobBtn">Edit No. &amp; Nama Job</button>
+      <button type="button" class="btn btn-secondary" id="jcMasterCloseBtn">Tutup</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- MODAL EDIT NO & NAMA JOB -->
+<dialog class="jc-modal confirm-sm" id="jcEditJobDialog">
+  <div class="modal-head">
+    <h3>Edit Nomor &amp; Nama Job</h3>
+    <button type="button" class="modal-close" id="jcEditJobCloseX" aria-label="Tutup">×</button>
+  </div>
+  <div class="modal-body">
+    <input type="hidden" id="jcEditJobOldNo">
+    <div class="field" style="margin-bottom:10px">
+      <label>Nomor Job</label>
+      <input type="text" id="jcEditJobNewNo" placeholder="Contoh: 31270">
+    </div>
+    <div class="field">
+      <label>Nama Job</label>
+      <input type="text" id="jcEditJobNewName" placeholder="Contoh: STUBBY BEER">
+    </div>
+    <div class="status-msg" id="jcEditJobStatus" style="margin-top:10px"></div>
+  </div>
+  <div class="modal-foot">
+    <span></span>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn btn-secondary" id="jcEditJobCancel">Batal</button>
+      <button type="button" class="btn btn-primary" id="jcEditJobSave">Simpan</button>
+    </div>
   </div>
 </dialog>
 
@@ -1294,31 +1348,36 @@
       if (q && !`${m.jobNo} ${m.jobName}`.toLowerCase().includes(q)) return false;
       return true;
     });
-    $('masterJobGrid').innerHTML = list.length ? list.map((m, idx) => `
-      <button type="button" class="mj-card" style="--anim-d:${Math.min(360, idx*40)}ms" data-master-job="${esc(m.key)}">
-        <div class="mj-card-top">
-          <div>
+    $('masterJobGrid').innerHTML = list.length ? list.map((m, idx) => {
+      const primaryLine = m.lines[0] || '12';
+      return `<button type="button" class="mj-card" style="--anim-d:${Math.min(360, idx*40)}ms" data-master-job="${esc(m.key)}">
+        <div class="mj-card-head h-${esc(primaryLine)}">
+          <div style="min-width:0">
             <div class="mj-job-no">${esc(m.jobNo)}</div>
-            <div class="mj-job-name">${esc(m.jobName || 'Belum ada nama job (dari Daily Report)')}</div>
+            <div class="mj-job-name">${esc(m.jobName || 'Belum ada nama job — klik untuk isi')}</div>
           </div>
-          <span class="rate-pill ${rateClass(m.avgRunSr != null ? m.avgRunSr : m.avgJcSr)}">${m.runCount}× jalan</span>
+          <span class="mj-run-pill">${m.runCount}× jalan</span>
         </div>
-        <div class="mj-metrics">
-          <div class="mj-metric"><small>Success Rate JC</small><b>${m.avgJcSr != null ? m.avgJcSr.toFixed(1)+'%' : '—'}</b></div>
-          <div class="mj-metric"><small>Success Rate Run</small><b>${m.avgRunSr != null ? m.avgRunSr.toFixed(2)+'%' : '—'}</b></div>
-          <div class="mj-metric"><small>Problem / Loss</small><b>${m.totalProblems} <span style="font-size:10.5px;font-weight:700;color:var(--muted)">(${m.totalLoss} mnt)</span></b></div>
+        <div class="mj-card-body">
+          <div class="mj-metrics">
+            <div class="mj-metric"><small>Success Rate JC</small><b>${m.avgJcSr != null ? m.avgJcSr.toFixed(1)+'%' : '—'}</b></div>
+            <div class="mj-metric"><small>Success Rate Run</small><b>${m.avgRunSr != null ? m.avgRunSr.toFixed(2)+'%' : '—'}</b></div>
+            <div class="mj-metric"><small>Problem / Loss</small><b>${m.totalProblems} <span style="font-size:10px;font-weight:700;color:var(--muted)">(${m.totalLoss} mnt)</span></b></div>
+          </div>
+          <div class="mj-lines">
+            <div class="mj-line-chips">${m.lines.map(l => `<span class="line-chip l-${esc(l)}" style="font-size:10px;padding:2px 7px">Line ${esc(l)}</span>`).join('')}</div>
+            <span style="font-size:10.5px;color:var(--muted)">Terakhir ${fmtDateId(m.lastDate)}</span>
+          </div>
         </div>
-        <div class="mj-lines">
-          <div class="mj-line-chips">${m.lines.map(l => `<span class="line-chip l-${esc(l)}" style="font-size:10px;padding:2px 7px">Line ${esc(l)}</span>`).join('')}</div>
-          <span style="font-size:10.5px;color:var(--muted)">Terakhir ${fmtDateId(m.lastDate)}</span>
-        </div>
-      </button>
-    `).join('') : '<div class="empty-state" style="grid-column:1/-1">Belum ada data Master Job sesuai filter.</div>';
+      </button>`;
+    }).join('') : '<div class="empty-state" style="grid-column:1/-1">Belum ada data Master Job sesuai filter.</div>';
   }
 
+  let ACTIVE_MASTER_JOB = null;
   function openMasterJobModal(key){
     const m = MASTER_JOBS.find(x => x.key === key);
     if (!m) return;
+    ACTIVE_MASTER_JOB = m;
     $('jcMasterTitle').textContent = `Master Job — ${m.jobNo}${m.jobName ? ' — ' + m.jobName : ''}`;
     $('jcMasterFoot').textContent = `Pernah jalan di ${m.lines.map(l => 'Line ' + l).join(', ')} · Terakhir ${fmtDateId(m.lastDate)}`;
     const segRows = [...m.segments].sort((a,b) => b.startDate.localeCompare(a.startDate)).map(s => {
@@ -1374,6 +1433,42 @@
   $('mjLineFilter').addEventListener('change', renderMasterJobs);
   $('jcMasterCloseX').addEventListener('click', () => closeDlg('jcMasterDialog'));
   $('jcMasterCloseBtn').addEventListener('click', () => closeDlg('jcMasterDialog'));
+  $('jcMasterEditJobBtn').addEventListener('click', () => {
+    if (!ACTIVE_MASTER_JOB) return;
+    $('jcEditJobOldNo').value = ACTIVE_MASTER_JOB.jobNo;
+    $('jcEditJobNewNo').value = ACTIVE_MASTER_JOB.jobNo;
+    $('jcEditJobNewName').value = ACTIVE_MASTER_JOB.jobName || '';
+    $('jcEditJobStatus').textContent = '';
+    $('jcEditJobStatus').className = 'status-msg';
+    closeDlg('jcMasterDialog');
+    $('jcEditJobDialog').showModal();
+  });
+  $('jcEditJobCloseX').addEventListener('click', () => closeDlg('jcEditJobDialog'));
+  $('jcEditJobCancel').addEventListener('click', () => closeDlg('jcEditJobDialog'));
+  $('jcEditJobSave').addEventListener('click', async () => {
+    const oldNo = $('jcEditJobOldNo').value.trim();
+    const newNo = $('jcEditJobNewNo').value.trim();
+    const newName = $('jcEditJobNewName').value.trim();
+    if (!newNo || !newName) {
+      $('jcEditJobStatus').textContent = 'Nomor Job dan Nama Job wajib diisi.';
+      $('jcEditJobStatus').className = 'status-msg err';
+      return;
+    }
+    $('jcEditJobSave').disabled = true;
+    $('jcEditJobStatus').textContent = 'Menyimpan…';
+    $('jcEditJobStatus').className = 'status-msg';
+    try {
+      await api('saveJcJobName', oldNo, newNo, newName);
+      closeDlg('jcEditJobDialog');
+      showToast(`Master Job ${newNo} — ${newName.toUpperCase()} disimpan.`);
+      await refreshBootstrap();
+    } catch (err) {
+      $('jcEditJobStatus').textContent = err.message || String(err);
+      $('jcEditJobStatus').className = 'status-msg err';
+    } finally {
+      $('jcEditJobSave').disabled = false;
+    }
+  });
 
   // Render Database & History
   function renderPager(el, cur, total, onPage){
@@ -1387,10 +1482,13 @@
     el.innerHTML = `<span>Menampilkan ${s}–${e} dari ${total} data</span><div class="pager-btns">${btns}</div>`;
     el.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => onPage(Number(b.dataset.pg))));
   }
-  function renderCidBadges(r){
-    const entries = Object.entries(r.cidInvalid || {}).filter(([,v]) => String(v||'').trim() !== '');
-    if (!entries.length) return '<span style="color:var(--muted)">—</span>';
-    return entries.map(([m, v]) => `<span class="cid-badge ${isCidAlert(v)?'alert':'ok'}">${esc(m)}: ${esc(v)}</span>`).join(' ');
+  function findPreviousJobForRecord(r){
+    const segs = (BOOT.timelineSegments || [])
+      .filter(s => String(s.line) === String(r.line) && s.recordId !== r.id && s.startDate <= r.jcDate && s.kind !== 'planned')
+      .sort((a,b) => a.startDate.localeCompare(b.startDate));
+    const prev = segs[segs.length - 1];
+    if (!prev) return null;
+    return { jobNo: prev.jobNo || '', jobName: prev.jobName || '' };
   }
   function renderDatabase(){
     const q = ($('dbSearch').value || '').trim().toLowerCase();
@@ -1405,25 +1503,31 @@
     const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     if (DB_PAGE > pages) DB_PAGE = pages;
     const slice = filtered.slice((DB_PAGE - 1) * PAGE_SIZE, DB_PAGE * PAGE_SIZE);
-    $('dbTableBody').innerHTML = slice.length ? slice.map(r => `
-      <tr>
-        <td><b>${fmtDateId(r.jcDate)}</b><div style="font-size:11px;color:var(--muted)">${esc(r.jcTime || '—')}</div></td>
-        <td><span class="line-chip l-${esc(r.line)}">Line ${esc(r.line)}</span></td>
-        <td><b>${esc(r.jobNo)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(r.jobName)}</div></td>
-        <td><span class="rate-pill ${r.status==='planned'?'neutral':'good'}">${r.status==='planned'?'Plan':'Selesai'}</span></td>
-        <td style="font-size:11.5px">${(r.machines||[]).join(', ')}</td>
-        <td><span class="rate-pill ${r.status==='planned'?'neutral':rateClass(r.successRate)}">${r.status==='planned'?'—':Number(r.successRate||0).toFixed(1)+'%'}</span></td>
-        <td>${renderCidBadges(r)}</td>
-        <td style="font-size:11.5px">${esc(r.handedOverBy||'—')} → ${esc(r.receivedBy||'—')}</td>
-        <td style="white-space:nowrap">
-          <button type="button" class="btn btn-secondary btn-sm" data-open-rec="${esc(r.id)}">Detail</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-pdf-one="${esc(r.id)}">PDF</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-export-one="${esc(r.id)}">Excel</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-edit-rec="${esc(r.id)}">Edit</button>
-          <button type="button" class="btn btn-danger btn-sm" data-del-rec="${esc(r.id)}">Hapus</button>
+    $('dbTableBody').innerHTML = slice.length ? slice.map(r => {
+      const prev = findPreviousJobForRecord(r);
+      const prevHtml = prev
+        ? `<b>${esc(prev.jobNo)}</b>${prev.jobName ? `<div style="font-size:10.5px;color:var(--muted)">${esc(prev.jobName)}</div>` : ''}`
+        : '<span style="color:var(--muted)">—</span>';
+      return `<tr>
+        <td><b>${fmtShortDay(r.jcDate)}</b><div style="font-size:10.5px;color:var(--muted)">${esc(r.jcDate.slice(0,4))}${r.jcTime ? ' · ' + esc(r.jcTime) : ''}</div></td>
+        <td><span class="line-chip l-${esc(r.line)}" style="font-size:10px;padding:2px 7px">L${esc(r.line)}</span></td>
+        <td><b>${esc(r.jobNo)}</b><div style="font-size:10.5px;color:var(--muted)">${esc(r.jobName)}</div></td>
+        <td>${prevHtml}</td>
+        <td><span class="rate-pill ${r.status==='planned'?'neutral':'good'}" style="font-size:10px;padding:2px 6px">${r.status==='planned'?'Plan':'Selesai'}</span></td>
+        <td style="font-size:10.5px">${(r.machines||[]).join(', ') || '—'}</td>
+        <td><span class="rate-pill ${r.status==='planned'?'neutral':rateClass(r.successRate)}" style="font-size:10.5px;padding:2px 6px">${r.status==='planned'?'—':Number(r.successRate||0).toFixed(1)+'%'}</span></td>
+        <td style="font-size:10.5px">${esc(r.handedOverBy||'—')} → ${esc(r.receivedBy||'—')}</td>
+        <td>
+          <div class="db-act-grp">
+            <button type="button" class="db-act-btn" data-open-rec="${esc(r.id)}">Detail</button>
+            <button type="button" class="db-act-btn" data-pdf-one="${esc(r.id)}">PDF</button>
+            <button type="button" class="db-act-btn" data-export-one="${esc(r.id)}">XLS</button>
+            <button type="button" class="db-act-btn" data-edit-rec="${esc(r.id)}">Edit</button>
+            <button type="button" class="db-act-btn del" data-del-rec="${esc(r.id)}" title="Hapus">×</button>
+          </div>
         </td>
-      </tr>
-    `).join('') : '<tr><td colspan="9" class="empty-state">Belum ada data Job Change sesuai filter.</td></tr>';
+      </tr>`;
+    }).join('') : '<tr><td colspan="9" class="empty-state">Belum ada data Job Change sesuai filter.</td></tr>';
     renderPager($('dbPager'), DB_PAGE, filtered.length, p => { DB_PAGE = p; renderDatabase(); });
   }
   function renderHistory(){
