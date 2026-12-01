@@ -2232,73 +2232,144 @@
     win.document.close();
   }
 
-  // EXPORT EXCEL BERWARNA + LOGO PT KCI
+  // EXPORT EXCEL BERWARNA + LOGO PT KCI (Identik PDF & Siap Print A4 1 Halaman)
   async function exportSingleFormExcel(rec){
     if (!rec) return;
     try {
       const ExcelJS = await loadExcelJs();
       const wb = new ExcelJS.Workbook();
-      const ws = wb.addWorksheet(`Line ${rec.line} - ${rec.jobNo || 'JC'}`);
-      const ms = rec.machines || ['FP1'];
-      const lastCol = 4 + ms.length;
+      const ws = wb.addWorksheet(`Line ${rec.line} - ${rec.jobNo || 'JC'}`, {
+        views: [{ showGridLines: false }],
+        pageSetup: {
+          paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1,
+          horizontalCentered: true,
+          margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.15, footer: 0.15 }
+        }
+      });
+      const ms = rec.machines && rec.machines.length ? rec.machines : ['FP1'];
+      const lastCol = Math.max(6, 4 + ms.length);
       const thinBorder = { top:{style:'thin',color:{argb:'FF9DB4B0'}}, left:{style:'thin',color:{argb:'FF9DB4B0'}}, bottom:{style:'thin',color:{argb:'FF9DB4B0'}}, right:{style:'thin',color:{argb:'FF9DB4B0'}} };
+      const darkBorder = { style:'medium', color:{argb:'FF092B3A'} };
 
+      // HEADER BOX (Rows 1-3, persis PDF: Logo kiri, Judul tengah, Kotak Success Rate kanan)
+      const srSpan = lastCol >= 7 ? 2 : 1;
+      const srStartCol = lastCol - srSpan + 1;
+      const titleEndCol = srStartCol - 1;
+      ws.getRow(1).height = 24; ws.getRow(2).height = 22; ws.getRow(3).height = 20;
+      for (let r = 1; r <= 3; r++) {
+        for (let c = 1; c <= lastCol; c++) {
+          const cell = ws.getCell(r, c);
+          cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFF4F9F8'} };
+          cell.border = {
+            top: r === 1 ? darkBorder : undefined,
+            bottom: r === 3 ? darkBorder : undefined,
+            left: c === 1 ? darkBorder : undefined,
+            right: c === lastCol ? darkBorder : undefined
+          };
+        }
+      }
       ws.mergeCells(1, 1, 3, 2);
-      ws.mergeCells(1, 3, 2, lastCol);
-      ws.getCell(1, 3).value = 'FORM SERAH TERIMA JOB CHANGE';
-      ws.getCell(1, 3).font = { bold:true, size:14, color:{argb:'FFFFFFFF'} };
-      ws.getCell(1, 3).alignment = { horizontal:'center', vertical:'middle' };
-      ws.getCell(1, 3).fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF092B3A'} };
-      ws.mergeCells(3, 3, 3, lastCol);
-      ws.getCell(3, 3).value = `Inspection Department · PT KCI · Success Rate JC: ${Number(rec.successRate||0).toFixed(1)}% (${rec.totalPass}/${rec.totalTests})`;
-      ws.getCell(3, 3).font = { bold:true, size:10, color:{argb:'FF092B3A'} };
-      ws.getCell(3, 3).alignment = { horizontal:'center', vertical:'middle' };
-      ws.getCell(3, 3).fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFE8F2F0'} };
-      ws.getRow(1).height = 20; ws.getRow(2).height = 20; ws.getRow(3).height = 18;
+      if (titleEndCol >= 3) {
+        ws.mergeCells(1, 3, 2, titleEndCol);
+        ws.getCell(1, 3).value = 'FORM SERAH TERIMA JOB CHANGE';
+        ws.getCell(1, 3).font = { name:'Arial', bold:true, size:16, color:{argb:'FF092B3A'} };
+        ws.getCell(1, 3).alignment = { horizontal:'center', vertical:'middle' };
+        ws.mergeCells(3, 3, 3, titleEndCol);
+        ws.getCell(3, 3).value = 'Inspection Department · PT Kangar Consolidated Industries';
+        ws.getCell(3, 3).font = { name:'Arial', bold:true, size:10.5, color:{argb:'FF2C4A55'} };
+        ws.getCell(3, 3).alignment = { horizontal:'center', vertical:'middle' };
+      }
+
+      const srVal = Number(rec.successRate || 0);
+      const srCol = srVal >= 95
+        ? { bg:'FFECFDF5', fg:'FF047857', bd:'FF10B981' }
+        : (srVal >= 85 ? { bg:'FFFEF9C3', fg:'FF854D0E', bd:'FFEAB308' } : { bg:'FFFEE2E2', fg:'FF991B1B', bd:'FFEF4444' });
+      ws.mergeCells(1, srStartCol, 3, lastCol);
+      const srCell = ws.getCell(1, srStartCol);
+      srCell.value = `Success Rate JC: ${srVal.toFixed(1)}%\nPass ${rec.totalPass}/${rec.totalTests}`;
+      srCell.font = { name:'Arial', bold:true, size:11.5, color:{argb:srCol.fg} };
+      srCell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+      for (let r = 1; r <= 3; r++) {
+        for (let c = srStartCol; c <= lastCol; c++) {
+          const cell = ws.getCell(r, c);
+          cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:srCol.bg} };
+          cell.border = {
+            top: r === 1 ? { style:'medium', color:{argb:srCol.bd} } : undefined,
+            bottom: r === 3 ? { style:'medium', color:{argb:srCol.bd} } : undefined,
+            left: c === srStartCol ? { style:'medium', color:{argb:srCol.bd} } : undefined,
+            right: c === lastCol ? { style:'medium', color:{argb:srCol.bd} } : undefined
+          };
+        }
+      }
 
       if (KCI_LOGO_DATAURL && KCI_LOGO_DATAURL.includes('base64,')) {
         const imgId = wb.addImage({ base64: KCI_LOGO_DATAURL.split('base64,')[1], extension: 'png' });
-        ws.addImage(imgId, { tl:{ col:0.15, row:0.2 }, ext:{ width:135, height:46 } });
+        ws.addImage(imgId, { tl:{ col:0.12, row:0.18 }, ext:{ width:136, height:48 } });
       }
 
-      ws.getCell('A5').value = 'DATE'; ws.getCell('B5').value = fmtDateId(rec.jcDate);
-      ws.getCell('C5').value = 'LINE / MC'; ws.getCell('D5').value = `Line ${rec.line}`;
-      ws.getCell('A6').value = 'JOB'; ws.getCell('B6').value = `${rec.jobNo} — ${rec.jobName}`;
-      ws.getCell('C6').value = 'TIME'; ws.getCell('D6').value = rec.jcTime || '—';
-      ['A5','C5','A6','C6'].forEach(addr => {
-        const c = ws.getCell(addr);
-        c.font = { bold:true };
-        c.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFE8F2F0'} };
-      });
-      for (let r = 5; r <= 6; r++) for (let c = 1; c <= 4; c++) ws.getCell(r, c).border = thinBorder;
+      ws.getRow(4).height = 8;
 
+      // META INFO TABLE (Rows 5-6, full width, besar & bold semua persis PDF)
+      const midCol = Math.max(3, Math.ceil(lastCol * 0.58));
+      const rightLblCol = midCol + 1;
+      const rightValStart = Math.min(lastCol, rightLblCol + 1);
+      const metaRows = [
+        { r:5, l1:'DATE', v1:fmtDateId(rec.jcDate), l2:'LINE / MC', v2:`Line ${rec.line}` },
+        { r:6, l1:'JOB',  v1:`${rec.jobNo} — ${rec.jobName}`, l2:'TIME', v2:rec.jcTime || '—' }
+      ];
+      metaRows.forEach(mr => {
+        ws.getRow(mr.r).height = 24;
+        ws.mergeCells(mr.r, 2, mr.r, midCol);
+        if (rightValStart < lastCol) ws.mergeCells(mr.r, rightValStart, mr.r, lastCol);
+        ws.getCell(mr.r, 1).value = mr.l1;
+        ws.getCell(mr.r, 2).value = mr.v1;
+        ws.getCell(mr.r, rightLblCol).value = mr.l2;
+        ws.getCell(mr.r, rightValStart).value = mr.v2;
+        for (let c = 1; c <= lastCol; c++) {
+          const cell = ws.getCell(mr.r, c);
+          const isLbl = (c === 1 || c === rightLblCol);
+          cell.font = { name:'Arial', bold:true, size:11.5, color:{argb: isLbl ? 'FF092B3A' : 'FF0E2430'} };
+          cell.alignment = { horizontal:'left', vertical:'middle' };
+          cell.border = { top:{style:'thin',color:{argb:'FF7F9E99'}}, left:{style:'thin',color:{argb:'FF7F9E99'}}, bottom:{style:'thin',color:{argb:'FF7F9E99'}}, right:{style:'thin',color:{argb:'FF7F9E99'}} };
+          if (isLbl) cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFE3F0EE'} };
+        }
+      });
+
+      ws.getRow(7).height = 8;
+
+      // CHALLENGE SAMPLES TABLE (Row 8 header)
       const hdrRow = ws.getRow(8);
+      hdrRow.height = 23;
       ['GAUGE','SAMPLES','Threshold','Jml',...ms].forEach((t, i) => {
         const cell = hdrRow.getCell(i + 1);
         cell.value = t;
-        cell.font = { bold:true, color:{argb:'FFFFFFFF'}, size:10 };
+        cell.font = { name:'Arial', bold:true, color:{argb:'FFFFFFFF'}, size:10 };
         cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF092B3A'} };
         cell.alignment = { horizontal:'center', vertical:'middle' };
         cell.border = thinBorder;
       });
-      hdrRow.height = 22;
 
       let rIdx = 9;
       const checkedExcelRows = (rec.rows || []).filter(r => r.checked !== false);
       const excelSpans = computeGaugeSpans(checkedExcelRows);
       const startRowBase = rIdx;
-      checkedExcelRows.forEach((row, idx) => {
+      checkedExcelRows.forEach(row => {
         const er = ws.getRow(rIdx++);
+        er.height = 19;
         const gs = getGaugeStyle(row.gauge);
         er.getCell(1).value = row.gauge || '';
         er.getCell(1).fill = { type:'pattern', pattern:'solid', fgColor:{argb:gs.argbBg} };
-        er.getCell(1).font = { bold:true, color:{argb:gs.argbFg} };
-        er.getCell(1).alignment = { horizontal:'center', vertical:'middle' };
+        er.getCell(1).font = { name:'Arial', bold:true, size:9.5, color:{argb:gs.argbFg} };
+        er.getCell(1).alignment = { horizontal:'center', vertical:'middle', wrapText:true };
         er.getCell(2).value = row.sample || '';
+        er.getCell(2).font = { name:'Arial', size:9.5, color:{argb:'FF0E2430'} };
+        er.getCell(2).alignment = { horizontal:'left', vertical:'middle' };
         er.getCell(3).value = row.threshold || '';
+        er.getCell(3).font = { name:'Arial', size:9.5, color:{argb:'FF0E2430'} };
+        er.getCell(3).alignment = { horizontal:'center', vertical:'middle' };
         er.getCell(4).value = row.qty != null ? row.qty : 1;
-        er.getCell(3).alignment = { horizontal:'center' };
-        er.getCell(4).alignment = { horizontal:'center' };
+        er.getCell(4).font = { name:'Arial', size:9.5, color:{argb:'FF0E2430'} };
+        er.getCell(4).alignment = { horizontal:'center', vertical:'middle' };
         for (let c = 1; c <= 4; c++) er.getCell(c).border = thinBorder;
         ms.forEach((m, mi) => {
           const cell = er.getCell(5 + mi);
@@ -2307,15 +2378,15 @@
           if (!isMachineAllowedForRow(row, m, ms)) {
             cell.value = '—';
             cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFF1F5F9'} };
-            cell.font = { color:{argb:'FF94A3B8'} };
+            cell.font = { name:'Arial', size:9.5, color:{argb:'FF94A3B8'} };
             return;
           }
           const code = normalizeResultCode(row.results && row.results[m], true);
           cell.value = code;
-          cell.font = { bold:true };
-          if (code === '2/3') { cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFEF08A'} }; cell.font = { bold:true, color:{argb:'FF854D0E'} }; }
-          else if (code === '1/3') { cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFED7AA'} }; cell.font = { bold:true, color:{argb:'FF9A3412'} }; }
-          else if (code === '0/3') { cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFECACA'} }; cell.font = { bold:true, color:{argb:'FF991B1B'} }; }
+          cell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF0E2430'} };
+          if (code === '2/3') { cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFEF08A'} }; cell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF854D0E'} }; }
+          else if (code === '1/3') { cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFED7AA'} }; cell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF9A3412'} }; }
+          else if (code === '0/3') { cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFECACA'} }; cell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF991B1B'} }; }
         });
       });
       excelSpans.forEach((span, idx) => {
@@ -2324,23 +2395,25 @@
 
       const addFoot = (label, mapObj, checkCid) => {
         const er = ws.getRow(rIdx++);
+        er.height = 20;
         ws.mergeCells(er.number, 1, er.number, 4);
         er.getCell(1).value = label;
-        er.getCell(1).font = { bold:true };
-        er.getCell(1).alignment = { horizontal:'center' };
+        er.getCell(1).font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF092B3A'} };
+        er.getCell(1).alignment = { horizontal:'center', vertical:'middle' };
         er.getCell(1).fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFF1F7F6'} };
         for (let c = 1; c <= 4; c++) er.getCell(c).border = thinBorder;
         ms.forEach((m, mi) => {
           const val = (mapObj || {})[m] || '';
           const cell = er.getCell(5 + mi);
           cell.value = val || '—';
-          cell.alignment = { horizontal:'center' };
+          cell.alignment = { horizontal:'center', vertical:'middle' };
           cell.border = thinBorder;
           if (checkCid && isCidAlert(val)) {
             cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFECACA'} };
-            cell.font = { bold:true, color:{argb:'FF991B1B'} };
+            cell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF991B1B'} };
           } else {
             cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFF1F7F6'} };
+            cell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF0E2430'} };
           }
         });
       };
@@ -2348,19 +2421,63 @@
       addFoot('Setup Name', rec.setupNames, false);
       addFoot('Validasi (PIC & Jam)', rec.validation, false);
 
-      rIdx += 1;
-      ws.getCell(rIdx, 1).value = 'Diserahkan Oleh:'; ws.getCell(rIdx, 2).value = rec.handedOverBy || '—';
-      ws.getCell(rIdx, 3).value = 'Diterima Oleh:'; ws.getCell(rIdx, 4).value = rec.receivedBy || '—';
-      ws.getCell(rIdx + 1, 1).value = 'Catatan:'; ws.getCell(rIdx + 1, 2).value = rec.notes || '—';
-      ws.getColumn(1).width = 18; ws.getColumn(2).width = 24; ws.getColumn(3).width = 14; ws.getColumn(4).width = 9;
-      ms.forEach((_, i) => { ws.getColumn(5 + i).width = 14; });
+      // 3 KOTAK TANDA TANGAN & CATATAN (Persis PDF)
+      ws.getRow(rIdx++).height = 10;
+      const sigHdrRow = rIdx++;
+      const sigBodyStart = rIdx;
+      const sigBodyEnd = rIdx + 2;
+      ws.getRow(sigHdrRow).height = 20;
+      for (let rr = sigBodyStart; rr <= sigBodyEnd; rr++) ws.getRow(rr).height = 18;
+
+      const b1End = 2;
+      const b2Start = 3, b2End = Math.min(4, lastCol - 1);
+      const b3Start = b2End + 1;
+      const boxes = [
+        { s:1, e:b1End, lbl:'DISERAHKAN OLEH', val:rec.handedOverBy || '—', align:'bottom', hAlign:'center', bold:true },
+        { s:b2Start, e:b2End, lbl:'DITERIMA OLEH', val:rec.receivedBy || '—', align:'bottom', hAlign:'center', bold:true },
+        { s:b3Start, e:lastCol, lbl:'CATATAN', val:rec.notes || '—', align:'top', hAlign:'left', bold:false }
+      ];
+      boxes.forEach(bx => {
+        if (bx.s > bx.e) return;
+        if (bx.e > bx.s) ws.mergeCells(sigHdrRow, bx.s, sigHdrRow, bx.e);
+        ws.mergeCells(sigBodyStart, bx.s, sigBodyEnd, bx.e);
+        const hCell = ws.getCell(sigHdrRow, bx.s);
+        hCell.value = bx.lbl;
+        hCell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF092B3A'} };
+        hCell.alignment = { horizontal:'center', vertical:'middle' };
+        for (let c = bx.s; c <= bx.e; c++) {
+          ws.getCell(sigHdrRow, c).fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFE3F0EE'} };
+          ws.getCell(sigHdrRow, c).border = thinBorder;
+        }
+        const bCell = ws.getCell(sigBodyStart, bx.s);
+        bCell.value = bx.val;
+        bCell.font = { name:'Arial', bold:bx.bold, size:10.5, color:{argb:'FF0E2430'} };
+        bCell.alignment = { horizontal:bx.hAlign, vertical:bx.align, wrapText:true };
+        for (let rr = sigBodyStart; rr <= sigBodyEnd; rr++) {
+          for (let c = bx.s; c <= bx.e; c++) {
+            ws.getCell(rr, c).border = {
+              top: rr === sigBodyStart ? thinBorder.top : undefined,
+              bottom: rr === sigBodyEnd ? thinBorder.bottom : undefined,
+              left: c === bx.s ? thinBorder.left : undefined,
+              right: c === bx.e ? thinBorder.right : undefined
+            };
+          }
+        }
+      });
+
+      // Column widths balanced for A4 portrait print
+      ws.getColumn(1).width = 16;
+      ws.getColumn(2).width = 24;
+      ws.getColumn(3).width = 13;
+      ws.getColumn(4).width = 8;
+      for (let i = 5; i <= lastCol; i++) ws.getColumn(i).width = ms.length > 5 ? 10.5 : 13;
 
       const buf = await wb.xlsx.writeBuffer();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       a.download = `Form_Serah_Terima_JC_L${rec.line}_${rec.jobNo || 'job'}_${rec.jcDate}.xlsx`;
       a.click();
-      showToast('Form Excel berwarna + Logo KCI berhasil diunduh.');
+      showToast('Form Excel siap print A4 + Logo KCI berhasil diunduh.');
     } catch (err) {
       showToast('Gagal export Excel: ' + (err.message || err));
     }
