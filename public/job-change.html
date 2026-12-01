@@ -133,10 +133,22 @@
 
     /* KPIs & Line Running Cards */
     .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 16px}
-    .kpi-label{font-size:11px;font-weight:780;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-    .kpi-val{font-size:25px;font-weight:850;color:var(--ink);margin:4px 0 2px;letter-spacing:-.02em}
-    .kpi-hint{font-size:11.5px;color:var(--muted)}
+    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 16px 12px;display:flex;flex-direction:column;justify-content:space-between;min-height:142px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+    .kpi.is-clickable{cursor:pointer}
+    .kpi.is-clickable:hover{transform:translateY(-3px);border-color:#7bc6b3;box-shadow:0 10px 24px rgba(16,42,55,.09)}
+    .kpi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .kpi-label{font-size:10.5px;font-weight:820;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;line-height:1.3}
+    .kpi-ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none}
+    .kpi-ico svg{width:16px;height:16px}
+    .kpi-ico.t-teal{background:#f0fdfa;color:#0f766e}
+    .kpi-ico.t-green{background:#ecfdf5;color:#059669}
+    .kpi-ico.t-blue{background:#eff6ff;color:#1d4ed8}
+    .kpi-ico.t-amber{background:#fffbeb;color:#b45309}
+    .kpi-val{font-size:22px;font-weight:850;color:var(--ink);margin:6px 0 2px;letter-spacing:-.02em;line-height:1.18}
+    .kpi-val.is-job{font-size:16px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .kpi-hint{font-size:11px;color:var(--muted);line-height:1.35}
+    .kpi-spark{margin-top:8px;height:32px;width:100%}
+    .kpi-spark svg{display:block;width:100%;height:32px}
     .line-chip{display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:850;color:#fff;white-space:nowrap}
     .line-chip.l-11{background:#6d28d9}.line-chip.l-12{background:#0e7490}.line-chip.l-14{background:#c2410c}
     .line-chip.l-21{background:#4338ca}.line-chip.l-22{background:#0f766e}.line-chip.l-24{background:#9d174d}
@@ -146,14 +158,18 @@
     .rate-pill.low{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
     .rate-pill.neutral{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
     .running-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-    .running-card{background:#fbfdfd;border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .16s ease,transform .16s ease}
-    .running-card:hover{border-color:var(--teal);transform:translateY(-2px)}
+    .running-card{background:#fbfdfd;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+    .running-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(14,36,48,.08)}
+    .running-card.tone-good{border-color:#a7f3d0;background:#f7fefb}
+    .running-card.tone-mid{border-color:#fde047;background:#fffef2}
+    .running-card.tone-low{border-color:#fca5a5;background:#fff7f7}
     .running-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
     .running-job-title{font-size:13px;font-weight:820;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .daily-sr-strip{display:flex;gap:4px;flex-wrap:wrap}
     .daily-sr-chip{font-size:10px;font-weight:750;padding:2px 6px;border-radius:6px;background:#eef5f4;color:var(--ink);border:1px solid #d5e5e2}
-    .daily-sr-chip.low{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+    .daily-sr-chip.good{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
     .daily-sr-chip.mid{background:#fef9c3;color:#854d0e;border-color:#fde047}
+    .daily-sr-chip.low{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
 
     /* Calendar Page (Input Data) */
     .cal-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:16px;align-items:start}
@@ -351,25 +367,49 @@
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Form JC Selesai</div>
-          <div class="kpi-val" id="kpiTotalJc">0</div>
-          <div class="kpi-hint" id="kpiTotalJcSub">Tercatat di database</div>
+        <div class="kpi" id="kpiCardLastJc">
+          <div>
+            <div class="kpi-top">
+              <div class="kpi-label">Last Job Change</div>
+              <div class="kpi-ico t-teal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></div>
+            </div>
+            <div class="kpi-val is-job" id="kpiLastJcJob">—</div>
+            <div class="kpi-hint" id="kpiLastJcSub">Belum ada Form Job Change selesai</div>
+          </div>
+          <div class="kpi-spark" id="kpiSparkLastJc"></div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Avg Success Rate JC</div>
-          <div class="kpi-val" id="kpiAvgSr">0.0%</div>
-          <div class="kpi-hint" id="kpiAvgSrSub">Rumus × 3 sampel tercentang</div>
+        <div class="kpi" id="kpiCardLastJcSr">
+          <div>
+            <div class="kpi-top">
+              <div class="kpi-label">Avg Success Rate Last JC</div>
+              <div class="kpi-ico t-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+            </div>
+            <div class="kpi-val" id="kpiAvgSr">—</div>
+            <div class="kpi-hint" id="kpiAvgSrSub">Hasil serah terima Job Change terakhir</div>
+          </div>
+          <div class="kpi-spark" id="kpiSparkLastJcSr"></div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Avg SR Running Aktif</div>
-          <div class="kpi-val" id="kpiAvgRunSr">—</div>
-          <div class="kpi-hint" id="kpiAvgRunSrSub">Rata-rata 6 line berjalan</div>
+        <div class="kpi" id="kpiCardPrevSr">
+          <div>
+            <div class="kpi-top">
+              <div class="kpi-label">Avg Success Rate Sebelum JC</div>
+              <div class="kpi-ico t-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            </div>
+            <div class="kpi-val" id="kpiPrevSr">—</div>
+            <div class="kpi-hint" id="kpiPrevSrSub">Job terakhir sebelum JC di mesin tersebut</div>
+          </div>
+          <div class="kpi-spark" id="kpiSparkPrevSr"></div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Rencana JC Mendatang</div>
-          <div class="kpi-val" id="kpiPlanCount">0</div>
-          <div class="kpi-hint">Jadwal plan di kalender</div>
+        <div class="kpi" id="kpiCardNextPlan">
+          <div>
+            <div class="kpi-top">
+              <div class="kpi-label">Job Change Mendatang Terdekat</div>
+              <div class="kpi-ico t-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            </div>
+            <div class="kpi-val is-job" id="kpiNextPlanJob">—</div>
+            <div class="kpi-hint" id="kpiNextPlanSub">Belum ada rencana Job Change mendatang</div>
+          </div>
+          <div class="kpi-spark" id="kpiSparkNextPlan"></div>
         </div>
       </div>
 
@@ -443,7 +483,7 @@
             <thead>
               <tr>
                 <th>Tanggal &amp; Jam</th><th>Line</th><th>No. Job &amp; Nama Job</th><th>Status</th>
-                <th>Mesin</th><th>SR JC</th><th>CID Invalid %</th><th>PIC Serah Terima</th><th>Aksi</th>
+                <th>Mesin</th><th>Success Rate JC</th><th>CID Invalid %</th><th>PIC Serah Terima</th><th>Aksi</th>
               </tr>
             </thead>
             <tbody id="dbTableBody"></tbody>
@@ -474,7 +514,7 @@
             <thead>
               <tr>
                 <th>Waktu JC</th><th>Line</th><th>No. Job &amp; Nama Job</th><th>Setup Name</th>
-                <th>PIC (Serah → Terima)</th><th>SR JC</th><th>Catatan</th><th>Aksi</th>
+                <th>PIC (Serah → Terima)</th><th>Success Rate JC</th><th>Catatan</th><th>Aksi</th>
               </tr>
             </thead>
             <tbody id="histTableBody"></tbody>
@@ -586,7 +626,7 @@
   <div class="modal-body">
     <div class="seg-tabs" id="jcDetailTabs">
       <button type="button" class="active" data-det-tab="form">Form Serah Terima</button>
-      <button type="button" data-det-tab="running">Performa Running (SR Harian &amp; Daily Report)</button>
+      <button type="button" data-det-tab="running">Performa Running (Success Rate Harian &amp; Daily Report)</button>
       <button type="button" data-det-tab="jobhist">Riwayat Job Ini</button>
     </div>
     <div id="jcDetailTabForm"></div>
@@ -680,7 +720,6 @@
     { checked:true, gauge:'FTA', sample:'FTA Sugary SS', threshold:'', qty:1 },
     { checked:true, gauge:'FTA', sample:'FTA O/P', threshold:'', qty:1 },
     { checked:false, gauge:'FTA', sample:'FTA WIRE', threshold:'', qty:1 },
-    { checked:true, gauge:'OBS', sample:'Ovality/OOR', threshold:'', qty:1 },
     { checked:true, gauge:'Vertical', sample:'Split Finish 1', threshold:'', qty:1 },
     { checked:true, gauge:'Vertical', sample:'Split Finish 2', threshold:'', qty:1 },
     { checked:true, gauge:'Horizontal', sample:'H1 CUR', threshold:'', qty:1 },
@@ -715,15 +754,17 @@
     { checked:true, gauge:'OBS', sample:'Thin Shoulder', threshold:'', qty:1 },
     { checked:true, gauge:'OBS', sample:'Thin Side', threshold:'', qty:1 },
     { checked:true, gauge:'OBS', sample:'Thin Heel', threshold:'', qty:1 },
+    { checked:true, gauge:'OBS', sample:'Ovality/OOR', threshold:'', qty:1 },
     { checked:true, gauge:'Plug Gauge', sample:'Plug', threshold:'', qty:1 },
     { checked:false, gauge:'Others', sample:'WOF / OTG', threshold:'', qty:1 }
   ];
   function applyMultiDefaultRows(rows, hasMulti){
-    rows.forEach(r => {
-      const g = String(r.gauge || '').toUpperCase();
-      const s = String(r.sample || '').toUpperCase();
-      if ((g === 'BHA' && /^BHA\s*[1-3]$/.test(s)) || (g === 'OSD' && s === 'BSA')) {
-        r.checked = Boolean(hasMulti);
+    const on = Boolean(hasMulti);
+    (rows || []).forEach(r => {
+      const g = String(r.gauge || '').trim().toUpperCase();
+      const s = String(r.sample || '').trim().toUpperCase();
+      if ((g.includes('BHA') && /^BHA\s*[1-3]\b/.test(s)) || (g.includes('OSD') && s.includes('BSA'))) {
+        r.checked = on;
       }
     });
   }
@@ -949,7 +990,7 @@
           : (seg.kind === 'daily_fallback' ? '<span class="gantt-pill">Daily</span>'
             : `<span class="gantt-pill">JC ${Number(seg.jcSuccessRate||0).toFixed(1)}%</span>`);
         const runPct = normPct(seg.avgRunningSr);
-        const runBadge = runPct != null ? `<span>SR Run ${runPct.toFixed(1)}%</span>` : '';
+        const runBadge = runPct != null ? `<span>Success Rate ${runPct.toFixed(1)}%</span>` : '';
         const probBadge = seg.problemCount > 0 ? `<span>${seg.problemCount} prob</span>` : '';
         return `<button type="button" class="gantt-bar kind-${esc(seg.kind)} l-${esc(ln)}" data-seg-id="${esc(seg.id)}" style="left:${leftPx}px;width:${widthPx}px">
           <div class="gantt-bar-top">${pill}<span class="gantt-bar-title">${esc(titleTxt)}</span></div>
@@ -999,10 +1040,10 @@
       <div style="font-weight:850;font-size:12.5px;margin-bottom:3px">Line ${esc(seg.line)} · ${esc(seg.jobNo || '—')} ${esc(seg.jobName || '')}</div>
       <div style="color:#9ee8cf;font-size:10.5px;margin-bottom:5px">${kindLbl}</div>
       <div>Periode: <b>${fmtDateId(seg.startDate)}</b> s/d <b>${fmtDateId(seg.endDate)}</b> (${dur} hari)</div>
-      ${seg.jcSuccessRate != null ? `<div>SR Serah Terima JC: <b>${Number(seg.jcSuccessRate).toFixed(1)}%</b></div>` : ''}
-      <div>Avg SR Running: <b>${normPct(seg.avgRunningSr) != null ? normPct(seg.avgRunningSr).toFixed(2) + '%' : 'Belum ada data SR'}</b></div>
+      ${seg.jcSuccessRate != null ? `<div>Success Rate Serah Terima JC: <b>${Number(seg.jcSuccessRate).toFixed(1)}%</b></div>` : ''}
+      <div>Avg Success Rate Running: <b>${normPct(seg.avgRunningSr) != null ? normPct(seg.avgRunningSr).toFixed(2) + '%' : 'Belum ada data Success Rate'}</b></div>
       <div>Daily Report: <b>${seg.problemCount || 0}</b> problem · <b>${seg.totalLossTime || 0}</b> mnt loss</div>
-      <div style="margin-top:4px;font-size:10px;color:#b8d7d6">Klik untuk buka Detail Form, SR Harian &amp; Riwayat Job</div>
+      <div style="margin-top:4px;font-size:10px;color:#b8d7d6">Klik untuk buka Detail Form, Success Rate Harian &amp; Riwayat Job</div>
     `;
     const x = Math.min(window.innerWidth - 315, e.clientX + 14);
     const y = Math.min(window.innerHeight - 150, e.clientY + 14);
@@ -1011,24 +1052,134 @@
     tipEl.classList.add('show');
   });
 
+  function buildMiniSparkSvg(values, stroke, fillRgba){
+    const arr = (values || []).map(v => Number(v)).filter(v => Number.isFinite(v));
+    if (!arr.length) return '<svg viewBox="0 0 180 32" preserveAspectRatio="none"><line x1="2" y1="26" x2="178" y2="26" stroke="#dce7e5" stroke-width="1.5" stroke-dasharray="3 3"/></svg>';
+    const pts = arr.length === 1 ? [arr[0], arr[0]] : arr;
+    const min = Math.min(75, ...pts), max = Math.max(100, ...pts), span = Math.max(1, max - min);
+    const coords = pts.map((v, i) => ({ x: 4 + (i / (pts.length - 1)) * 172, y: 4 + (1 - (v - min) / span) * 23 }));
+    const lp = coords.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+    const ap = lp + ` L${coords[coords.length-1].x.toFixed(1)},30 L${coords[0].x.toFixed(1)},30 Z`;
+    const last = coords[coords.length - 1];
+    return `<svg viewBox="0 0 180 32" preserveAspectRatio="none"><path d="${ap}" fill="${fillRgba}"/><path d="${lp}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="3" fill="${stroke}"/></svg>`;
+  }
+  function buildMiniBarsSvg(items){
+    if (!items || !items.length) return '<svg viewBox="0 0 180 32" preserveAspectRatio="none"><line x1="2" y1="26" x2="178" y2="26" stroke="#dce7e5" stroke-width="1.5" stroke-dasharray="3 3"/></svg>';
+    const w = 180, gap = 4, bw = Math.max(8, Math.floor((w - gap * (items.length - 1)) / items.length));
+    const rects = items.map((it, i) => {
+      const pct = Math.max(0, Math.min(100, Number(it.val) || 0));
+      const h = Math.max(4, Math.round((pct / 100) * 26));
+      const col = pct >= 95 ? '#10b981' : (pct >= 85 ? '#eab308' : '#ef4444');
+      return `<rect x="${i*(bw+gap)}" y="${30-h}" width="${bw}" height="${h}" rx="3" fill="${col}" opacity="0.88"><title>${esc(it.label)}: ${pct.toFixed(1)}%</title></rect>`;
+    }).join('');
+    return `<svg viewBox="0 0 180 32" preserveAspectRatio="none">${rects}</svg>`;
+  }
+
   // Render Dashboard KPIs & Active Running Line Cards
   function renderDashboard(){
     renderGantt();
-    const s = BOOT.summary || {};
-    $('kpiTotalJc').textContent = s.totalJc || 0;
-    $('kpiAvgSr').textContent = (s.totalTests || 0) > 0 ? `${Number(s.avgSuccessRate || 0).toFixed(1)}%` : '—';
-    $('kpiAvgSrSub').textContent = (s.totalTests || 0) > 0 ? `Pass ${s.totalPass}/${s.totalTests} uji (Gagal ${s.totalFail})` : 'Belum ada pengujian JC';
-    $('kpiPlanCount').textContent = s.plannedCount || 0;
-
     const today = BOOT.todayWib;
+    const recs = BOOT.records || [];
     const segs = BOOT.timelineSegments || [];
+
+    // 1. Last Job Change (terbaru yang status completed)
+    const completed = recs.filter(r => r.status !== 'planned')
+      .sort((a,b) => (b.jcDate + ' ' + (b.jcTime||'')).localeCompare(a.jcDate + ' ' + (a.jcTime||'')));
+    const lastJc = completed[0] || null;
+    const cLastJc = $('kpiCardLastJc');
+    if (lastJc) {
+      $('kpiLastJcJob').textContent = `${lastJc.jobNo} — ${lastJc.jobName}`;
+      $('kpiLastJcSub').textContent = `Line ${lastJc.line} · ${fmtDateId(lastJc.jcDate)}${lastJc.jcTime ? ' · ' + lastJc.jcTime : ''}`;
+      cLastJc.classList.add('is-clickable');
+      cLastJc.dataset.openRec = lastJc.id;
+      const lineBars = LINE_ORDER.map(ln => ({ label: `Line ${ln}`, val: Math.min(100, completed.filter(r => String(r.line)===ln).length * 25) }));
+      $('kpiSparkLastJc').innerHTML = buildMiniBarsSvg(lineBars);
+    } else {
+      $('kpiLastJcJob').textContent = '—';
+      $('kpiLastJcSub').textContent = 'Belum ada Form Job Change selesai';
+      cLastJc.classList.remove('is-clickable');
+      delete cLastJc.dataset.openRec;
+      $('kpiSparkLastJc').innerHTML = buildMiniSparkSvg([], '#0f766e', 'rgba(15,118,110,.12)');
+    }
+
+    // 2. Avg Success Rate Last JC
+    const cLastSr = $('kpiCardLastJcSr');
+    if (lastJc && lastJc.totalTests > 0) {
+      const srVal = Number(lastJc.successRate || 0);
+      const toneCol = srVal >= 95 ? '#047857' : (srVal >= 85 ? '#a16207' : '#b91c1c');
+      $('kpiAvgSr').textContent = `${srVal.toFixed(1)}%`;
+      $('kpiAvgSr').style.color = toneCol;
+      $('kpiAvgSrSub').textContent = `Line ${lastJc.line} · Pass ${lastJc.totalPass}/${lastJc.totalTests} uji (Gagal ${lastJc.totalFail})`;
+      cLastSr.classList.add('is-clickable');
+      cLastSr.dataset.openRec = lastJc.id;
+      const pmItems = Object.entries(lastJc.perMachine || {}).filter(([,v]) => v && v.rate != null).map(([m,v]) => ({ label: m, val: v.rate }));
+      $('kpiSparkLastJcSr').innerHTML = pmItems.length ? buildMiniBarsSvg(pmItems) : buildMiniSparkSvg([srVal], toneCol, 'rgba(16,185,129,.12)');
+    } else {
+      $('kpiAvgSr').textContent = '—';
+      $('kpiAvgSr').style.color = '';
+      $('kpiAvgSrSub').textContent = 'Belum ada pengujian pada Last JC';
+      cLastSr.classList.remove('is-clickable');
+      delete cLastSr.dataset.openRec;
+      $('kpiSparkLastJcSr').innerHTML = buildMiniSparkSvg([], '#059669', 'rgba(5,150,105,.12)');
+    }
+
+    // 3. Avg Success Rate Terakhir Sebelum JC di Line tersebut
+    const cPrevSr = $('kpiCardPrevSr');
+    let prevSeg = null;
+    if (lastJc) {
+      const sameLineSegs = segs
+        .filter(s => String(s.line) === String(lastJc.line) && s.kind !== 'planned' && s.recordId !== lastJc.id && s.startDate <= lastJc.jcDate)
+        .sort((a,b) => a.startDate.localeCompare(b.startDate));
+      prevSeg = sameLineSegs[sameLineSegs.length - 1] || null;
+    }
+    const prevPct = prevSeg ? normPct(prevSeg.avgRunningSr) : null;
+    if (prevSeg && prevPct != null) {
+      const toneCol = prevPct >= 95 ? '#047857' : (prevPct >= 85 ? '#a16207' : '#b91c1c');
+      $('kpiPrevSr').textContent = `${prevPct.toFixed(2)}%`;
+      $('kpiPrevSr').style.color = toneCol;
+      const prevTitle = [prevSeg.jobNo, prevSeg.jobName].filter(Boolean).join(' — ');
+      $('kpiPrevSrSub').textContent = `Line ${prevSeg.line} · Job ${prevTitle} (${(prevSeg.dailySr||[]).length} hari)`;
+      cPrevSr.classList.add('is-clickable');
+      cPrevSr.dataset.segId = prevSeg.id;
+      const prevSeries = (prevSeg.dailySr || []).map(d => normPct(d.rate)).filter(v => v != null);
+      $('kpiSparkPrevSr').innerHTML = buildMiniSparkSvg(prevSeries, toneCol, 'rgba(29,78,216,.12)');
+    } else {
+      $('kpiPrevSr').textContent = '—';
+      $('kpiPrevSr').style.color = '';
+      $('kpiPrevSrSub').textContent = lastJc ? `Belum ada data Success Rate sebelum JC di Line ${lastJc.line}` : 'Job terakhir sebelum JC di mesin tersebut';
+      cPrevSr.classList.remove('is-clickable');
+      delete cPrevSr.dataset.segId;
+      $('kpiSparkPrevSr').innerHTML = buildMiniSparkSvg([], '#1d4ed8', 'rgba(29,78,216,.12)');
+    }
+
+    // 4. Job Change Mendatang Terdekat (status === 'planned')
+    const upcomingPlans = recs
+      .filter(r => r.status === 'planned' && r.jcDate >= today)
+      .sort((a,b) => (a.jcDate + ' ' + (a.jcTime||'')).localeCompare(b.jcDate + ' ' + (b.jcTime||'')));
+    const nextPlan = upcomingPlans[0] || null;
+    const cNextPlan = $('kpiCardNextPlan');
+    if (nextPlan) {
+      const daysLeft = diffDays(today, nextPlan.jcDate);
+      const leftTxt = daysLeft === 0 ? 'Hari ini' : `${daysLeft} hari lagi`;
+      $('kpiNextPlanJob').textContent = `${nextPlan.jobNo} — ${nextPlan.jobName}`;
+      $('kpiNextPlanSub').textContent = `Line ${nextPlan.line} · ${fmtDateId(nextPlan.jcDate)} (${leftTxt})`;
+      cNextPlan.classList.add('is-clickable');
+      cNextPlan.dataset.openRec = nextPlan.id;
+      const barPct = Math.max(12, Math.min(100, 100 - Math.min(30, daysLeft) * 3));
+      $('kpiSparkNextPlan').innerHTML = `<div style="padding-top:10px"><div style="height:8px;border-radius:999px;background:#fef3c7;overflow:hidden"><div style="height:100%;width:${barPct}%;background:#d97706;border-radius:999px"></div></div><div style="font-size:10px;color:var(--muted);margin-top:4px">${upcomingPlans.length} jadwal rencana mendatang</div></div>`;
+    } else {
+      $('kpiNextPlanJob').textContent = '—';
+      $('kpiNextPlanSub').textContent = 'Belum ada rencana Job Change mendatang';
+      cNextPlan.classList.remove('is-clickable');
+      delete cNextPlan.dataset.openRec;
+      $('kpiSparkNextPlan').innerHTML = buildMiniSparkSvg([], '#b45309', 'rgba(217,119,6,.12)');
+    }
+
+    // Kartu Performa Job Running per Line (3 warna: >=95% hijau, <95% kuning, <85% merah)
     const activeSegs = LINE_ORDER.map(ln => {
       const lnSegs = segs.filter(x => String(x.line) === ln && x.kind !== 'planned');
       return lnSegs.find(x => x.startDate <= today && x.endDate >= today) || lnSegs[lnSegs.length - 1] || null;
     });
-    const srVals = activeSegs.filter(x => x && normPct(x.avgRunningSr) != null).map(x => normPct(x.avgRunningSr));
-    $('kpiAvgRunSr').textContent = srVals.length ? `${(srVals.reduce((a,b)=>a+b,0)/srVals.length).toFixed(2)}%` : '—';
-    $('kpiAvgRunSrSub').textContent = srVals.length ? `Dari ${srVals.length} line dengan data SR` : 'Belum ada data SR pada periode job';
 
     $('runningLineGrid').innerHTML = LINE_ORDER.map((ln, idx) => {
       const seg = activeSegs[idx];
@@ -1040,21 +1191,22 @@
       }
       const title = [seg.jobNo, seg.jobName].filter(Boolean).join(' — ');
       const segAvgPct = normPct(seg.avgRunningSr);
+      const cardTone = segAvgPct == null ? '' : (segAvgPct >= 95 ? 'tone-good' : (segAvgPct >= 85 ? 'tone-mid' : 'tone-low'));
       const dailyChips = (seg.dailySr || []).slice(-6).map(d => {
         const dp = normPct(d.rate) || 0;
-        const cls = dp < 95 ? (dp < 85 ? 'low' : 'mid') : '';
+        const cls = dp >= 95 ? 'good' : (dp >= 85 ? 'mid' : 'low');
         return `<span class="daily-sr-chip ${cls}">${fmtShortDay(d.date)}: <b>${dp.toFixed(1)}%</b></span>`;
       }).join('');
-      return `<div class="running-card" data-seg-id="${esc(seg.id)}">
+      return `<div class="running-card ${cardTone}" data-seg-id="${esc(seg.id)}">
         <div class="running-card-head">
           <span class="line-chip l-${ln}">Line ${ln}</span>
-          <span class="rate-pill ${rateClass(segAvgPct)}">${segAvgPct != null ? 'Avg SR ' + segAvgPct.toFixed(2) + '%' : 'SR —'}</span>
+          <span class="rate-pill ${rateClass(segAvgPct)}">${segAvgPct != null ? 'Avg Success Rate ' + segAvgPct.toFixed(2) + '%' : 'Success Rate —'}</span>
         </div>
         <div class="running-job-title">${esc(title)}</div>
         <div style="font-size:11px;color:var(--muted)">
-          Mulai ${fmtDateId(seg.startDate)} · ${seg.jcSuccessRate != null ? `SR JC <b>${Number(seg.jcSuccessRate).toFixed(1)}%</b> · ` : ''}Problem <b>${seg.problemCount || 0}</b> (${seg.totalLossTime || 0} mnt)
+          Mulai ${fmtDateId(seg.startDate)} · ${seg.jcSuccessRate != null ? `Success Rate JC <b>${Number(seg.jcSuccessRate).toFixed(1)}%</b> · ` : ''}Problem <b>${seg.problemCount || 0}</b> (${seg.totalLossTime || 0} mnt)
         </div>
-        <div class="daily-sr-strip">${dailyChips || '<span style="font-size:11px;color:var(--muted)">Belum ada SR harian</span>'}</div>
+        <div class="daily-sr-strip">${dailyChips || '<span style="font-size:11px;color:var(--muted)">Belum ada Success Rate harian</span>'}</div>
       </div>`;
     }).join('');
   }
@@ -1357,10 +1509,15 @@
       $('jcNotesInput').value = rec.notes || '';
       $('jcPlanNotesInput').value = rec.notes || '';
       const hasRows = Array.isArray(rec.rows) && rec.rows.length > 0;
+      const initMachs = (rec.machines && rec.machines.length) ? [...rec.machines] : [...(DEFAULT_LINE_MACHINES[rec.line] || ['FP1','FP2','FP3'])];
+      const initRows = hasRows
+        ? rec.rows.map(r => ({ checked: r.checked !== false, gauge:r.gauge||'', sample:r.sample||'', threshold:r.threshold||'', qty:r.qty!=null?r.qty:1, results:{...(r.results||{})} }))
+        : DEFAULT_JC_TEMPLATE.map(t => ({ ...t, results:{} }));
+      if (!hasRows) applyMultiDefaultRows(initRows, initMachs.includes('MULTI4'));
       FORM_STATE = {
         status: o.forceStatus || rec.status || 'completed',
-        machines: (rec.machines && rec.machines.length) ? [...rec.machines] : ['FP1','FP2','FP3'],
-        rows: hasRows ? rec.rows.map(r => ({ checked: r.checked !== false, gauge:r.gauge||'', sample:r.sample||'', threshold:r.threshold||'', qty:r.qty!=null?r.qty:1, results:{...(r.results||{})} })) : DEFAULT_JC_TEMPLATE.map(t => ({ ...t, results:{} })),
+        machines: initMachs,
+        rows: initRows,
         cidInvalid: { ...(rec.cidInvalid || {}) },
         setupNames: { ...(rec.setupNames || {}) },
         validation: { ...(rec.validation || {}) }
@@ -1679,7 +1836,7 @@
       const avgP = normPct(seg.avgRunningSr);
       $('jcDetailTabRunning').innerHTML = `
         <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px">
-          <div class="kpi"><div class="kpi-label">Avg Success Rate Running</div><div class="kpi-val">${avgP!=null?avgP.toFixed(2)+'%':'—'}</div><div class="kpi-hint">${(seg.dailySr||[]).length} hari ada data SR</div></div>
+          <div class="kpi"><div class="kpi-label">Avg Success Rate Running</div><div class="kpi-val">${avgP!=null?avgP.toFixed(2)+'%':'—'}</div><div class="kpi-hint">${(seg.dailySr||[]).length} hari ada data Success Rate</div></div>
           <div class="kpi"><div class="kpi-label">Total Problem (Daily Report)</div><div class="kpi-val">${seg.problemCount||0}</div><div class="kpi-hint">Selama ${fmtShortDay(seg.startDate)}–${fmtShortDay(seg.endDate)}</div></div>
           <div class="kpi"><div class="kpi-label">Total Loss Time</div><div class="kpi-val">${seg.totalLossTime||0} <span style="font-size:13px;font-weight:700">mnt</span></div><div class="kpi-hint">Akumulasi Daily Report</div></div>
         </div>
@@ -1706,7 +1863,7 @@
       <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Semua riwayat Job <b>${esc(jobNo)} ${esc(jobName)}</b> di seluruh Line &amp; tanggal:</div>
       <div class="table-wrap">
         <table class="data-tbl">
-          <thead><tr><th>Periode</th><th>Line</th><th>Jenis</th><th>SR JC</th><th>Avg SR Running</th><th>Problem / Loss</th></tr></thead>
+          <thead><tr><th>Periode</th><th>Line</th><th>Jenis</th><th>Success Rate JC</th><th>Avg Success Rate Running</th><th>Problem / Loss</th></tr></thead>
           <tbody>
             ${matchingSegs.length ? matchingSegs.map(s => `
               <tr>
@@ -1822,7 +1979,7 @@
       <div class="hdr">
         ${KCI_LOGO_DATAURL ? `<img src="${KCI_LOGO_DATAURL}" alt="PT KCI">` : '<b>PT KCI</b>'}
         <div class="hdr-title"><h1>FORM SERAH TERIMA JOB CHANGE</h1><p>Inspection Department · PT Kangar Consolidated Industries</p></div>
-        <div style="text-align:right;font-size:10px"><b>SR JC: ${Number(rec.successRate||0).toFixed(1)}%</b><br>Pass ${rec.totalPass}/${rec.totalTests}</div>
+        <div style="text-align:right;font-size:10px"><b>Success Rate JC: ${Number(rec.successRate||0).toFixed(1)}%</b><br>Pass ${rec.totalPass}/${rec.totalTests}</div>
       </div>
       <table class="meta">
         <tr><td class="lbl">DATE</td><td>${fmtDateId(rec.jcDate)}</td><td class="lbl">LINE / MC</td><td>Line ${esc(rec.line)}</td></tr>
@@ -1986,7 +2143,7 @@
       const ExcelJS = await loadExcelJs();
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet('Rekap Job Change');
-      ws.addRow(['Tanggal','Jam','Line','No. Job','Nama Job','Status','Mesin','SR JC (%)','Pass','Total Uji','PIC Diserahkan','PIC Diterima','Catatan']).font = { bold:true };
+      ws.addRow(['Tanggal','Jam','Line','No. Job','Nama Job','Status','Mesin','Success Rate JC (%)','Pass','Total Uji','PIC Diserahkan','PIC Diterima','Catatan']).font = { bold:true };
       (BOOT.records || []).forEach(r => {
         ws.addRow([r.jcDate, r.jcTime, `Line ${r.line}`, r.jobNo, r.jobName, r.status==='planned'?'Plan':'Selesai', (r.machines||[]).join(', '), r.status==='planned'?'':r.successRate, r.totalPass, r.totalTests, r.handedOverBy, r.receivedBy, r.notes]);
       });
