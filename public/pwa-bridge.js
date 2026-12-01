@@ -519,28 +519,28 @@
 
       .detail-pagination button,
       .detail-pagination-pages button {
-        padding: 6px 8px !important;
-        min-width: 28px !important;
-        font-size: 11px !important;
+        padding: 6px 10px !important;
+        min-width: 36px !important;
+        min-height: 36px !important;
+        font-size: 11.5px !important;
         line-height: 1.2 !important;
-        border-radius: 7px !important;
+        border-radius: 8px !important;
         white-space: nowrap !important;
       }
 
-      /* -------- EFEK BLUR LAYAR UTAMA SAAT POP-UP AKTIF -------- */
+      /* -------- EFEK SCALE RINGAN LAYAR UTAMA SAAT POP-UP AKTIF (BLUR CUKUP DI BACKDROP) -------- */
       body.pwa-nav-blur #dailyWorkspaceContainer,
       body.pwa-nav-blur #pmWorkspaceContainer,
       body.pwa-nav-blur #jcWorkspaceContainer,
       body.pwa-nav-blur #successWorkspaceContainer {
-        filter: blur(7px) brightness(0.88);
-        transform: scale(0.99);
-        transition: filter 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        transform: scale(0.992);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       }
       #dailyWorkspaceContainer,
       #pmWorkspaceContainer,
       #jcWorkspaceContainer,
       #successWorkspaceContainer {
-        transition: filter 0.25s ease, transform 0.25s ease;
+        transition: transform 0.22s ease;
       }
 
       .pwa-blur-backdrop {
@@ -586,10 +586,15 @@
         place-items: center;
         cursor: pointer;
         position: relative;
-        outline: none;
         padding: 0;
         -webkit-tap-highlight-color: transparent;
         transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      }
+      .pwa-fab-orb:focus-visible,
+      .pwa-popup-item:focus-visible,
+      .pwa-proj-btn:focus-visible {
+        outline: 2px solid #8cf2c9;
+        outline-offset: 3px;
       }
       .pwa-fab-orb::after {
         content: "";
@@ -676,6 +681,7 @@
       }
       .pwa-popup-item {
         width: 100%;
+        min-height: 44px;
         display: flex;
         align-items: center;
         gap: 11px;
@@ -755,6 +761,7 @@
       }
       .pwa-proj-btn {
         width: 100%;
+        min-height: 44px;
         display: flex;
         align-items: center;
         gap: 11px;
@@ -777,6 +784,24 @@
         background: linear-gradient(120deg, #137c9b, #239879);
         color: #ffffff;
         box-shadow: 0 6px 16px rgba(19, 124, 155, 0.42);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pwa-fab-orb,
+        .pwa-menu-svg,
+        .pwa-proj-spin,
+        .pwa-popup-menu,
+        .pwa-popup-proj,
+        .pwa-popup-item,
+        .pwa-proj-btn,
+        .pwa-blur-backdrop,
+        #dailyWorkspaceContainer,
+        #pmWorkspaceContainer,
+        #jcWorkspaceContainer,
+        #successWorkspaceContainer {
+          transition: opacity 0.12s ease !important;
+          transform: none !important;
+        }
       }
     }
   `;
@@ -805,32 +830,57 @@
   // 3. FLOATING ORBS CONTROLLER (Hanya dipasang di Top Window / index.html)
   // ===========================================================================
   if (window.top === window.self) {
+    const svgIcon = (pathD, size = 16) =>
+      `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pathD}</svg>`;
+
+    const ICONS = {
+      dashboard: svgIcon('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'),
+      upload:    svgIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'),
+      chart:     svgIcon('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'),
+      trend:     svgIcon('<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>'),
+      history:   svgIcon('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>'),
+      download:  svgIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
+      link:      svgIcon('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+      calendar:  svgIcon('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+      wrench:    svgIcon('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+      parts:     svgIcon('<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>'),
+      database:  svgIcon('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'),
+      refresh:   svgIcon('<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>')
+    };
+
+    const PROJ_ICONS = {
+      daily:   svgIcon('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>', 20),
+      success: svgIcon('<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', 20),
+      pm:      svgIcon('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>', 20),
+      jc:      svgIcon('<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>', 20)
+    };
+
     const MENU_CONFIG = {
       daily: [
-        { id: 'dashboard', icon: '◫', label: 'Dashboard' },
-        { id: 'import',    icon: '⇧', label: 'Input Data' },
-        { id: 'annual',    icon: '▥', label: 'Rekap Tahunan' },
-        { id: 'history',   icon: '▤', label: 'Histori Report' }
+        { id: 'dashboard', icon: ICONS.dashboard, label: 'Dashboard' },
+        { id: 'import',    icon: ICONS.upload,    label: 'Input Data' },
+        { id: 'annual',    icon: ICONS.chart,     label: 'Rekap Tahunan' },
+        { id: 'history',   icon: ICONS.history,   label: 'Histori Report' }
       ],
       success: [
-        { id: 'dashboard', icon: '◫', label: 'Dashboard' },
-        { id: 'input',     icon: '⇧', label: 'Input Data' },
-        { id: 'history',   icon: '▤', label: 'Histori Data' },
-        { id: 'download',  icon: '⇩', label: 'Unduh Grafik' },
-        { id: 'urls',      icon: '🔗', label: 'Alamat HTML' }
+        { id: 'dashboard', icon: ICONS.dashboard, label: 'Dashboard' },
+        { id: 'input',     icon: ICONS.upload,    label: 'Input Data' },
+        { id: 'history',   icon: ICONS.history,   label: 'Histori Data' },
+        { id: 'download',  icon: ICONS.download,  label: 'Unduh Grafik' },
+        { id: 'urls',      icon: ICONS.link,      label: 'Alamat HTML' }
       ],
       pm: [
-        { id: 'dashboard', icon: '◫', label: 'Dashboard' },
-        { id: 'schedules', icon: '📅', label: 'Jadwal PM' },
-        { id: 'analytics', icon: '📊', label: 'Analisa PM' },
-        { id: 'parts',     icon: '🧩', label: 'Master Part' },
-        { id: 'logs',      icon: '📜', label: 'Riwayat PM' }
+        { id: 'dashboard', icon: ICONS.dashboard, label: 'Dashboard' },
+        { id: 'schedules', icon: ICONS.calendar,  label: 'Jadwal PM' },
+        { id: 'analytics', icon: ICONS.chart,     label: 'Analisa PM' },
+        { id: 'parts',     icon: ICONS.parts,     label: 'Master Part' },
+        { id: 'logs',      icon: ICONS.history,   label: 'Riwayat PM' }
       ],
       jc: [
-        { id: 'dashboard', icon: '◫', label: 'Dashboard' },
-        { id: 'input',     icon: '📅', label: 'Input Data' },
-        { id: 'database',  icon: '🗄️', label: 'Database' },
-        { id: 'history',   icon: '📜', label: 'Riwayat' }
+        { id: 'dashboard', icon: ICONS.dashboard, label: 'Dashboard' },
+        { id: 'input',     icon: ICONS.calendar,  label: 'Input Data' },
+        { id: 'database',  icon: ICONS.database,  label: 'Database' },
+        { id: 'history',   icon: ICONS.history,   label: 'Riwayat' }
       ]
     };
 
@@ -865,6 +915,7 @@
       const menuPopup = document.createElement('div');
       menuPopup.id = 'pwaPopupMenu';
       menuPopup.className = 'pwa-popup-menu';
+      menuPopup.setAttribute('role', 'menu');
       menuPopup.innerHTML = `
         <div class="pwa-popup-header" id="pwaMenuHeader">MENU DAILY REPORT</div>
         <div id="pwaMenuItems"></div>
@@ -874,22 +925,23 @@
       const projPopup = document.createElement('div');
       projPopup.id = 'pwaPopupProj';
       projPopup.className = 'pwa-popup-proj';
+      projPopup.setAttribute('role', 'menu');
       projPopup.innerHTML = `
         <div class="pwa-popup-header">PILIH PROJECT</div>
         <button type="button" data-pwa-proj="daily" class="pwa-proj-btn">
-          <span class="pwa-item-icon">📊</span>
+          <span class="pwa-item-icon">${ICONS.chart}</span>
           <span>Daily Report</span>
         </button>
         <button type="button" data-pwa-proj="success" class="pwa-proj-btn">
-          <span class="pwa-item-icon">📈</span>
+          <span class="pwa-item-icon">${ICONS.trend}</span>
           <span>Success Rate</span>
         </button>
         <button type="button" data-pwa-proj="pm" class="pwa-proj-btn">
-          <span class="pwa-item-icon">🛠️</span>
+          <span class="pwa-item-icon">${ICONS.wrench}</span>
           <span>Plan PM</span>
         </button>
         <button type="button" data-pwa-proj="jc" class="pwa-proj-btn">
-          <span class="pwa-item-icon">🔄</span>
+          <span class="pwa-item-icon">${ICONS.refresh}</span>
           <span>Job Change</span>
         </button>
       `;
@@ -899,15 +951,15 @@
       dock.id = 'pwaFloatingDock';
       dock.className = 'pwa-floating-dock';
       dock.innerHTML = `
-        <button type="button" id="pwaMenuFab" class="pwa-fab-orb" aria-label="Buka Menu">
-          <svg class="pwa-menu-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <button type="button" id="pwaMenuFab" class="pwa-fab-orb" aria-label="Buka Menu" aria-expanded="false" aria-controls="pwaPopupMenu">
+          <svg class="pwa-menu-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
             <path id="pwaMenuPath1" d="M4 7h16"/>
             <path id="pwaMenuPath2" d="M4 12h16"/>
             <path id="pwaMenuPath3" d="M4 17h11"/>
           </svg>
         </button>
-        <button type="button" id="pwaProjFab" class="pwa-fab-orb" aria-label="Pilih Project">
-          <span class="pwa-proj-spin" id="pwaProjFabIcon">📊</span>
+        <button type="button" id="pwaProjFab" class="pwa-fab-orb" aria-label="Pilih Project" aria-expanded="false" aria-controls="pwaPopupProj">
+          <span class="pwa-proj-spin" id="pwaProjFabIcon">${PROJ_ICONS.daily}</span>
         </button>
       `;
 
@@ -931,6 +983,8 @@
         backdrop.classList.remove('open');
         menuFab.classList.remove('active');
         projFab.classList.remove('active', 'spin-open');
+        menuFab.setAttribute('aria-expanded', 'false');
+        projFab.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('pwa-nav-blur');
         setMenuIconCross(false);
       }
@@ -942,8 +996,7 @@
 
         document.getElementById('pwaMenuHeader').textContent =
           proj === 'daily' ? 'MENU DAILY REPORT' : (proj === 'pm' ? 'MENU PLAN PM' : (proj === 'jc' ? 'MENU JOB CHANGE' : 'MENU SUCCESS RATE'));
-        document.getElementById('pwaProjFabIcon').textContent =
-          proj === 'daily' ? '📊' : (proj === 'pm' ? '🛠️' : (proj === 'jc' ? '🔄' : '📈'));
+        document.getElementById('pwaProjFabIcon').innerHTML = PROJ_ICONS[proj] || PROJ_ICONS.success;
 
         document.getElementById('pwaMenuItems').innerHTML = items
           .map(
@@ -953,7 +1006,7 @@
             }">
             <span class="pwa-item-icon">${m.icon}</span>
             <span>${m.label}</span>
-            ${m.id === curPage ? '<span class="pwa-item-dot"></span>' : ''}
+            ${m.id === curPage ? '<span class="pwa-item-dot" aria-hidden="true"></span>' : ''}
           </button>
         `
           )
@@ -963,12 +1016,12 @@
           const isAct = btn.getAttribute('data-pwa-proj') === proj;
           btn.classList.toggle('active', isAct);
           const pName = btn.getAttribute('data-pwa-proj');
-          const pIcon = pName === 'daily' ? '📊' : (pName === 'pm' ? '🛠️' : (pName === 'jc' ? '🔄' : '📈'));
+          const pIcon = pName === 'daily' ? ICONS.chart : (pName === 'pm' ? ICONS.wrench : (pName === 'jc' ? ICONS.refresh : ICONS.trend));
           const pLabel = pName === 'daily' ? 'Daily Report' : (pName === 'pm' ? 'Plan PM' : (pName === 'jc' ? 'Job Change' : 'Success Rate'));
           btn.innerHTML = `
             <span class="pwa-item-icon">${pIcon}</span>
             <span>${pLabel}</span>
-            ${isAct ? '<span class="pwa-item-dot"></span>' : ''}
+            ${isAct ? '<span class="pwa-item-dot" aria-hidden="true"></span>' : ''}
           `;
         });
 
@@ -1013,6 +1066,7 @@
           menuPopup.classList.add('open');
           backdrop.classList.add('open');
           menuFab.classList.add('active');
+          menuFab.setAttribute('aria-expanded', 'true');
           document.body.classList.add('pwa-nav-blur');
           setMenuIconCross(true);
         }
@@ -1027,6 +1081,7 @@
           projPopup.classList.add('open');
           backdrop.classList.add('open');
           projFab.classList.add('active', 'spin-open');
+          projFab.setAttribute('aria-expanded', 'true');
           document.body.classList.add('pwa-nav-blur');
         }
       });
@@ -1044,11 +1099,19 @@
       });
 
       backdrop.addEventListener('click', closeAllPopups);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && (menuPopup.classList.contains('open') || projPopup.classList.contains('open'))) {
+          closeAllPopups();
+        }
+      });
 
       // Hook ke window.switchProjectTab & window.showPage supaya ikon selalu sinkron
       const origSwitch = window.switchProjectTab;
       if (typeof origSwitch === 'function') {
         window.switchProjectTab = function (tabName) {
+          if (tabName === 'pm' || tabName === 'jc') {
+            activePages[tabName] = 'dashboard';
+          }
           origSwitch(tabName);
           renderPopupState();
         };
