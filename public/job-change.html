@@ -2168,19 +2168,27 @@
     const setupCells = ms.map(m => `<td class="tc">${esc((rec.setupNames||{})[m]||'—')}</td>`).join('');
     const valCells = ms.map(m => `<td class="tc">${esc((rec.validation||{})[m]||'—')}</td>`).join('');
 
+    const srVal = Number(rec.successRate || 0);
+    const srBoxCls = srVal >= 95 ? 'sr-box-good' : (srVal >= 85 ? 'sr-box-mid' : 'sr-box-low');
     win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Form Serah Terima JC - ${esc(rec.jobNo)}</title>
     <style>
       @page{size:A4 portrait;margin:10mm}
       *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       body{font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#0e2430;margin:0}
-      .hdr{display:flex;align-items:center;justify-content:space-between;border:1.5px solid #092b3a;padding:8px 12px;margin-bottom:8px;background:#f4f9f8}
-      .hdr img{height:38px;width:auto}
+      .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid #092b3a;padding:9px 13px;margin-bottom:8px;background:#f4f9f8}
+      .hdr img{height:44px;width:auto}
       .hdr-title{text-align:center;flex:1}
-      .hdr-title h1{margin:0;font-size:14px;letter-spacing:.04em;color:#092b3a}
-      .hdr-title p{margin:2px 0 0;font-size:10px;color:#48636d}
+      .hdr-title h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.04em;color:#092b3a}
+      .hdr-title p{margin:3px 0 0;font-size:11.5px;font-weight:700;color:#2c4a55}
+      .sr-box{padding:6px 11px;border-radius:7px;text-align:center;min-width:142px;line-height:1.3}
+      .sr-box b{display:block;font-size:12.5px;font-weight:900}
+      .sr-box span{display:block;font-size:11px;font-weight:800;margin-top:1px}
+      .sr-box-good{background:#ecfdf5;color:#047857;border:1.8px solid #10b981}
+      .sr-box-mid{background:#fef9c3;color:#854d0e;border:1.8px solid #eab308}
+      .sr-box-low{background:#fee2e2;color:#991b1b;border:1.8px solid #ef4444}
       .meta{width:100%;border-collapse:collapse;margin-bottom:8px}
-      .meta td{border:1px solid #8aa6a2;padding:4px 7px;font-size:10px}
-      .meta td.lbl{background:#e8f2f0;font-weight:bold;width:14%}
+      .meta td{border:1.2px solid #7f9e99;padding:6px 9px;font-size:12px;font-weight:800;color:#0e2430}
+      .meta td.lbl{background:#e3f0ee;font-weight:900;width:15%;color:#092b3a}
       table.frm{width:100%;border-collapse:collapse}
       table.frm th{background:#092b3a;color:#fff;border:1px solid #092b3a;padding:5px 4px;font-size:9.5px;text-align:center}
       table.frm td{border:1px solid #9db4b0;padding:4px 5px;font-size:9.5px}
@@ -2197,21 +2205,21 @@
       .sig-box b{font-size:11px;margin-top:24px}
     </style></head><body>
       <div class="hdr">
-        ${KCI_LOGO_DATAURL ? `<img src="${KCI_LOGO_DATAURL}" alt="PT KCI">` : '<b>PT KCI</b>'}
+        ${KCI_LOGO_DATAURL ? `<img src="${KCI_LOGO_DATAURL}" alt="PT KCI">` : '<b style="font-size:15px">PT KCI</b>'}
         <div class="hdr-title"><h1>FORM SERAH TERIMA JOB CHANGE</h1><p>Inspection Department · PT Kangar Consolidated Industries</p></div>
-        <div style="text-align:right;font-size:10px"><b>Success Rate JC: ${Number(rec.successRate||0).toFixed(1)}%</b><br>Pass ${rec.totalPass}/${rec.totalTests}</div>
+        <div class="sr-box ${srBoxCls}"><b>Success Rate JC: ${srVal.toFixed(1)}%</b><span>Pass ${rec.totalPass}/${rec.totalTests}</span></div>
       </div>
       <table class="meta">
         <tr><td class="lbl">DATE</td><td>${fmtDateId(rec.jcDate)}</td><td class="lbl">LINE / MC</td><td>Line ${esc(rec.line)}</td></tr>
-        <tr><td class="lbl">JOB</td><td><b>${esc(rec.jobNo)} — ${esc(rec.jobName)}</b></td><td class="lbl">TIME</td><td>${esc(rec.jcTime||'—')}</td></tr>
+        <tr><td class="lbl">JOB</td><td>${esc(rec.jobNo)} — ${esc(rec.jobName)}</td><td class="lbl">TIME</td><td>${esc(rec.jcTime||'—')}</td></tr>
       </table>
       <table class="frm">
         <thead><tr><th>GAUGE</th><th>SAMPLES</th><th>Threshold</th><th>Jml</th>${headCols}</tr></thead>
         <tbody>
           ${rowsHtml}
-          <tr class="foot"><td colspan="4" style="text-align:right">CID Invalid %</td>${cidCells}</tr>
-          <tr class="foot"><td colspan="4" style="text-align:right">Setup Name</td>${setupCells}</tr>
-          <tr class="foot"><td colspan="4" style="text-align:right">Validasi (PIC &amp; Jam)</td>${valCells}</tr>
+          <tr class="foot"><td colspan="4" style="text-align:center">CID Invalid %</td>${cidCells}</tr>
+          <tr class="foot"><td colspan="4" style="text-align:center">Setup Name</td>${setupCells}</tr>
+          <tr class="foot"><td colspan="4" style="text-align:center">Validasi (PIC &amp; Jam)</td>${valCells}</tr>
         </tbody>
       </table>
       <div class="sig">
@@ -2319,7 +2327,7 @@
         ws.mergeCells(er.number, 1, er.number, 4);
         er.getCell(1).value = label;
         er.getCell(1).font = { bold:true };
-        er.getCell(1).alignment = { horizontal:'right' };
+        er.getCell(1).alignment = { horizontal:'center' };
         er.getCell(1).fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFF1F7F6'} };
         for (let c = 1; c <= 4; c++) er.getCell(c).border = thinBorder;
         ms.forEach((m, mi) => {
