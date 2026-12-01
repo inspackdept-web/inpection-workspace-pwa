@@ -158,6 +158,7 @@
     .running-card,.mj-card{animation:jcCardRise .44s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--anim-d,0ms)}
     .spark-line{stroke-dasharray:360;stroke-dashoffset:0;animation:jcSparkDraw .85s cubic-bezier(.22,1,.36,1) both;animation-delay:140ms}
     .spark-bar-rect{transform-box:fill-box;transform-origin:center bottom;animation:jcBarGrowY .62s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--bar-d,120ms)}
+    .anim-done .gantt-bar,.anim-done .kpi,.anim-done .running-card,.anim-done .spark-line,.anim-done .spark-bar-rect{animation:none !important}
 
     /* Master Job Cards (Colored Header Band) */
     .mj-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
@@ -1366,7 +1367,7 @@
           </div>
           <div class="mj-lines">
             <div class="mj-line-chips">${m.lines.map(l => `<span class="line-chip l-${esc(l)}" style="font-size:10px;padding:2px 7px">Line ${esc(l)}</span>`).join('')}</div>
-            <span style="font-size:10.5px;color:var(--muted)">Terakhir ${fmtDateId(m.lastDate)}</span>
+            <span style="font-size:10.5px;color:var(--muted)">Last Run ${fmtDateId(m.lastDate)}</span>
           </div>
         </div>
       </button>`;
@@ -1379,7 +1380,7 @@
     if (!m) return;
     ACTIVE_MASTER_JOB = m;
     $('jcMasterTitle').textContent = `Master Job — ${m.jobNo}${m.jobName ? ' — ' + m.jobName : ''}`;
-    $('jcMasterFoot').textContent = `Pernah jalan di ${m.lines.map(l => 'Line ' + l).join(', ')} · Terakhir ${fmtDateId(m.lastDate)}`;
+    $('jcMasterFoot').textContent = `Pernah jalan di ${m.lines.map(l => 'Line ' + l).join(', ')} · Last Run ${fmtDateId(m.lastDate)}`;
     const segRows = [...m.segments].sort((a,b) => b.startDate.localeCompare(a.startDate)).map(s => {
       const rp = normPct(s.avgRunningSr);
       const kindLbl = s.kind === 'completed' ? 'Form JC' : (s.kind === 'planned' ? 'Plan JC' : 'Daily Report');
@@ -2559,13 +2560,21 @@
     }
   });
 
-  // Bootstrap + Cache
+  // Bootstrap + Cache (play intro animation strictly ONCE, skip redundant redraw when server data matches cache)
+  let _lastBootJson = '';
+  let _introPlayed = false;
   function renderAll(scrollToday){
+    const dash = $('page-dashboard');
+    if (_introPlayed && dash) dash.classList.add('anim-done');
     renderDashboard();
     renderMasterJobs();
     renderDatabase();
     renderHistory();
     if (scrollToday) requestAnimationFrame(() => scrollGanttToToday(false));
+    if (!_introPlayed) {
+      _introPlayed = true;
+      setTimeout(() => { if (dash) dash.classList.add('anim-done'); }, 950);
+    }
   }
   function hydrateCache(){
     try {
@@ -2573,6 +2582,7 @@
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.records)) {
+        _lastBootJson = raw;
         BOOT = parsed;
         if (BOOT.todayWib) {
           const [y,m] = BOOT.todayWib.split('-').map(Number);
@@ -2586,13 +2596,16 @@
     try {
       const data = await api('getJcBootstrapData');
       if (data) {
+        const nextJson = JSON.stringify(data);
+        const changed = nextJson !== _lastBootJson;
         BOOT = data;
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch(_e){}
+        _lastBootJson = nextJson;
+        try { localStorage.setItem(CACHE_KEY, nextJson); } catch(_e){}
         if (!SELECTED_DATE && BOOT.todayWib) {
           const [y,m] = BOOT.todayWib.split('-').map(Number);
           CAL_YEAR = y; CAL_MONTH = m - 1; SELECTED_DATE = BOOT.todayWib;
         }
-        renderAll(true);
+        if (changed || notify) renderAll(!_introPlayed);
         if (notify) showToast('Data Job Change diperbarui.');
       }
     } catch (err) {
