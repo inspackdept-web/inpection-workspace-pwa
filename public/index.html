@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Inspection Workspace">
   <meta name="theme-color" content="#092b3a">
-  <script src="/pwa-bridge.js?v=11"></script>
+  <script src="/pwa-bridge.js?v=12"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inspection Workspace — Daily Report &amp; Success Rate</title>
@@ -399,13 +399,16 @@
     #pmWorkspaceContainer { position:fixed; top:46px; left:0; right:0; bottom:0; width:100vw; height:calc(100vh - 46px); z-index:40; background:var(--paper); display:none; }
     #pmWorkspaceContainer.active { display:block; }
     #pmWorkspaceFrame { width:100%; height:100%; border:0; display:block; }
+    #jcWorkspaceContainer { position:fixed; top:46px; left:0; right:0; bottom:0; width:100vw; height:calc(100vh - 46px); z-index:40; background:var(--paper); display:none; }
+    #jcWorkspaceContainer.active { display:block; }
+    #jcWorkspaceFrame { width:100%; height:100%; border:0; display:block; }
     #successWorkspaceContainer { padding-top:46px; }
     #successWorkspaceContainer .sidebar { top:46px; height:calc(100vh - 46px); }
     body.present-mode #globalWorkspaceBar { display:none !important; }
     body.present-mode #successWorkspaceContainer { padding-top:0; }
     @media (max-width:900px) and (orientation:portrait) {
       #globalWorkspaceBar { display:none !important; }
-      #dailyWorkspaceContainer, #pmWorkspaceContainer { top:0; height:100vh; }
+      #dailyWorkspaceContainer, #pmWorkspaceContainer, #jcWorkspaceContainer { top:0; height:100vh; }
       #successWorkspaceContainer { padding-top:0; }
       #successWorkspaceContainer .sidebar { top:0; height:100vh; }
     }
@@ -509,6 +512,7 @@
       <button type="button" class="project-tab active" data-global-tab="daily" onclick="switchProjectTab('daily')"><span>📊</span><span>Daily Report</span></button>
       <button type="button" class="project-tab" data-global-tab="success" onclick="switchProjectTab('success')"><span>📈</span><span>Success Rate</span></button>
       <button type="button" class="project-tab" data-global-tab="pm" onclick="switchProjectTab('pm')" title="Plan Maintenance (PM)"><span>🛠️</span><span>Plan PM</span><span id="globalPmTabBadge" class="pm-tab-badge" hidden>0</span></button>
+      <button type="button" class="project-tab" data-global-tab="jc" onclick="switchProjectTab('jc')" title="Job Change"><span>🔄</span><span>Job Change</span></button>
     </div>
   </nav>
   <div id="dailyWorkspaceContainer">
@@ -516,6 +520,9 @@
   </div>
   <div id="pmWorkspaceContainer">
     <iframe id="pmWorkspaceFrame" title="Plan Maintenance" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+  </div>
+  <div id="jcWorkspaceContainer">
+    <iframe id="jcWorkspaceFrame" title="Job Change" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
   </div>
   <div class="app-shell" id="successWorkspaceContainer">
     <aside class="sidebar">
@@ -1133,7 +1140,7 @@
     const STATE = { page:'dashboard', inputUploads:{}, historyUploads:{}, uploadDate:null, manualMode:false, autoSamplingMode:false, toastTimer:null, dashboardData:null, dashboardComments:{daily:[],line:[]}, activeCommentDate:null, activeCommentChart:'daily', activeCommentLine:'', dashboardRequestId:0, calendarRequestId:{input:0,history:0}, downloadObjectUrl:null, analysisChartMode:'shift', activeProjectTab:'daily' };
     const $ = (id) => document.getElementById(id);
 
-    const DAILY_SRCDOC_B64 = ''; const PWA_DAILY_URL = '/daily-report.html?v=12'; const PWA_PM_URL = '/pm.html?v=18';
+    const DAILY_SRCDOC_B64 = ''; const PWA_DAILY_URL = '/daily-report.html?v=12'; const PWA_PM_URL = '/pm.html?v=18'; const PWA_JC_URL = '/job-change.html?v=1';
 
     const SR_HERO_PALETTES = {
       green: ['#15803d', '#4ade80', '#166534', '#052e16'],
@@ -1168,8 +1175,9 @@
       } catch (e) { return ''; }
     })(DAILY_SRCDOC_B64);
     const _urlPageParam = new URLSearchParams(window.location.search).get('page');
-    const INITIAL_PROJECT_TAB = _urlPageParam === 'success' ? 'success' : (_urlPageParam === 'pm' ? 'pm' : 'daily');
+    const INITIAL_PROJECT_TAB = _urlPageParam === 'success' ? 'success' : (_urlPageParam === 'pm' ? 'pm' : (_urlPageParam === 'jc' ? 'jc' : 'daily'));
     let _pmFrameLoaded = false;
+    let _jcFrameLoaded = false;
     let _lastPmCounts = null;
 
     function positionGlobalSlider(tabName, instant) {
@@ -1245,17 +1253,33 @@
     function switchProjectTab(tabName) {
       const dailyWrap = $('dailyWorkspaceContainer');
       const pmWrap = $('pmWorkspaceContainer');
+      const jcWrap = $('jcWorkspaceContainer');
       const successWrap = $('successWorkspaceContainer');
       const isDaily = tabName === 'daily' && (Boolean(DAILY_SRCDOC_HTML) || typeof PWA_DAILY_URL !== 'undefined');
       const isPm = tabName === 'pm';
-      STATE.activeProjectTab = isPm ? 'pm' : (isDaily ? 'daily' : 'success');
+      const isJc = tabName === 'jc';
+      STATE.activeProjectTab = isJc ? 'jc' : (isPm ? 'pm' : (isDaily ? 'daily' : 'success'));
       positionGlobalSlider(STATE.activeProjectTab, false);
 
       dailyWrap.classList.toggle('active', isDaily);
       if (pmWrap) pmWrap.classList.toggle('active', isPm);
-      successWrap.style.display = (isDaily || isPm) ? 'none' : '';
+      if (jcWrap) jcWrap.classList.toggle('active', isJc);
+      successWrap.style.display = (isDaily || isPm || isJc) ? 'none' : '';
 
-      if (isPm) {
+      if (isJc) {
+        if (!_jcFrameLoaded && $('jcWorkspaceFrame')) {
+          $('jcWorkspaceFrame').src = PWA_JC_URL;
+          _jcFrameLoaded = true;
+        } else {
+          try {
+            const jf = $('jcWorkspaceFrame');
+            if (jf && jf.contentWindow && typeof jf.contentWindow.page === 'function') {
+              jf.contentWindow.page('dashboard');
+            }
+          } catch (_e) {}
+        }
+        document.title = 'Job Change | PT KCI';
+      } else if (isPm) {
         if (!_pmFrameLoaded && $('pmWorkspaceFrame')) {
           $('pmWorkspaceFrame').src = PWA_PM_URL;
           _pmFrameLoaded = true;

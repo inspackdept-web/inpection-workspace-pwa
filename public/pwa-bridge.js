@@ -530,6 +530,7 @@
       /* -------- EFEK BLUR LAYAR UTAMA SAAT POP-UP AKTIF -------- */
       body.pwa-nav-blur #dailyWorkspaceContainer,
       body.pwa-nav-blur #pmWorkspaceContainer,
+      body.pwa-nav-blur #jcWorkspaceContainer,
       body.pwa-nav-blur #successWorkspaceContainer {
         filter: blur(7px) brightness(0.88);
         transform: scale(0.99);
@@ -537,6 +538,7 @@
       }
       #dailyWorkspaceContainer,
       #pmWorkspaceContainer,
+      #jcWorkspaceContainer,
       #successWorkspaceContainer {
         transition: filter 0.25s ease, transform 0.25s ease;
       }
@@ -823,12 +825,22 @@
         { id: 'analytics', icon: '📊', label: 'Analisa PM' },
         { id: 'parts',     icon: '🧩', label: 'Master Part' },
         { id: 'logs',      icon: '📜', label: 'Riwayat PM' }
+      ],
+      jc: [
+        { id: 'dashboard', icon: '◫', label: 'Dashboard' },
+        { id: 'input',     icon: '📅', label: 'Input Data' },
+        { id: 'database',  icon: '🗄️', label: 'Database' },
+        { id: 'history',   icon: '📜', label: 'Riwayat' }
       ]
     };
 
-    let activePages = { daily: 'dashboard', success: 'dashboard', pm: 'dashboard' };
+    let activePages = { daily: 'dashboard', success: 'dashboard', pm: 'dashboard', jc: 'dashboard' };
 
     function getCurrentProject() {
+      const jcWrap = document.getElementById('jcWorkspaceContainer');
+      if (jcWrap && jcWrap.classList.contains('active')) {
+        return 'jc';
+      }
       const pmWrap = document.getElementById('pmWorkspaceContainer');
       if (pmWrap && pmWrap.classList.contains('active')) {
         return 'pm';
@@ -875,6 +887,10 @@
         <button type="button" data-pwa-proj="pm" class="pwa-proj-btn">
           <span class="pwa-item-icon">🛠️</span>
           <span>Plan PM</span>
+        </button>
+        <button type="button" data-pwa-proj="jc" class="pwa-proj-btn">
+          <span class="pwa-item-icon">🔄</span>
+          <span>Job Change</span>
         </button>
       `;
 
@@ -925,9 +941,9 @@
         const curPage = activePages[proj] || 'dashboard';
 
         document.getElementById('pwaMenuHeader').textContent =
-          proj === 'daily' ? 'MENU DAILY REPORT' : (proj === 'pm' ? 'MENU PLAN PM' : 'MENU SUCCESS RATE');
+          proj === 'daily' ? 'MENU DAILY REPORT' : (proj === 'pm' ? 'MENU PLAN PM' : (proj === 'jc' ? 'MENU JOB CHANGE' : 'MENU SUCCESS RATE'));
         document.getElementById('pwaProjFabIcon').textContent =
-          proj === 'daily' ? '📊' : (proj === 'pm' ? '🛠️' : '📈');
+          proj === 'daily' ? '📊' : (proj === 'pm' ? '🛠️' : (proj === 'jc' ? '🔄' : '📈'));
 
         document.getElementById('pwaMenuItems').innerHTML = items
           .map(
@@ -947,8 +963,8 @@
           const isAct = btn.getAttribute('data-pwa-proj') === proj;
           btn.classList.toggle('active', isAct);
           const pName = btn.getAttribute('data-pwa-proj');
-          const pIcon = pName === 'daily' ? '📊' : (pName === 'pm' ? '🛠️' : '📈');
-          const pLabel = pName === 'daily' ? 'Daily Report' : (pName === 'pm' ? 'Plan PM' : 'Success Rate');
+          const pIcon = pName === 'daily' ? '📊' : (pName === 'pm' ? '🛠️' : (pName === 'jc' ? '🔄' : '📈'));
+          const pLabel = pName === 'daily' ? 'Daily Report' : (pName === 'pm' ? 'Plan PM' : (pName === 'jc' ? 'Job Change' : 'Success Rate'));
           btn.innerHTML = `
             <span class="pwa-item-icon">${pIcon}</span>
             <span>${pLabel}</span>
@@ -970,6 +986,11 @@
               }
             } else if (proj === 'pm') {
               const frame = document.getElementById('pmWorkspaceFrame');
+              if (frame && frame.contentWindow && typeof frame.contentWindow.page === 'function') {
+                frame.contentWindow.page(targetMenu);
+              }
+            } else if (proj === 'jc') {
+              const frame = document.getElementById('jcWorkspaceFrame');
               if (frame && frame.contentWindow && typeof frame.contentWindow.page === 'function') {
                 frame.contentWindow.page(targetMenu);
               }

@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Change | PT KCI Inspection Workspace</title>
+  <script>if(window.top!==window.self)document.documentElement.classList.add('in-workspace');</script>
+  <script src="/pwa-bridge.js?v=12"></script>
+  <style>
+    :root{
+      --bg:#f4f8f7;--surface:#ffffff;--ink:#0e2430;--muted:#647b85;--line:#dce7e5;
+      --teal:#0f766e;--teal-2:#14b8a6;--navy:#0b2833;--navy-2:#123847;
+      --rose:#e11d48;--rose-bg:#fff1f2;--rose-bd:#fecdd3;
+      --amber:#d97706;--amber-bg:#fffbeb;--amber-bd:#fde68a;
+      --emerald:#059669;--emerald-bg:#ecfdf5;--emerald-bd:#a7f3d0;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.45}
+    .shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+    .sidebar{background:linear-gradient(180deg,var(--navy) 0%,#082029 100%);color:#e6f4f1;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 16px;border-bottom:1px solid #245064}
+    .brand-mark{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:13px;color:#6dd1ae;background:#17485a}
+    .brand-copy{flex:1;min-width:0;text-align:center}
+    .brand-title{display:block;font-size:18px;font-weight:900;letter-spacing:.08em;color:#5ce0b4;line-height:1.1}
+    .brand-caption{display:block;width:100%;color:#a9c6ca;font-size:10px;font-weight:800;letter-spacing:.11em;text-align:center;margin-top:4px;white-space:nowrap}
+    .nav-title{font-size:10px;font-weight:800;letter-spacing:.12em;color:#6fa49a;padding:0 10px;margin-bottom:-8px}
+    .nav{position:relative;display:grid;gap:5px}
+    .nav-active-indicator{position:absolute;left:0;top:var(--active-top,0px);width:calc(100% + 14px);height:var(--active-height,42px);border-radius:10px 0 0 10px;background:var(--bg);z-index:0;pointer-events:none;transition:top .42s cubic-bezier(.22,.75,.25,1),height .2s ease}
+    .nav button{position:relative;z-index:1;min-height:42px;display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;border:none;border-radius:10px;background:transparent;color:#c9dfe0;font-size:13px;font-weight:680;text-align:left;cursor:pointer;transition:background .18s ease,color .22s ease}
+    .nav button:hover:not(.active){background:#17485a;color:#fff}
+    .nav button.active{background:transparent;color:var(--ink);font-weight:800}
+    .side-note{margin-top:auto;padding:12px;border-radius:10px;background:#0d313e;border:1px solid #174656;font-size:11px;color:#9cc2bc;line-height:1.45}
+
+    .main{padding:18px 22px 32px;min-width:0}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+    .eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.11em;color:var(--teal);text-transform:uppercase}
+    .topbar h2{margin:2px 0 0;font-size:22px;font-weight:850;letter-spacing:-.02em}
+    .topbar-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:9px;border:1px solid transparent;font-size:12.5px;font-weight:750;cursor:pointer;transition:transform .14s ease,box-shadow .16s ease,background .16s ease;font-family:inherit}
+    .btn:active{transform:scale(.97)}
+    .btn-primary{background:linear-gradient(135deg,#0f766e,#149689);color:#fff;box-shadow:0 3px 10px rgba(15,118,110,.22)}
+    .btn-primary:hover{box-shadow:0 6px 16px rgba(15,118,110,.3);transform:translateY(-1px)}
+    .btn-secondary{background:#fff;border-color:#cfe0dd;color:var(--ink)}
+    .btn-secondary:hover{background:#edf6f4;border-color:#9fc9c1}
+    .btn-danger{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+    .btn-danger:hover{background:#ffe4e6}
+    .btn-sm{padding:5px 9px;font-size:11.5px;border-radius:7px}
+
+    .hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px;padding:18px 22px;border-radius:16px;color:#f4fbfa;background:linear-gradient(130deg,#082834 0%,#0d4e5a 55%,#137a76 100%);box-shadow:0 12px 26px rgba(9,43,58,.15);overflow:hidden}
+    .hero-tag{font-size:10px;font-weight:850;letter-spacing:.14em;color:#8be5cb;text-transform:uppercase}
+    .hero h3{margin:4px 0 6px;font-size:21px;font-weight:850;letter-spacing:-.02em}
+    .hero p{margin:0;color:#d2ece8;font-size:12.5px;max-width:600px}
+
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+    .kpi-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,border-color .2s ease;display:flex;flex-direction:column;justify-content:space-between;min-height:110px}
+    .kpi-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(14,36,48,.08);border-color:#8fd3c2}
+    .kpi-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .kpi-label{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#5a747f}
+    .kpi-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
+    .tone-teal{background:#ecfdf5;color:var(--teal)}.tone-emerald{background:var(--emerald-bg);color:var(--emerald)}.tone-amber{background:var(--amber-bg);color:var(--amber)}.tone-rose{background:var(--rose-bg);color:var(--rose)}
+    .kpi-value{font-size:24px;font-weight:850;letter-spacing:-.02em;color:var(--ink);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+    .kpi-hint{font-size:11.5px;color:var(--muted)}
+
+    .section{display:none}
+    .section.active{display:block;animation:sectionIn .3s cubic-bezier(.22,.75,.25,1) both}
+    @keyframes sectionIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 3px 12px rgba(14,36,48,.04);margin-bottom:16px}
+    .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .panel-head h3{margin:0;font-size:15.5px;font-weight:800}
+    .panel-sub{margin:3px 0 0;font-size:12px;color:var(--muted)}
+
+    .filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+    .filter-bar input,.filter-bar select{padding:7px 10px;border:1px solid #cfe0dd;border-radius:8px;background:#fff;color:var(--ink);font-size:12.5px}
+    .filter-bar input[type="search"]{min-width:190px;flex:1;max-width:280px}
+
+    .line-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:850;color:#fff;white-space:nowrap}
+    .line-chip.l-11{background:#6d28d9}.line-chip.l-12{background:#0e7490}.line-chip.l-14{background:#d97706}.line-chip.l-21{background:#4338ca}.line-chip.l-22{background:#0f766e}.line-chip.l-24{background:#9d174d}.line-chip.l-other{background:#334155}
+    .mach-chip{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:#eef5f4;border:1px solid #d3e4e1;color:#183743;font-size:10px;font-weight:800;white-space:nowrap}
+    .rate-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .rate-pill.hi{background:#dcfce7;color:#065f46;border:1px solid #a7f3d0}
+    .rate-pill.mid{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+    .rate-pill.lo{background:#ffe4e6;color:#9f1239;border:1px solid #fecdd3}
+    .src-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:9.5px;font-weight:850;text-transform:uppercase}
+    .src-pill.excel{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd}
+    .src-pill.manual{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+
+    /* TIMELINE PER LINE 11..24 */
+    .tl-lanes{display:grid;gap:12px}
+    .tl-lane{border:1px solid var(--line);border-radius:12px;background:#fbfdfd;overflow:hidden}
+    .tl-lane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:#f2f8f7;border-bottom:1px solid var(--line)}
+    .tl-lane-meta{font-size:11.5px;font-weight:750;color:#4a6670;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .tl-track{display:flex;gap:10px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .tl-card{flex:none;width:248px;padding:11px 12px;border-radius:11px;background:#fff;border:1px solid #d7e6e3;border-top:3px solid #0f766e;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .tl-card:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(14,36,48,.09);border-color:#78c8b6}
+    .tl-card.l-11{border-top-color:#6d28d9}.tl-card.l-12{border-top-color:#0e7490}.tl-card.l-14{border-top-color:#d97706}.tl-card.l-21{border-top-color:#4338ca}.tl-card.l-22{border-top-color:#0f766e}.tl-card.l-24{border-top-color:#9d174d}
+    .tl-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .tl-date{font-size:11px;font-weight:800;color:#526b75}
+    .tl-job{font-size:13px;font-weight:850;color:var(--ink);line-height:1.25}
+    .tl-machs{display:flex;gap:4px;flex-wrap:wrap}
+    .tl-foot{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted);padding-top:6px;border-top:1px solid #eef4f3}
+    .tl-empty{padding:14px;font-size:12px;color:#8aa0a8;font-style:italic}
+
+    /* LINE SUCCESS RATE BARS */
+    .sr-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .sr-bar-card{padding:11px 12px;border-radius:11px;background:#f8fbfa;border:1px solid #e4efed;display:flex;flex-direction:column;gap:6px}
+    .sr-bar-track{height:8px;border-radius:999px;background:#e4efed;overflow:hidden}
+    .sr-bar-fill{height:100%;border-radius:999px;transition:width .5s cubic-bezier(.22,.75,.25,1)}
+
+    /* CALENDAR (INPUT DATA) */
+    .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .cal-nav{display:flex;align-items:center;gap:8px}
+    .cal-month{font-size:16px;font-weight:850;min-width:155px;text-align:center}
+    .cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+    .cal-weekdays div{text-align:center;font-size:10.5px;font-weight:850;color:#647b85;text-transform:uppercase;letter-spacing:.06em;padding:4px 0}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .cal-day{min-height:84px;padding:7px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:5px;text-align:left;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;font-family:inherit}
+    .cal-day:hover{transform:translateY(-2px);border-color:#0f766e;box-shadow:0 6px 14px rgba(15,118,110,.1)}
+    .cal-day.is-today{border-color:#0f766e;background:#f2fbf8;box-shadow:0 0 0 2px rgba(15,118,110,.12)}
+    .cal-day.is-other{opacity:.38;background:#f8faf9;cursor:default;pointer-events:none}
+    .cal-day-num{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:850;color:var(--ink)}
+    .cal-count{padding:1px 6px;border-radius:999px;background:#0f766e;color:#fff;font-size:9.5px;font-weight:800}
+    .cal-badges{display:flex;flex-wrap:wrap;gap:3px}
+    .cal-line-dot{padding:1px 5px;border-radius:5px;font-size:9px;font-weight:850;color:#fff}
+
+    /* TABLE & PAGER */
+    .table-wrap{overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:left;padding:8px 6px;font-size:10px;font-weight:850;letter-spacing:.04em;text-transform:uppercase;color:#5a747f;border-bottom:1px solid var(--line);white-space:nowrap}
+    td{padding:8px 6px;border-bottom:1px solid #eef4f3;vertical-align:middle}
+    tbody tr{transition:background .14s ease}
+    tbody tr:hover{background:#f2faf7}
+    .empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px}
+    .pm-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #e6efed;font-size:12px;color:var(--muted)}
+    .pm-pager-btns{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+    .pm-pg-btn{min-width:30px;height:28px;padding:0 8px;border:1px solid #cfe0dd;border-radius:7px;background:#fff;color:#183743;font-size:11.5px;font-weight:750;cursor:pointer}
+    .pm-pg-btn.active{background:#0f766e;border-color:#0f766e;color:#fff}
+    .pm-pg-btn:disabled{opacity:.42;cursor:not-allowed}
+
+    /* DIALOGS & EXCEL-LIKE JC FORM */
+    dialog{border:none;border-radius:16px;padding:0;max-width:960px;width:calc(100% - 24px);max-height:92vh;box-shadow:0 24px 64px rgba(8,32,41,.3);color:var(--ink)}
+    dialog::backdrop{background:rgba(8,32,41,.48);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    .dlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line);background:#f8fbfa}
+    .dlg-head h3{margin:2px 0 0;font-size:17px;font-weight:850}
+    .dlg-body{padding:16px 20px;overflow-y:auto;max-height:calc(92vh - 134px)}
+    .dlg-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:#f8fbfa}
+    .mode-tabs{display:inline-flex;gap:4px;padding:4px;background:#eaf3f1;border-radius:10px;margin-bottom:14px}
+    .mode-tab{padding:7px 14px;border:0;border-radius:8px;background:transparent;color:#35545f;font-size:12.5px;font-weight:800;cursor:pointer;transition:all .16s ease}
+    .mode-tab.active{background:#fff;color:var(--teal);box-shadow:0 2px 8px rgba(14,36,48,.09)}
+    .form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .field label{display:block;font-size:10px;font-weight:850;color:#5a747f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+    .field input,.field select,.field textarea{width:100%;padding:7px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12.5px;font-family:inherit;color:var(--ink);background:#fff}
+    .mach-picker{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fbfa;margin-bottom:12px;align-items:center}
+    .mach-chk{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;border:1px solid #cfe0dd;background:#fff;font-size:11.5px;font-weight:800;cursor:pointer;user-select:none}
+    .mach-chk input{margin:0;accent-color:#0f766e}
+    .mach-chk:has(input:checked){background:#e6f6f2;border-color:#0f766e;color:#0f766e}
+
+    .jc-form-wrap{overflow-x:auto;border:1px solid #cbdcd9;border-radius:10px;background:#fff;margin-bottom:12px}
+    .jc-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+    .jc-tbl th{background:#0b2833;color:#fff;padding:7px 6px;font-size:10px;text-align:center;border:1px solid #1e4250}
+    .jc-tbl td{border:1px solid #dce7e5;padding:4px 5px;vertical-align:middle}
+    .jc-tbl .jc-gauge{background:#eef6f4;font-weight:850;color:#123847;font-size:10.5px;text-transform:uppercase;min-width:86px;text-align:center}
+    .jc-tbl input[type="text"],.jc-tbl input[type="number"]{width:100%;padding:4px 6px;border:1px solid transparent;border-radius:5px;font-size:11.5px;background:transparent;color:var(--ink);font-family:inherit}
+    .jc-tbl input:focus{outline:none;border-color:#14b8a6;background:#f4fbf9}
+    .jc-res-sel{width:100%;min-width:66px;padding:4px 4px;border:1px solid #d1e2df;border-radius:6px;font-size:11.5px;font-weight:850;text-align:center;cursor:pointer;font-family:inherit}
+    .jc-res-sel.v-P{background:#dcfce7;color:#065f46;border-color:#86efac}
+    .jc-res-sel.v-23{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+    .jc-res-sel.v-13{background:#ffedd5;color:#c2410c;border-color:#fdba74}
+    .jc-res-sel.v-03{background:#ffe4e6;color:#9f1239;border-color:#fda4af}
+    .jc-res-sel.v-empty{background:#f8fafc;color:#94a3b8}
+    .jc-live-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:#edf7f5;border:1px solid #cce3de;margin-bottom:10px;font-size:12px}
+    .drop-box{border:2px dashed #93c9be;border-radius:12px;padding:24px 16px;text-align:center;background:#f6fbfa;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+    .drop-box:hover{background:#ebf7f4;border-color:#0f766e}
+    .toast{position:fixed;right:18px;bottom:18px;z-index:9999;padding:10px 15px;border-radius:10px;background:#0b2833;color:#fff;font-size:12.5px;font-weight:700;box-shadow:0 12px 28px rgba(8,32,41,.28);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .status-msg{margin-right:auto;font-size:12px;font-weight:700;color:var(--muted)}
+    .status-msg.err{color:#be123c}
+
+    @media(max-width:960px){
+      .shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px 14px;gap:10px}.nav{display:flex;flex-direction:row;flex-wrap:wrap}.nav-active-indicator{display:none}.nav button.active{background:linear-gradient(90deg,#126f67,#158a7f);color:#fff}.nav-title,.side-note{display:none}
+      .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-bars{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:600px){
+      .main{padding:12px}.kpi-grid,.sr-bars,.form-grid{grid-template-columns:1fr 1fr}.cal-day{min-height:66px;padding:5px}
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#70d9b4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <span class="brand-title">PT KCI</span>
+        <span class="brand-caption">JOB CHANGE · FORM</span>
+      </div>
+    </div>
+    <div class="nav-title">MENU JOB CHANGE</div>
+    <nav class="nav">
+      <span class="nav-active-indicator" aria-hidden="true"></span>
+      <button type="button" class="active" data-page="dashboard"><span>◫</span><span>Dashboard</span></button>
+      <button type="button" data-page="input"><span>📅</span><span>Input Data</span></button>
+      <button type="button" data-page="database"><span>🗄️</span><span>Database</span></button>
+      <button type="button" data-page="history"><span>📜</span><span>Riwayat</span></button>
+    </nav>
+    <div class="side-note">
+      <strong>FORM SERAH TERIMA JC</strong><br>
+      Catat validasi Challenge Sample (FP1–FP6, MCAL4, MULTI4), hitung Success Rate Job Change, dan pantau timeline Line 11–24.
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">PROJECT 4 · INSPECTION WORKSPACE</div>
+        <h2 id="pageTitle">Dashboard Job Change</h2>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary" id="quickExcelImportBtn">📥 Import Excel</button>
+        <button type="button" class="btn btn-primary" id="quickAddJcBtn">+ Input Job Change</button>
+      </div>
+    </header>
+
+    <!-- PAGE 1: DASHBOARD -->
+    <section class="section active" id="page-dashboard">
+      <div class="hero">
+        <div>
+          <div class="hero-tag">GLASS PRODUCTION · CHALLENGE SAMPLE VALIDATION</div>
+          <h3>Timeline &amp; Success Rate Job Change</h3>
+          <p>Pantau histori perpindahan job pada Line 11 s/d Line 24 beserta tingkat kelulusan Challenge Sample (FP, MCAL4, MULTI4) dari Form Serah Terima.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary" id="dashExportAllBtn" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff">📊 Export Rekap Excel</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-head"><span class="kpi-label">Total Job Change</span><span class="kpi-icon tone-teal">🔄</span></div>
+          <div class="kpi-value" id="kpiTotalJc">0</div>
+          <div class="kpi-hint" id="kpiJcHint">Semua Line 11–24</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head"><span class="kpi-label">Success Rate JC</span><span class="kpi-icon tone-emerald">✓</span></div>
+          <div class="kpi-value" id="kpiAvgSr">0%</div>
+          <div class="kpi-hint" id="kpiSrHint">Pass / Total uji sample</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head"><span class="kpi-label">Total Uji Sample</span><span class="kpi-icon tone-amber">🧪</span></div>
+          <div class="kpi-value" id="kpiTotalTests">0</div>
+          <div class="kpi-hint" id="kpiPassHint">0 Pass (P = 3/3)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head"><span class="kpi-label">Total Gagal / Reject</span><span class="kpi-icon tone-rose">⚠</span></div>
+          <div class="kpi-value" id="kpiTotalFail">0</div>
+          <div class="kpi-hint">Sample tidak lolos (0/3–2/3)</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Timeline Job Change per Line (Line 11 s/d Line 24)</h3>
+            <p class="panel-sub">Urutan perpindahan job di setiap Line. Klik kartu untuk melihat detail Form Serah Terima lengkap.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="dashMonthFilter" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px">
+              <option value="all">Semua Bulan</option>
+            </select>
+            <select id="dashLineFilter" style="padding:6px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px">
+              <option value="all">Semua Line (11–24)</option>
+              <option value="11">Line 11</option><option value="12">Line 12</option><option value="14">Line 14</option>
+              <option value="21">Line 21</option><option value="22">Line 22</option><option value="24">Line 24</option>
+            </select>
+          </div>
+        </div>
+        <div id="timelineWrap" class="tl-lanes"><div class="empty">Memuat timeline Job Change…</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Success Rate Job Change per Line</h3>
+            <p class="panel-sub">Rata-rata tingkat kelulusan challenge sample per Line (rumus sementara: P = 3/3, 2/3, 1/3, 0/3).</p>
+          </div>
+        </div>
+        <div id="lineSrBars" class="sr-bars"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: INPUT DATA (KALENDER) -->
+    <section class="section" id="page-input">
+      <div class="panel">
+        <div class="cal-head">
+          <div>
+            <h3 style="margin:0;font-size:16px;font-weight:850">Kalender Input Data Job Change</h3>
+            <p class="panel-sub">Klik tanggal pada kalender untuk menambah data Job Change (<b>Input Manual</b> atau <b>Import Excel</b>) maupun melihat daftar JC di tanggal tersebut.</p>
+          </div>
+          <div class="cal-nav">
+            <button type="button" class="btn btn-secondary btn-sm" id="calPrevBtn">◀</button>
+            <span id="calMonthLabel" class="cal-month">Desember 2026</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="calNextBtn">▶</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="calTodayBtn">Hari Ini</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+      </div>
+
+      <div class="panel" id="dayDetailPanel" style="display:none">
+        <div class="panel-head">
+          <div>
+            <h3 id="dayDetailTitle">Job Change Tanggal …</h3>
+            <p class="panel-sub">Pilih mode input di sebelah kanan untuk menambah Job Change baru pada tanggal ini.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary btn-sm" id="dayAddManualBtn">✍️ Input Manual</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="dayAddExcelBtn">📥 Import Excel</button>
+          </div>
+        </div>
+        <div id="dayRecordsList"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: DATABASE JOB CHANGE -->
+    <section class="section" id="page-database">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Database Job Change</h3>
+            <p class="panel-sub">Seluruh data Form Serah Terima Job Change yang tersimpan di server. Klik <b>Lihat</b> untuk membuka form persis Excel.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="dbExportBtn">📊 Export Rekap Excel</button>
+        </div>
+        <div class="filter-bar">
+          <input type="search" id="dbSearch" placeholder="Cari No. Job, Nama Job, Setup Name, catatan…">
+          <select id="dbLineFilter">
+            <option value="all">Semua Line</option>
+            <option value="11">Line 11</option><option value="12">Line 12</option><option value="14">Line 14</option>
+            <option value="21">Line 21</option><option value="22">Line 22</option><option value="24">Line 24</option>
+          </select>
+          <select id="dbSourceFilter">
+            <option value="all">Semua Sumber</option>
+            <option value="manual">Manual</option>
+            <option value="excel">Excel</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tgl &amp; Jam</th>
+                <th>Line</th>
+                <th>No. &amp; Nama Job</th>
+                <th>Mesin</th>
+                <th>Pass / Uji</th>
+                <th>Success Rate</th>
+                <th>Sumber</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dbTbody"><tr><td colspan="8" class="empty">Memuat database Job Change…</td></tr></tbody>
+          </table>
+        </div>
+        <div id="dbPager" class="pm-pager" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: RIWAYAT -->
+    <section class="section" id="page-history">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Riwayat Aktivitas Job Change</h3>
+            <p class="panel-sub">Catatan kronologis serah terima Job Change beserta PIC Setup, Validasi, CID Invalid %, dan catatan lapangan.</p>
+          </div>
+          <input type="search" id="histSearch" placeholder="Cari job, PIC, catatan…" style="padding:7px 10px;border:1px solid #cfe0dd;border-radius:8px;font-size:12px;min-width:200px">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Line &amp; Job</th>
+                <th>Success Rate</th>
+                <th>Setup Name</th>
+                <th>Serah Terima</th>
+                <th>Catatan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="histTbody"><tr><td colspan="7" class="empty">Belum ada riwayat Job Change.</td></tr></tbody>
+          </table>
+        </div>
+        <div id="histPager" class="pm-pager" style="display:none"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL INPUT / EDIT JOB CHANGE (MANUAL & IMPORT EXCEL) -->
+<dialog id="jcEditorDialog">
+  <div class="dlg-head">
+    <div>
+      <div class="eyebrow">FORM SERAH TERIMA JOB CHANGE</div>
+      <h3 id="jcEditorTitle">Input Job Change Baru</h3>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="closeDlg('jcEditorDialog')">Tutup</button>
+  </div>
+  <div class="dlg-body">
+    <input type="hidden" id="jcEditId">
+    <input type="hidden" id="jcSourceInput" value="manual">
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" data-input-mode="manual">✍️ Input Manual</button>
+      <button type="button" class="mode-tab" data-input-mode="excel">📥 Import Excel</button>
+    </div>
+
+    <div id="jcExcelPane" style="display:none;margin-bottom:14px">
+      <div class="drop-box" id="jcDropBox">
+        <input type="file" id="jcExcelFile" accept=".xlsx,.xls" hidden>
+        <div style="font-size:24px;margin-bottom:6px">📄</div>
+        <div style="font-weight:850;color:var(--ink);font-size:13.5px">Klik untuk pilih file Excel Form Serah Terima Job Change (.xlsx)</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Mendukung format <b>Form Serah Terima Job Change</b> &amp; multi-sheet (DJ 12, DJ1, DJ2). Data otomatis masuk ke form untuk dicek sebelum disimpan.</div>
+      </div>
+      <div id="jcSheetPickerWrap" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#edf7f5;border:1px solid #cce3de">
+        <label style="font-size:11px;font-weight:800;color:#0f766e;display:block;margin-bottom:5px">Pilih Sheet Excel yang akan di-import:</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="jcSheetSelect" style="padding:6px 10px;border:1px solid #9fc9c1;border-radius:8px;font-size:12.5px"></select>
+          <button type="button" class="btn btn-primary btn-sm" id="jcLoadSheetBtn">Muat ke Form</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field"><label for="jcDateInput">Tanggal (Date)</label><input type="date" id="jcDateInput"></div>
+      <div class="field"><label for="jcTimeInput">Jam (Time)</label><input type="time" id="jcTimeInput" value="17:00"></div>
+      <div class="field">
+        <label for="jcLineInput">Line / MC</label>
+        <select id="jcLineInput">
+          <option value="11">Line 11 (MC 11)</option>
+          <option value="12">Line 12 (MC 12)</option>
+          <option value="14">Line 14 (MC 14)</option>
+          <option value="21">Line 21 (MC 21)</option>
+          <option value="22">Line 22 (MC 22)</option>
+          <option value="24">Line 24 (MC 24)</option>
+        </select>
+      </div>
+      <div class="field"><label for="jcJobNoInput">No. Job</label><input type="text" id="jcJobNoInput" placeholder="Contoh: 18609"></div>
+      <div class="field" style="grid-column:span 2"><label for="jcJobNameInput">Nama Job / Produk</label><input type="text" id="jcJobNameInput" placeholder="Contoh: STUBBY BEER, C1000"></div>
+      <div class="field"><label for="jcHandedByInput">Diserahkan Oleh</label><input type="text" id="jcHandedByInput" placeholder="Nama PIC"></div>
+      <div class="field"><label for="jcReceivedByInput">Diterima Oleh</label><input type="text" id="jcReceivedByInput" placeholder="Nama Penerima"></div>
+    </div>
+
+    <div class="mach-picker" id="jcMachPicker"></div>
+
+    <div class="jc-live-bar">
+      <div>
+        <strong>Hasil Hitung Otomatis:</strong>
+        <span id="jcLiveStats" style="margin-left:6px;font-weight:800;color:#0f766e">0 / 0 (0%)</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-secondary btn-sm" id="jcAddSampleRowBtn">+ Tambah Baris Sample</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="jcResetTemplateBtn">↺ Reset Template Standar</button>
+      </div>
+    </div>
+
+    <div class="jc-form-wrap">
+      <table class="jc-tbl" id="jcFormTable"></table>
+    </div>
+
+    <div class="field">
+      <label for="jcNotesInput">Catatan Lapangan (contoh: *FP INTEGRITY OK / Sampel NSA)</label>
+      <textarea id="jcNotesInput" rows="2" placeholder="*FP INTEGRITY OK"></textarea>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <span id="jcEditorStatus" class="status-msg"></span>
+    <button type="button" class="btn btn-secondary" onclick="closeDlg('jcEditorDialog')">Batal</button>
+    <button type="button" class="btn btn-primary" id="jcSaveBtn">💾 Simpan Job Change</button>
+  </div>
+</dialog>
+
+<!-- MODAL DETAIL VIEW (FORMAT FORM EXCEL) -->
+<dialog id="jcDetailDialog">
+  <div class="dlg-head">
+    <div>
+      <div class="eyebrow">DETAIL FORM SERAH TERIMA JOB CHANGE</div>
+      <h3 id="jcDetailTitle">Job Change</h3>
+      <div id="jcDetailSub" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="closeDlg('jcDetailDialog')">Tutup</button>
+  </div>
+  <div class="dlg-body" id="jcDetailBody"></div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-secondary" id="jcDetailExcelBtn">📊 Export Excel Form</button>
+    <button type="button" class="btn btn-secondary" id="jcDetailEditBtn">✎ Edit Form</button>
+    <button type="button" class="btn btn-primary" onclick="closeDlg('jcDetailDialog')">Tutup</button>
+  </div>
+</dialog>
+
+<!-- MODAL KONFIRMASI MODERN -->
+<dialog id="jcConfirmDialog" style="max-width:420px">
+  <div class="dlg-head">
+    <div><div class="eyebrow">KONFIRMASI</div><h3 id="jcConfirmTitle">Hapus data?</h3></div>
+    <button type="button" class="btn btn-secondary btn-sm" id="jcConfirmCloseX">Tutup</button>
+  </div>
+  <div class="dlg-body">
+    <p id="jcConfirmMsg" style="margin:0;font-size:13px;color:#35545f;line-height:1.5"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-secondary" id="jcConfirmCancel">Batal</button>
+    <button type="button" class="btn btn-danger" id="jcConfirmOk">Ya, Hapus</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const LINE_ORDER = ['11', '12', '14', '21', '22', '24'];
+  const LINE_COLORS = { '11':'#6d28d9', '12':'#0e7490', '14':'#d97706', '21':'#4338ca', '22':'#0f766e', '24':'#9d174d' };
+  const LINE_MACHINES = {
+    '11': ['FP1','FP2','FP3','MCAL4','MULTI4'],
+    '12': ['FP1','FP2','FP3','MCAL4','MULTI4'],
+    '14': ['FP1','FP2','FP3','MCAL4','MULTI4'],
+    '21': ['FP1','FP2','FP3','FP4','FP5','FP6','MCAL4','MULTI4'],
+    '22': ['FP1','FP2','FP3','MCAL4','MULTI4'],
+    '24': ['FP1','FP2','FP3','FP4','FP5','FP6','MCAL4','MULTI4']
+  };
+
+  // Template standar persis sesuai Form Serah Terima Job Change Excel
+  const DEFAULT_JC_TEMPLATE = [
+    { gauge:'FTA', sample:'FTA LOF', threshold:'', qty:1 },
+    { gauge:'FTA', sample:'FTA Unfilled Finish', threshold:'', qty:1 },
+    { gauge:'FTA', sample:'FTA Ring Blister', threshold:'', qty:1 },
+    { gauge:'FTA', sample:'FTA Sugary SS', threshold:'', qty:1 },
+    { gauge:'FTA', sample:'FTA Over Press', threshold:'', qty:1 },
+    { gauge:'FTA', sample:'FTA WIRE', threshold:'', qty:1 },
+    { gauge:'OBS', sample:'Ovality/OOR', threshold:'', qty:1 },
+    { gauge:'Vertical', sample:'Split Finish 1', threshold:'', qty:1 },
+    { gauge:'Vertical', sample:'Split Finish 2', threshold:'', qty:1 },
+    { gauge:'Horizontal', sample:'H1 CUR', threshold:'', qty:1 },
+    { gauge:'Horizontal', sample:'H2 CUR', threshold:'', qty:1 },
+    { gauge:'Horizontal', sample:'H3 CH FINISH', threshold:'', qty:1 },
+    { gauge:'Horizontal', sample:'H4 CHRON', threshold:'', qty:1 },
+    { gauge:'Horizontal', sample:'H5 CHRON', threshold:'', qty:1 },
+    { gauge:'SVC', sample:'SVC TOP VERT 1', threshold:'ST 3', qty:1 },
+    { gauge:'SVC', sample:'SVC TOP VERT 2', threshold:'ST 3', qty:1 },
+    { gauge:'SVC', sample:'SVC SP HEEL', threshold:'ST 4', qty:1 },
+    { gauge:'SVC', sample:'SVC CH FINISH', threshold:'ST 4', qty:1 },
+    { gauge:'SVC', sample:'SVC SP SEAM', threshold:'ST 4', qty:1 },
+    { gauge:'SVC', sample:'SVC CHRON', threshold:'ST 4', qty:1 },
+    { gauge:'Bottom Check', sample:'SP. BASE', threshold:'', qty:1 },
+    { gauge:'SWA', sample:'SWA 1', threshold:'', qty:1 },
+    { gauge:'SWA', sample:'SWA 2', threshold:'', qty:1 },
+    { gauge:'SWA', sample:'SWA 3', threshold:'', qty:1 },
+    { gauge:'SWA', sample:'SWA 4', threshold:'', qty:1 },
+    { gauge:'SWA', sample:'SWA 5', threshold:'', qty:1 },
+    { gauge:'SWA', sample:'SWA 6', threshold:'', qty:1 },
+    { gauge:'SWA', sample:'SWA 7', threshold:'', qty:1 },
+    { gauge:'SWA', sample:'SWA DARK', threshold:'', qty:1 },
+    { gauge:'SWA', sample:'Birdswing', threshold:'', qty:1 },
+    { gauge:'BHA', sample:'BHA 1', threshold:'', qty:1 },
+    { gauge:'BHA', sample:'BHA 2', threshold:'', qty:1 },
+    { gauge:'BHA', sample:'BHA 3', threshold:'', qty:1 },
+    { gauge:'OSD', sample:'SSD', threshold:'', qty:1 },
+    { gauge:'OSD', sample:'BSA', threshold:'', qty:1 },
+    { gauge:'OLG', sample:'Leaner', threshold:'', qty:1 },
+    { gauge:'OBS', sample:'Thin Shoulder', threshold:'', qty:1 },
+    { gauge:'OBS', sample:'Thin Side', threshold:'', qty:1 },
+    { gauge:'OBS', sample:'Thin Heel', threshold:'', qty:1 },
+    { gauge:'WOF', sample:'WARP/WOF', threshold:'', qty:1 },
+    { gauge:'Plug Gauge', sample:'Plug', threshold:'', qty:1 },
+    { gauge:'Others', sample:'Others', threshold:'', qty:1 }
+  ];
+
+  const JC_CACHE_KEY = 'kci_jc_boot_cache_v1';
+  const PAGE_SIZE = 50;
+  let BOOT = { todayWib: new Date().toISOString().slice(0, 10), records: [], summary: {} };
+  let CAL_YEAR = new Date().getFullYear();
+  let CAL_MONTH = new Date().getMonth(); // 0..11
+  let SELECTED_DATE = '';
+  let DB_PAGE = 1, HIST_PAGE = 1;
+  let FORM_STATE = { machines: ['FP1','FP2','FP3'], rows: [], cidInvalid: {}, setupNames: {}, validation: {} };
+  let LOADED_EXCEL_WB = null;
+  let ACTIVE_DETAIL_REC = null;
+
+  window.closeDlg = (id) => { const d = $(id); if (d && d.open) d.close(); };
+  function showToast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  async function api(action, ...args) {
+    const res = await fetch('/api/gas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, args })
+    });
+    const data = await res.json();
+    if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || 'Permintaan gagal');
+    return data.result;
+  }
+
+  let _excelLoading = null;
+  function ensureExcelJs() {
+    if (typeof ExcelJS !== 'undefined') return Promise.resolve();
+    if (_excelLoading) return _excelLoading;
+    _excelLoading = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => { _excelLoading = null; reject(new Error('Gagal memuat library ExcelJS.')); };
+      document.head.appendChild(s);
+    });
+    return _excelLoading;
+  }
+
+  function fmtDateId(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '—';
+    const d = new Date(iso + 'T00:00:00Z');
+    const m = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    return `${d.getUTCDate()} ${m[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  }
+  function rateClass(r) { return r >= 95 ? 'hi' : (r >= 85 ? 'mid' : 'lo'); }
+  function parseCell(val) {
+    const s = String(val == null ? '' : val).trim().toUpperCase();
+    if (!s || s === '-' || s === '—') return null;
+    if (s === 'P' || s === 'PASS' || s === 'OK') return { pass: 3, total: 3 };
+    const m = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+    if (m && Number(m[2]) > 0) return { pass: Math.min(Number(m[1]), Number(m[2])), total: Number(m[2]) };
+    return null;
+  }
+  function computeFormStats() {
+    let total = 0, pass = 0;
+    (FORM_STATE.rows || []).forEach(r => {
+      (FORM_STATE.machines || []).forEach(mc => {
+        const p = parseCell(r.results && r.results[mc]);
+        if (p) { total += p.total; pass += p.pass; }
+      });
+    });
+    const fail = Math.max(0, total - pass);
+    const rate = total > 0 ? Math.round((pass / total) * 1000) / 10 : 0;
+    return { total, pass, fail, rate };
+  }
+
+  // Confirmation modal
+  let _confRes = null;
+  function showConfirm(title, msg) {
+    return new Promise(resolve => {
+      _confRes = resolve;
+      $('jcConfirmTitle').textContent = title;
+      $('jcConfirmMsg').textContent = msg;
+      $('jcConfirmDialog').showModal();
+    });
+  }
+  function endConfirm(v) {
+    closeDlg('jcConfirmDialog');
+    if (_confRes) { const fn = _confRes; _confRes = null; fn(Boolean(v)); }
+  }
+  $('jcConfirmOk').addEventListener('click', () => endConfirm(true));
+  $('jcConfirmCancel').addEventListener('click', () => endConfirm(false));
+  $('jcConfirmCloseX').addEventListener('click', () => endConfirm(false));
+
+  // Navigation + Sliding Sidebar Indicator
+  function updateNavIndicator() {
+    const nav = document.querySelector('.nav');
+    const activeBtn = nav && nav.querySelector('button.active');
+    if (!nav || !activeBtn) return;
+    nav.style.setProperty('--active-top', activeBtn.offsetTop + 'px');
+    nav.style.setProperty('--active-height', activeBtn.offsetHeight + 'px');
+  }
+  function switchJcPage(target) {
+    const valid = ['dashboard', 'input', 'database', 'history'].includes(target) ? target : 'dashboard';
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === valid));
+    document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'page-' + valid));
+    $('pageTitle').textContent = {
+      dashboard: 'Dashboard Job Change',
+      input: 'Input Data Job Change',
+      database: 'Database Job Change',
+      history: 'Riwayat Job Change'
+    }[valid] || 'Job Change';
+    requestAnimationFrame(updateNavIndicator);
+  }
+  window.page = switchJcPage;
+  window.addEventListener('resize', updateNavIndicator);
+  document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => switchJcPage(b.dataset.page)));
+
+  // Render Dashboard
+  function populateDashMonthFilter() {
+    const sel = $('dashMonthFilter');
+    const cur = sel.value || 'all';
+    const months = [...new Set((BOOT.records || []).map(r => String(r.jcDate || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+    const mNames = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    sel.innerHTML = '<option value="all">Semua Bulan</option>' + months.map(ym => {
+      const [y, mo] = ym.split('-');
+      return `<option value="${ym}">${mNames[Number(mo) - 1] || mo} ${y}</option>`;
+    }).join('');
+    if (cur === 'all' || months.includes(cur)) sel.value = cur;
+  }
+
+  function renderDashboard() {
+    populateDashMonthFilter();
+    const mF = $('dashMonthFilter').value || 'all';
+    const lF = $('dashLineFilter').value || 'all';
+    const recs = (BOOT.records || []).filter(r => {
+      if (mF !== 'all' && !String(r.jcDate || '').startsWith(mF)) return false;
+      if (lF !== 'all' && String(r.line) !== lF) return false;
+      return true;
+    });
+
+    const totalJc = recs.length;
+    const totalTests = recs.reduce((s, r) => s + (r.totalTests || 0), 0);
+    const totalPass = recs.reduce((s, r) => s + (r.totalPass || 0), 0);
+    const totalFail = recs.reduce((s, r) => s + (r.totalFail || 0), 0);
+    const avgSr = totalTests > 0 ? Math.round((totalPass / totalTests) * 1000) / 10 : 0;
+
+    $('kpiTotalJc').textContent = String(totalJc);
+    $('kpiAvgSr').textContent = avgSr.toFixed(1) + '%';
+    $('kpiTotalTests').textContent = String(totalTests);
+    $('kpiPassHint').textContent = `${totalPass} Pass (P = 3/3)`;
+    $('kpiTotalFail').textContent = String(totalFail);
+
+    // Timeline per Line 11..24
+    const linesToShow = lF === 'all' ? LINE_ORDER : [lF];
+    $('timelineWrap').innerHTML = linesToShow.map(ln => {
+      const laneRecs = recs.filter(r => String(r.line) === ln).sort((a, b) => (b.jcDate + ' ' + b.jcTime).localeCompare(a.jcDate + ' ' + a.jcTime));
+      const lnTests = laneRecs.reduce((s, r) => s + (r.totalTests || 0), 0);
+      const lnPass = laneRecs.reduce((s, r) => s + (r.totalPass || 0), 0);
+      const lnSr = lnTests > 0 ? Math.round((lnPass / lnTests) * 1000) / 10 : null;
+      const cardsHtml = laneRecs.length ? laneRecs.map(r => `
+        <div class="tl-card l-${esc(ln)}" data-open-detail="${esc(r.id)}">
+          <div class="tl-card-top">
+            <span class="tl-date">📅 ${fmtDateId(r.jcDate)}${r.jcTime ? ' · ' + esc(r.jcTime) : ''}</span>
+            <span class="rate-pill ${rateClass(r.successRate)}">${Number(r.successRate || 0).toFixed(1)}%</span>
+          </div>
+          <div class="tl-job">${esc(r.jobNo || '—')}${r.jobName ? ' — ' + esc(r.jobName) : ''}</div>
+          <div class="tl-machs">${(r.machines || []).map(m => `<span class="mach-chip">${esc(m)}</span>`).join('')}</div>
+          <div class="tl-foot">
+            <span>Pass: <b>${r.totalPass}/${r.totalTests}</b></span>
+            <span class="src-pill ${r.source === 'excel' ? 'excel' : 'manual'}">${r.source === 'excel' ? 'Excel' : 'Manual'}</span>
+          </div>
+        </div>
+      `).join('') : '<div class="tl-empty">Belum ada data Job Change pada Line ini untuk filter terpilih.</div>';
+
+      return `<div class="tl-lane">
+        <div class="tl-lane-head">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="line-chip l-${esc(ln)}">Line ${esc(ln)}</span>
+            <span style="font-size:12px;font-weight:800;color:var(--ink)">${laneRecs.length} Job Change</span>
+          </div>
+          <div class="tl-lane-meta">
+            ${lnSr !== null ? `<span>Avg Success Rate: <span class="rate-pill ${rateClass(lnSr)}">${lnSr.toFixed(1)}%</span></span>` : '<span>Belum ada uji</span>'}
+          </div>
+        </div>
+        <div class="tl-track">${cardsHtml}</div>
+      </div>`;
+    }).join('');
+
+    // Per-Line Success Rate Bar Cards
+    $('lineSrBars').innerHTML = LINE_ORDER.map(ln => {
+      const arr = recs.filter(r => String(r.line) === ln);
+      const t = arr.reduce((s, r) => s + (r.totalTests || 0), 0);
+      const p = arr.reduce((s, r) => s + (r.totalPass || 0), 0);
+      const sr = t > 0 ? Math.round((p / t) * 1000) / 10 : 0;
+      const col = LINE_COLORS[ln] || '#0f766e';
+      return `<div class="sr-bar-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span class="line-chip l-${ln}">Line ${ln}</span>
+          <span class="rate-pill ${t > 0 ? rateClass(sr) : 'mid'}">${t > 0 ? sr.toFixed(1) + '%' : '—'}</span>
+        </div>
+        <div class="sr-bar-track"><div class="sr-bar-fill" style="width:${t > 0 ? sr : 0}%;background:${col}"></div></div>
+        <div style="font-size:11px;color:var(--muted)"><b>${arr.length}</b> JC · Pass <b>${p}/${t}</b> uji</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Render Calendar (Input Data)
+  function renderCalendar() {
+    const mNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    $('calMonthLabel').textContent = `${mNames[CAL_MONTH]} ${CAL_YEAR}`;
+    const byDate = {};
+    (BOOT.records || []).forEach(r => {
+      (byDate[r.jcDate] = byDate[r.jcDate] || []).push(r);
+    });
+
+    const firstDay = new Date(CAL_YEAR, CAL_MONTH, 1).getDay();
+    const daysInMonth = new Date(CAL_YEAR, CAL_MONTH + 1, 0).getDate();
+    const prevDays = new Date(CAL_YEAR, CAL_MONTH, 0).getDate();
+    let html = '';
+    for (let i = firstDay - 1; i >= 0; i--) {
+      html += `<div class="cal-day is-other"><div class="cal-day-num"><span>${prevDays - i}</span></div></div>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${CAL_YEAR}-${String(CAL_MONTH + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const list = byDate[iso] || [];
+      const isToday = iso === BOOT.todayWib;
+      const dots = list.slice(0, 4).map(r => `<span class="cal-line-dot" style="background:${LINE_COLORS[r.line] || '#334155'}">L${esc(r.line)}</span>`).join('');
+      html += `<button type="button" class="cal-day ${isToday ? 'is-today' : ''}" data-cal-date="${iso}">
+        <div class="cal-day-num"><span>${d}</span>${list.length ? `<span class="cal-count">${list.length} JC</span>` : ''}</div>
+        <div class="cal-badges">${dots}</div>
+      </button>`;
+    }
+    $('calGrid').innerHTML = html;
+    if (SELECTED_DATE) renderDayDetailPanel(SELECTED_DATE);
+  }
+
+  function renderDayDetailPanel(iso) {
+    SELECTED_DATE = iso;
+    const panel = $('dayDetailPanel');
+    panel.style.display = 'block';
+    $('dayDetailTitle').textContent = `Data Job Change — ${fmtDateId(iso)}`;
+    const list = (BOOT.records || []).filter(r => r.jcDate === iso);
+    if (!list.length) {
+      $('dayRecordsList').innerHTML = `<div class="empty" style="padding:18px">Belum ada data Job Change pada tanggal ${fmtDateId(iso)}. Klik <b>✍️ Input Manual</b> atau <b>📥 Import Excel</b> di atas.</div>`;
+      return;
+    }
+    $('dayRecordsList').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Jam</th><th>Line</th><th>Job</th><th>Mesin</th><th>Success Rate</th><th>Aksi</th></tr></thead><tbody>` +
+      list.map(r => `<tr>
+        <td><b>${esc(r.jcTime || '—')}</b></td>
+        <td><span class="line-chip l-${esc(r.line)}">Line ${esc(r.line)}</span></td>
+        <td><b>${esc(r.jobNo)}</b> ${esc(r.jobName)}</td>
+        <td>${(r.machines || []).map(m => `<span class="mach-chip">${esc(m)}</span>`).join(' ')}</td>
+        <td><span class="rate-pill ${rateClass(r.successRate)}">${Number(r.successRate || 0).toFixed(1)}%</span></td>
+        <td style="white-space:nowrap">
+          <button type="button" class="btn btn-secondary btn-sm" data-open-detail="${esc(r.id)}">👁 Detail</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-edit-rec="${esc(r.id)}">✎ Edit</button>
+          <button type="button" class="btn btn-danger btn-sm" data-del-rec="${esc(r.id)}">🗑</button>
+        </td>
+      </tr>`).join('') + `</tbody></table></div>`;
+  }
+
+  // Pagination helper
+  function renderPager(elId, total, page, onChange) {
+    const el = $(elId);
+    if (!el) return;
+    if (!total) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const cur = Math.min(Math.max(1, page), totalPages);
+    const sIdx = (cur - 1) * PAGE_SIZE + 1, eIdx = Math.min(total, cur * PAGE_SIZE);
+    el.style.display = 'flex';
+    if (totalPages <= 1) { el.innerHTML = `<span>Menampilkan <b>${sIdx}–${eIdx}</b> dari <b>${total}</b> data</span><span>Halaman 1 / 1</span>`; return; }
+    let btns = `<button type="button" class="pm-pg-btn" data-pg="${cur - 1}" ${cur <= 1 ? 'disabled' : ''}>◀ Prev</button>`;
+    for (let p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || Math.abs(p - cur) <= 1) {
+        btns += `<button type="button" class="pm-pg-btn ${p === cur ? 'active' : ''}" data-pg="${p}">${p}</button>`;
+      }
+    }
+    btns += `<button type="button" class="pm-pg-btn" data-pg="${cur + 1}" ${cur >= totalPages ? 'disabled' : ''}>Next ▶</button>`;
+    el.innerHTML = `<span>Menampilkan <b>${sIdx}–${eIdx}</b> dari <b>${total}</b> data</span><div class="pm-pager-btns">${btns}</div>`;
+    el.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => {
+      const t = Number(b.dataset.pg); if (t >= 1 && t <= totalPages && t !== cur) onChange(t);
+    }));
+  }
+
+  // Render Database & Riwayat
+  function renderDatabase() {
+    const q = ($('dbSearch').value || '').trim().toLowerCase();
+    const lnF = $('dbLineFilter').value || 'all';
+    const srcF = $('dbSourceFilter').value || 'all';
+    const list = (BOOT.records || []).filter(r => {
+      if (lnF !== 'all' && String(r.line) !== lnF) return false;
+      if (srcF !== 'all' && r.source !== srcF) return false;
+      if (q) {
+        const hay = `${r.jcDate} line ${r.line} ${r.jobNo} ${r.jobName} ${r.handedOverBy} ${r.receivedBy} ${r.notes} ${Object.values(r.setupNames || {}).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (!list.length) {
+      $('dbTbody').innerHTML = '<tr><td colspan="8" class="empty">Belum ada data Job Change yang cocok.</td></tr>';
+      renderPager('dbPager', 0, 1, () => {});
+      return;
+    }
+    const pageList = list.slice((DB_PAGE - 1) * PAGE_SIZE, DB_PAGE * PAGE_SIZE);
+    $('dbTbody').innerHTML = pageList.map(r => `<tr>
+      <td style="white-space:nowrap"><b>${fmtDateId(r.jcDate)}</b><div style="font-size:10.5px;color:#647b85">${esc(r.jcTime || '—')}</div></td>
+      <td><span class="line-chip l-${esc(r.line)}">Line ${esc(r.line)}</span></td>
+      <td><b>${esc(r.jobNo || '—')}</b><div style="font-size:11px;color:#526b75">${esc(r.jobName || '')}</div></td>
+      <td><div style="display:flex;gap:3px;flex-wrap:wrap;max-width:170px">${(r.machines || []).map(m => `<span class="mach-chip">${esc(m)}</span>`).join('')}</div></td>
+      <td style="white-space:nowrap;font-weight:750">${r.totalPass} / ${r.totalTests}</td>
+      <td><span class="rate-pill ${rateClass(r.successRate)}">${Number(r.successRate || 0).toFixed(1)}%</span></td>
+      <td><span class="src-pill ${r.source === 'excel' ? 'excel' : 'manual'}">${r.source === 'excel' ? 'Excel' : 'Manual'}</span></td>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn btn-secondary btn-sm" data-open-detail="${esc(r.id)}" title="Lihat Form">👁</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-edit-rec="${esc(r.id)}" title="Edit">✎</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-export-one="${esc(r.id)}" title="Export Excel Form">📊</button>
+        <button type="button" class="btn btn-danger btn-sm" data-del-rec="${esc(r.id)}" title="Hapus">🗑</button>
+      </td>
+    </tr>`).join('');
+    renderPager('dbPager', list.length, DB_PAGE, (p) => { DB_PAGE = p; renderDatabase(); });
+  }
+
+  function renderHistory() {
+    const q = ($('histSearch').value || '').trim().toLowerCase();
+    const list = (BOOT.records || []).filter(r => {
+      if (!q) return true;
+      const hay = `${r.jcDate} line ${r.line} ${r.jobNo} ${r.jobName} ${r.handedOverBy} ${r.receivedBy} ${r.notes} ${Object.values(r.setupNames || {}).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
+    if (!list.length) {
+      $('histTbody').innerHTML = '<tr><td colspan="7" class="empty">Belum ada riwayat Job Change.</td></tr>';
+      renderPager('histPager', 0, 1, () => {});
+      return;
+    }
+    const pageList = list.slice((HIST_PAGE - 1) * PAGE_SIZE, HIST_PAGE * PAGE_SIZE);
+    $('histTbody').innerHTML = pageList.map(r => {
+      const setups = [...new Set(Object.values(r.setupNames || {}).filter(Boolean))].join(', ') || '—';
+      const hand = [r.handedOverBy, r.receivedBy].filter(Boolean).join(' → ') || '—';
+      return `<tr>
+        <td style="white-space:nowrap"><b>${fmtDateId(r.jcDate)}</b><div style="font-size:10.5px;color:#647b85">${esc(r.jcTime || '—')}</div></td>
+        <td><span class="line-chip l-${esc(r.line)}">Line ${esc(r.line)}</span> <b style="margin-left:4px">${esc(r.jobNo)}</b> ${esc(r.jobName)}</td>
+        <td><span class="rate-pill ${rateClass(r.successRate)}">${Number(r.successRate || 0).toFixed(1)}%</span></td>
+        <td style="font-size:11.5px;font-weight:700">${esc(setups)}</td>
+        <td style="font-size:11.5px;color:#35545f">${esc(hand)}</td>
+        <td style="font-size:11.5px;color:#526b75;max-width:170px;word-break:break-word">${esc(r.notes || '—')}</td>
+        <td style="white-space:nowrap">
+          <button type="button" class="btn btn-secondary btn-sm" data-open-detail="${esc(r.id)}">👁 Form</button>
+          <button type="button" class="btn btn-danger btn-sm" data-del-rec="${esc(r.id)}">🗑</button>
+        </td>
+      </tr>`;
+    }).join('');
+    renderPager('histPager', list.length, HIST_PAGE, (p) => { HIST_PAGE = p; renderHistory(); });
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderCalendar();
+    renderDatabase();
+    renderHistory();
+  }
+
+  // =========================================================================
+  // EDITOR FORM (MANUAL & IMPORT EXCEL)
+  // =========================================================================
+  function renderMachinePicker() {
+    const ln = $('jcLineInput').value || '11';
+    const avail = LINE_MACHINES[ln] || ['FP1','FP2','FP3','MCAL4','MULTI4'];
+    const selectedSet = new Set(FORM_STATE.machines || []);
+    $('jcMachPicker').innerHTML = `<span style="font-size:11px;font-weight:850;color:#5a747f;margin-right:4px">MESIN DIPAKAI (Line ${esc(ln)}):</span>` +
+      avail.map(m => `<label class="mach-chk"><input type="checkbox" value="${esc(m)}" ${selectedSet.has(m) ? 'checked' : ''}><span>${esc(m)}</span></label>`).join('');
+    $('jcMachPicker').querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const checked = Array.from($('jcMachPicker').querySelectorAll('input:checked')).map(x => x.value);
+        if (!checked.length) { cb.checked = true; showToast('Minimal pilih 1 mesin.'); return; }
+        FORM_STATE.machines = checked;
+        renderJcFormTable();
+      });
+    });
+  }
+
+  function resClass(val) {
+    const v = String(val || '').trim().toUpperCase();
+    if (v === 'P') return 'v-P';
+    if (v === '2/3') return 'v-23';
+    if (v === '1/3') return 'v-13';
+    if (v === '0/3') return 'v-03';
+    return 'v-empty';
+  }
+
+  function updateLiveStatsBanner() {
+    const st = computeFormStats();
+    $('jcLiveStats').innerHTML = `Pass <b>${st.pass}</b> / <b>${st.total}</b> uji · Fail: <b style="color:#be123c">${st.fail}</b> · Success Rate: <span class="rate-pill ${rateClass(st.rate)}">${st.rate.toFixed(1)}%</span>`;
+  }
+
+  function renderJcFormTable() {
+    const machs = FORM_STATE.machines || ['FP1'];
+    const rows = FORM_STATE.rows || [];
+    const tbl = $('jcFormTable');
+
+    const hdr1 = `<tr>
+      <th rowspan="2" style="width:92px">GAUGE</th>
+      <th rowspan="2" style="min-width:140px">SAMPLES</th>
+      <th rowspan="2" style="width:105px">Threshold<br>Dipasang</th>
+      <th rowspan="2" style="width:48px">Jml</th>
+      ${machs.map(m => `<th>${esc(m)}</th>`).join('')}
+      <th rowspan="2" style="width:32px">×</th>
+    </tr>`;
+    const hdr2 = `<tr>
+      ${machs.map(m => `<th style="background:#143b49;padding:3px"><button type="button" data-fill-all-p="${esc(m)}" style="border:0;background:#149689;color:#fff;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px;cursor:pointer" title="Isi semua baris mesin ${esc(m)} dengan P">Rjct · Set P</button></th>`).join('')}
+    </tr>`;
+
+    const body = rows.map((r, rIdx) => {
+      const cells = machs.map(m => {
+        const val = (r.results && r.results[m]) || '';
+        return `<td>
+          <select class="jc-res-sel ${resClass(val)}" data-r="${rIdx}" data-m="${esc(m)}">
+            <option value="" ${val === '' ? 'selected' : ''}>—</option>
+            <option value="P" ${val === 'P' ? 'selected' : ''}>P</option>
+            <option value="2/3" ${val === '2/3' ? 'selected' : ''}>2/3</option>
+            <option value="1/3" ${val === '1/3' ? 'selected' : ''}>1/3</option>
+            <option value="0/3" ${val === '0/3' ? 'selected' : ''}>0/3</option>
+          </select>
+        </td>`;
+      }).join('');
+      return `<tr>
+        <td class="jc-gauge"><input type="text" data-rf="gauge" data-r="${rIdx}" value="${esc(r.gauge || '')}" style="text-align:center;font-weight:800"></td>
+        <td><input type="text" data-rf="sample" data-r="${rIdx}" value="${esc(r.sample || '')}" style="font-weight:700"></td>
+        <td><input type="text" data-rf="threshold" data-r="${rIdx}" value="${esc(r.threshold || '')}" placeholder="—"></td>
+        <td><input type="number" min="0" data-rf="qty" data-r="${rIdx}" value="${r.qty != null ? r.qty : 1}" style="text-align:center"></td>
+        ${cells}
+        <td style="text-align:center"><button type="button" data-del-row="${rIdx}" style="border:0;background:transparent;color:#be123c;font-weight:900;cursor:pointer" title="Hapus baris">×</button></td>
+      </tr>`;
+    }).join('');
+
+    const footCid = `<tr style="background:#f4f9f8">
+      <td colspan="4" style="text-align:right;font-weight:850;padding-right:10px;color:#123847">CID Invalid %</td>
+      ${machs.map(m => `<td><input type="text" data-foot="cidInvalid" data-m="${esc(m)}" value="${esc((FORM_STATE.cidInvalid && FORM_STATE.cidInvalid[m]) || '')}" placeholder="0.01" style="text-align:center;font-weight:750"></td>`).join('')}
+      <td></td>
+    </tr>`;
+    const footSetup = `<tr style="background:#f4f9f8">
+      <td colspan="4" style="text-align:right;font-weight:850;padding-right:10px;color:#123847">Setup Name</td>
+      ${machs.map(m => `<td><input type="text" data-foot="setupNames" data-m="${esc(m)}" value="${esc((FORM_STATE.setupNames && FORM_STATE.setupNames[m]) || '')}" placeholder="PIC" style="text-align:center;font-weight:750"></td>`).join('')}
+      <td></td>
+    </tr>`;
+    const footVal = `<tr style="background:#f4f9f8">
+      <td colspan="4" style="text-align:right;font-weight:850;padding-right:10px;color:#123847">Validasi Name &amp; Time</td>
+      ${machs.map(m => `<td><input type="text" data-foot="validation" data-m="${esc(m)}" value="${esc((FORM_STATE.validation && FORM_STATE.validation[m]) || '')}" placeholder="JC" style="text-align:center;font-weight:750"></td>`).join('')}
+      <td></td>
+    </tr>`;
+
+    tbl.innerHTML = `<thead>${hdr1}${hdr2}</thead><tbody>${body}${footCid}${footSetup}${footVal}</tbody>`;
+
+    tbl.querySelectorAll('.jc-res-sel').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const rIdx = Number(sel.dataset.r), m = sel.dataset.m;
+        if (!FORM_STATE.rows[rIdx].results) FORM_STATE.rows[rIdx].results = {};
+        FORM_STATE.rows[rIdx].results[m] = sel.value;
+        sel.className = 'jc-res-sel ' + resClass(sel.value);
+        updateLiveStatsBanner();
+      });
+    });
+    tbl.querySelectorAll('[data-rf]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const rIdx = Number(inp.dataset.r), field = inp.dataset.rf;
+        FORM_STATE.rows[rIdx][field] = field === 'qty' ? Number(inp.value) || 0 : inp.value;
+      });
+    });
+    tbl.querySelectorAll('[data-foot]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const key = inp.dataset.foot, m = inp.dataset.m;
+        if (!FORM_STATE[key]) FORM_STATE[key] = {};
+        FORM_STATE[key][m] = inp.value;
+      });
+    });
+    tbl.querySelectorAll('[data-del-row]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        FORM_STATE.rows.splice(Number(btn.dataset.delRow), 1);
+        renderJcFormTable();
+      });
+    });
+    tbl.querySelectorAll('[data-fill-all-p]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.fillAllP;
+        FORM_STATE.rows.forEach(r => {
+          if (!r.results) r.results = {};
+          if (!r.results[m]) r.results[m] = 'P';
+        });
+        renderJcFormTable();
+      });
+    });
+    updateLiveStatsBanner();
+  }
+
+  function setEditorMode(mode) {
+    document.querySelectorAll('[data-input-mode]').forEach(b => b.classList.toggle('active', b.dataset.inputMode === mode));
+    $('jcExcelPane').style.display = mode === 'excel' ? 'block' : 'none';
+  }
+
+  function openJcEditor(rec, defaultDate, startMode) {
+    $('jcEditorStatus').textContent = '';
+    $('jcEditorStatus').className = 'status-msg';
+    $('jcSheetPickerWrap').style.display = 'none';
+    LOADED_EXCEL_WB = null;
+    setEditorMode(startMode || 'manual');
+
+    if (rec) {
+      $('jcEditorTitle').textContent = `Edit Job Change — Line ${rec.line} · ${rec.jobNo || rec.jobName}`;
+      $('jcEditId').value = rec.id;
+      $('jcSourceInput').value = rec.source || 'manual';
+      $('jcDateInput').value = rec.jcDate || BOOT.todayWib;
+      $('jcTimeInput').value = rec.jcTime || '17:00';
+      $('jcLineInput').value = rec.line || '11';
+      $('jcJobNoInput').value = rec.jobNo || '';
+      $('jcJobNameInput').value = rec.jobName || '';
+      $('jcHandedByInput').value = rec.handedOverBy || '';
+      $('jcReceivedByInput').value = rec.receivedBy || '';
+      $('jcNotesInput').value = rec.notes || '';
+      FORM_STATE = {
+        machines: [...(rec.machines || ['FP1'])],
+        rows: (rec.rows || []).map(r => ({ gauge: r.gauge, sample: r.sample, threshold: r.threshold || '', qty: r.qty != null ? r.qty : 1, results: { ...(r.results || {}) } })),
+        cidInvalid: { ...(rec.cidInvalid || {}) },
+        setupNames: { ...(rec.setupNames || {}) },
+        validation: { ...(rec.validation || {}) }
+      };
+    } else {
+      $('jcEditorTitle').textContent = 'Input Job Change Baru';
+      $('jcEditId').value = '';
+      $('jcSourceInput').value = startMode === 'excel' ? 'excel' : 'manual';
+      $('jcDateInput').value = defaultDate || SELECTED_DATE || BOOT.todayWib;
+      $('jcTimeInput').value = '17:00';
+      $('jcLineInput').value = '12';
+      $('jcJobNoInput').value = '';
+      $('jcJobNameInput').value = '';
+      $('jcHandedByInput').value = '';
+      $('jcReceivedByInput').value = '';
+      $('jcNotesInput').value = '*FP INTEGRITY OK';
+      FORM_STATE = {
+        machines: ['FP1', 'FP2', 'FP3'],
+        rows: DEFAULT_JC_TEMPLATE.map(t => ({ ...t, results: {} })),
+        cidInvalid: {}, setupNames: {}, validation: {}
+      };
+    }
+    renderMachinePicker();
+    renderJcFormTable();
+    $('jcEditorDialog').showModal();
+  }
+
+  // Excel Parser (Form Serah Terima Job Change)
+  function cellText(cell) {
+    if (!cell || cell.value == null) return '';
+    if (cell.value instanceof Date) return cell.value.toISOString().slice(0, 10);
+    if (typeof cell.value === 'object' && cell.value.result != null) return String(cell.value.result).trim();
+    if (typeof cell.value === 'object' && cell.value.richText) return cell.value.richText.map(r => r.text).join('').trim();
+    return String(cell.text || cell.value || '').trim();
+  }
+  function parseExcelSheetToForm(ws) {
+    const shName = String(ws.name || '').toUpperCase();
+    let line = $('jcLineInput').value || '12';
+    const shMatch = shName.match(/(11|12|14|21|22|24)/);
+    if (shMatch) line = shMatch[1];
+
+    let jcDate = BOOT.todayWib, jcTime = '', jobNo = '', jobName = '', handed = '', received = '';
+    const notesArr = [];
+    let hdrMachRow = 8, hdrSubRow = 9;
+
+    for (let r = 1; r <= Math.min(12, ws.rowCount); r++) {
+      for (let c = 1; c <= Math.min(14, ws.columnCount); c++) {
+        const txt = cellText(ws.getRow(r).getCell(c));
+        const up = txt.toUpperCase();
+        if (up === 'DATE:' || up === 'DATE') {
+          const v = ws.getRow(r).getCell(c + 1).value;
+          if (v instanceof Date && !isNaN(v.getTime())) jcDate = v.toISOString().slice(0, 10);
+          else if (typeof v === 'number' && v > 20000) jcDate = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000).toISOString().slice(0, 10);
+        }
+        if (up.startsWith('TIME:')) {
+          jcTime = txt.replace(/^TIME:\s*/i, '').trim();
+        }
+        if (up === 'JOB:' || up === 'JOB') {
+          jobNo = cellText(ws.getRow(r).getCell(c + 1));
+          jobName = cellText(ws.getRow(r).getCell(c + 2));
+        }
+        if (up.startsWith('LINE:')) {
+          const lm = (txt + ' ' + cellText(ws.getRow(r).getCell(c + 1))).match(/(11|12|14|21|22|24)/);
+          if (lm) line = lm[1];
+        }
+        if (up === 'GAUGE') { hdrSubRow = r; hdrMachRow = r - 1; }
+      }
+    }
+
+    // Detect machine columns from hdrMachRow & hdrSubRow
+    const machCols = [];
+    for (let c = 5; c <= Math.min(16, ws.columnCount); c++) {
+      const topTxt = cellText(ws.getRow(hdrMachRow).getCell(c)).toUpperCase();
+      const subTxt = cellText(ws.getRow(hdrSubRow).getCell(c)).toUpperCase();
+      let mc = '';
+      if (/^FP\s*[1-6]$/.test(topTxt)) mc = topTxt.replace(/\s+/g, '');
+      else if (subTxt.includes('MCAL')) mc = 'MCAL4';
+      else if (subTxt.includes('MULTI')) mc = 'MULTI4';
+      else if (/^FP\s*[1-6]$/.test(subTxt)) mc = subTxt.replace(/\s+/g, '');
+      if (mc && !machCols.some(x => x.machine === mc)) machCols.push({ col: c, machine: mc });
+    }
+    if (!machCols.length) throw new Error('Kolom mesin (FP1..FP6 / MCAL4 / MULTI4) tidak ditemukan pada sheet "' + ws.name + '".');
+
+    const rows = [];
+    const cidInvalid = {}, setupNames = {}, validation = {};
+    let curGauge = '';
+
+    for (let r = hdrSubRow + 1; r <= ws.rowCount; r++) {
+      const row = ws.getRow(r);
+      const c1 = cellText(row.getCell(1));
+      const c2 = cellText(row.getCell(2));
+      const c3 = cellText(row.getCell(3));
+      const c4 = cellText(row.getCell(4));
+      const c1Up = c1.toUpperCase(), c3Up = c3.toUpperCase();
+
+      if (c1Up.includes('CID INVAL')) {
+        machCols.forEach(mc => { const v = cellText(row.getCell(mc.col)); if (v) cidInvalid[mc.machine] = v; });
+        continue;
+      }
+      if (c3Up.includes('SETUP NAME')) {
+        machCols.forEach(mc => { const v = cellText(row.getCell(mc.col)); if (v) setupNames[mc.machine] = v; });
+        continue;
+      }
+      if (c3Up.includes('VALIDASI')) {
+        machCols.forEach(mc => { const v = cellText(row.getCell(mc.col)); if (v) validation[mc.machine] = v; });
+        if (c1 && !c1Up.includes('VALIDASI')) notesArr.push(c1);
+        continue;
+      }
+      if (c1.startsWith('*') && c1.length > 2) { notesArr.push(c1); continue; }
+      if (r >= 56 && (c3 || cellText(row.getCell(6)))) {
+        if (!handed && c3) handed = c3;
+        if (!received && cellText(row.getCell(6))) received = cellText(row.getCell(6));
+        continue;
+      }
+
+      if (c1 && !c1Up.includes('O =VALIDASI') && !c1Up.includes('SAMPEL NSA')) curGauge = c1;
+      if (!c2) continue;
+
+      const results = {};
+      machCols.forEach(mc => {
+        const rv = cellText(row.getCell(mc.col)).toUpperCase();
+        if (rv === 'P' || /^\d+\/\d+$/.test(rv)) results[mc.machine] = rv;
+      });
+      rows.push({
+        gauge: curGauge || 'Others',
+        sample: c2,
+        threshold: c3,
+        qty: Number(c4) || 1,
+        results
+      });
+    }
+
+    $('jcSourceInput').value = 'excel';
+    $('jcDateInput').value = jcDate;
+    $('jcTimeInput').value = /^\d{2}:\d{2}$/.test(jcTime) ? jcTime : '17:00';
+    $('jcLineInput').value = line;
+    $('jcJobNoInput').value = jobNo;
+    $('jcJobNameInput').value = jobName;
+    $('jcHandedByInput').value = handed;
+    $('jcReceivedByInput').value = received;
+    $('jcNotesInput').value = notesArr.join(' · ');
+    FORM_STATE = {
+      machines: machCols.map(x => x.machine),
+      rows: rows.length ? rows : DEFAULT_JC_TEMPLATE.map(t => ({ ...t, results: {} })),
+      cidInvalid, setupNames, validation
+    };
+    renderMachinePicker();
+    renderJcFormTable();
+    setEditorMode('manual');
+    showToast(`Sheet "${ws.name}" dimuat (${rows.length} baris sample, ${machCols.length} mesin). Silakan cek lalu Simpan.`);
+  }
+
+  // Detail View Modal
+  function openDetailModal(rec) {
+    ACTIVE_DETAIL_REC = rec;
+    $('jcDetailTitle').textContent = `Line ${rec.line} · Job ${rec.jobNo || '—'}${rec.jobName ? ' — ' + rec.jobName : ''}`;
+    $('jcDetailSub').textContent = `Tanggal: ${fmtDateId(rec.jcDate)} ${rec.jcTime || ''} · Success Rate: ${Number(rec.successRate || 0).toFixed(1)}% (${rec.totalPass}/${rec.totalTests} uji) · Sumber: ${rec.source === 'excel' ? 'Excel' : 'Manual'}`;
+    const machs = rec.machines || [];
+    const rows = rec.rows || [];
+    const tblHtml = `<div class="jc-form-wrap"><table class="jc-tbl">
+      <thead>
+        <tr><th rowspan="2">GAUGE</th><th rowspan="2">SAMPLES</th><th rowspan="2">Threshold</th><th rowspan="2">Jml</th>${machs.map(m => `<th>${esc(m)}</th>`).join('')}</tr>
+        <tr>${machs.map(() => `<th style="background:#143b49">Rjct</th>`).join('')}</tr>
+      </thead>
+      <tbody>
+        ${rows.map(r => `<tr>
+          <td class="jc-gauge">${esc(r.gauge || '')}</td>
+          <td style="font-weight:700">${esc(r.sample || '')}</td>
+          <td style="text-align:center">${esc(r.threshold || '—')}</td>
+          <td style="text-align:center">${r.qty != null ? r.qty : 1}</td>
+          ${machs.map(m => {
+            const v = (r.results && r.results[m]) || '';
+            const cls = resClass(v);
+            return `<td style="text-align:center;font-weight:850" class="${cls === 'v-P' ? 'rate-pill hi' : (cls === 'v-empty' ? '' : 'rate-pill lo')}">${esc(v || '—')}</td>`;
+          }).join('')}
+        </tr>`).join('')}
+        <tr style="background:#f4f9f8"><td colspan="4" style="text-align:right;font-weight:850;padding-right:8px">CID Invalid %</td>${machs.map(m => `<td style="text-align:center;font-weight:750">${esc((rec.cidInvalid && rec.cidInvalid[m]) || '—')}</td>`).join('')}</tr>
+        <tr style="background:#f4f9f8"><td colspan="4" style="text-align:right;font-weight:850;padding-right:8px">Setup Name</td>${machs.map(m => `<td style="text-align:center;font-weight:750">${esc((rec.setupNames && rec.setupNames[m]) || '—')}</td>`).join('')}</tr>
+        <tr style="background:#f4f9f8"><td colspan="4" style="text-align:right;font-weight:850;padding-right:8px">Validasi</td>${machs.map(m => `<td style="text-align:center;font-weight:750">${esc((rec.validation && rec.validation[m]) || '—')}</td>`).join('')}</tr>
+      </tbody>
+    </table></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:#35545f;padding:8px 12px;background:#f8fbfa;border:1px solid var(--line);border-radius:10px">
+      <div><b>Catatan:</b> ${esc(rec.notes || '—')}</div>
+      <div><b>Serah Terima:</b> ${esc(rec.handedOverBy || '—')} → ${esc(rec.receivedBy || '—')}</div>
+    </div>`;
+    $('jcDetailBody').innerHTML = tblHtml;
+    $('jcDetailDialog').showModal();
+  }
+
+  // Export Single Form to Excel (Format Form Serah Terima)
+  async function exportSingleFormExcel(rec) {
+    try {
+      showToast('Menyiapkan file Excel Form Job Change…');
+      await ensureExcelJs();
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Line ' + rec.line);
+      const machs = rec.machines || ['FP1'];
+      const totalCols = 4 + machs.length;
+      const thin = { top:{style:'thin',color:{argb:'FFCBD5E1'}}, left:{style:'thin',color:{argb:'FFCBD5E1'}}, bottom:{style:'thin',color:{argb:'FFCBD5E1'}}, right:{style:'thin',color:{argb:'FFCBD5E1'}} };
+
+      ws.mergeCells(1, 1, 1, totalCols);
+      const title = ws.getRow(1).getCell(1);
+      title.value = 'JOB CHANGE FP CHALLENGE SAMPLES REQUIRED';
+      title.font = { name:'Calibri', size:14, bold:true, color:{argb:'FFFFFFFF'} };
+      title.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF0B2833'} };
+      title.alignment = { vertical:'middle', horizontal:'center' };
+      ws.getRow(1).height = 28;
+
+      ws.getRow(3).values = ['DATE:', fmtDateId(rec.jcDate), 'TIME:', rec.jcTime || '—', 'LINE:', 'Line ' + rec.line];
+      ws.getRow(4).values = ['JOB:', rec.jobNo || '—', rec.jobName || '', 'SUCCESS RATE:', Number(rec.successRate || 0).toFixed(1) + '%'];
+      [3, 4].forEach(r => { ws.getRow(r).font = { name:'Calibri', size:10.5, bold:true }; });
+
+      const rH1 = ws.getRow(6), rH2 = ws.getRow(7);
+      rH1.height = 20; rH2.height = 18;
+      ['GAUGE','SAMPLES','Threshold','Jml'].forEach((lbl, i) => {
+        ws.mergeCells(6, i + 1, 7, i + 1);
+        const c = rH1.getCell(i + 1);
+        c.value = lbl; c.font = { name:'Calibri', size:10, bold:true, color:{argb:'FFFFFFFF'} };
+        c.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF0F766E'} };
+        c.alignment = { vertical:'middle', horizontal:'center' }; c.border = thin;
+        rH2.getCell(i + 1).border = thin;
+      });
+      machs.forEach((m, i) => {
+        const c1 = rH1.getCell(5 + i), c2 = rH2.getCell(5 + i);
+        c1.value = m; c1.font = { name:'Calibri', size:10, bold:true, color:{argb:'FFFFFFFF'} };
+        c1.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF0F766E'} }; c1.alignment = { vertical:'middle', horizontal:'center' }; c1.border = thin;
+        c2.value = 'Rjct'; c2.font = { name:'Calibri', size:9.5, bold:true, color:{argb:'FF123847'} };
+        c2.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFE6F4F1'} }; c2.alignment = { vertical:'middle', horizontal:'center' }; c2.border = thin;
+      });
+
+      let rPtr = 8;
+      (rec.rows || []).forEach(r => {
+        const row = ws.getRow(rPtr++);
+        row.getCell(1).value = r.gauge || '';
+        row.getCell(2).value = r.sample || '';
+        row.getCell(3).value = r.threshold || '';
+        row.getCell(4).value = r.qty != null ? r.qty : 1;
+        for (let k = 1; k <= 4; k++) { row.getCell(k).border = thin; row.getCell(k).alignment = { vertical:'middle', horizontal: k === 2 ? 'left' : 'center' }; }
+        machs.forEach((m, i) => {
+          const v = (r.results && r.results[m]) || '';
+          const c = row.getCell(5 + i);
+          c.value = v; c.border = thin; c.alignment = { vertical:'middle', horizontal:'center' };
+          if (v === 'P') { c.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFDCFCE7'} }; c.font = { bold:true, color:{argb:'FF065F46'} }; }
+          else if (v) { c.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFFE4E6'} }; c.font = { bold:true, color:{argb:'FF9F1239'} }; }
+        });
+      });
+
+      [['CID Invalid %', rec.cidInvalid], ['Setup Name', rec.setupNames], ['Validasi', rec.validation]].forEach(([lbl, map]) => {
+        const row = ws.getRow(rPtr++);
+        ws.mergeCells(row.number, 1, row.number, 4);
+        row.getCell(1).value = lbl; row.getCell(1).font = { bold:true }; row.getCell(1).alignment = { horizontal:'right' };
+        for (let k = 1; k <= 4; k++) row.getCell(k).border = thin;
+        machs.forEach((m, i) => { const c = row.getCell(5 + i); c.value = (map && map[m]) || ''; c.alignment = { horizontal:'center' }; c.border = thin; });
+      });
+
+      ws.getRow(rPtr + 1).values = ['Catatan:', rec.notes || '—', 'Diserahkan:', rec.handedOverBy || '—', 'Diterima:', rec.receivedBy || '—'];
+      ws.getColumn(1).width = 16; ws.getColumn(2).width = 24; ws.getColumn(3).width = 14; ws.getColumn(4).width = 8;
+      for (let i = 5; i <= totalCols; i++) ws.getColumn(i).width = 11;
+
+      const buf = await wb.xlsx.writeBuffer();
+      const url = URL.createObjectURL(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a'); a.href = url; a.download = `Form_Job_Change_L${rec.line}_${rec.jobNo || rec.jcDate}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('File Excel Form Job Change berhasil diunduh.');
+    } catch (err) { showToast('Gagal export Excel: ' + (err.message || err)); }
+  }
+
+  async function exportSummaryExcel() {
+    try {
+      showToast('Menyiapkan Rekap Excel Job Change…');
+      await ensureExcelJs();
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Rekap Job Change');
+      ws.addRow(['Tanggal', 'Jam', 'Line', 'No. Job', 'Nama Job', 'Mesin', 'Pass', 'Total Uji', 'Success Rate (%)', 'Setup Name', 'Serah Terima', 'Catatan', 'Sumber']);
+      ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      ws.getRow(1).eachCell(c => { c.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF0B2833'} }; });
+      (BOOT.records || []).forEach(r => {
+        ws.addRow([
+          r.jcDate, r.jcTime, 'Line ' + r.line, r.jobNo, r.jobName, (r.machines || []).join(', '),
+          r.totalPass, r.totalTests, r.successRate,
+          [...new Set(Object.values(r.setupNames || {}).filter(Boolean))].join(', '),
+          [r.handedOverBy, r.receivedBy].filter(Boolean).join(' -> '),
+          r.notes, r.source
+        ]);
+      });
+      ws.columns.forEach(c => { c.width = 16; });
+      const buf = await wb.xlsx.writeBuffer();
+      const url = URL.createObjectURL(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a'); a.href = url; a.download = `Rekap_Job_Change_${BOOT.todayWib}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('Rekap Excel Job Change berhasil diunduh.');
+    } catch (err) { showToast('Gagal export rekap: ' + (err.message || err)); }
+  }
+
+  // Bootstrap + Cache
+  function hydrateCache() {
+    try {
+      const raw = localStorage.getItem(JC_CACHE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.records)) { BOOT = parsed; renderAll(); }
+    } catch (_e) {}
+  }
+  async function refreshBootstrap() {
+    try {
+      BOOT = await api('getJcBootstrapData');
+      try { localStorage.setItem(JC_CACHE_KEY, JSON.stringify(BOOT)); } catch (_e) {}
+      renderAll();
+    } catch (err) {
+      showToast('Gagal memuat data Job Change: ' + (err.message || err));
+    }
+  }
+
+  // Events
+  $('dashMonthFilter').addEventListener('change', renderDashboard);
+  $('dashLineFilter').addEventListener('change', renderDashboard);
+  $('dbSearch').addEventListener('input', () => { DB_PAGE = 1; renderDatabase(); });
+  $('dbLineFilter').addEventListener('change', () => { DB_PAGE = 1; renderDatabase(); });
+  $('dbSourceFilter').addEventListener('change', () => { DB_PAGE = 1; renderDatabase(); });
+  $('histSearch').addEventListener('input', () => { HIST_PAGE = 1; renderHistory(); });
+
+  $('calPrevBtn').addEventListener('click', () => { CAL_MONTH--; if (CAL_MONTH < 0) { CAL_MONTH = 11; CAL_YEAR--; } renderCalendar(); });
+  $('calNextBtn').addEventListener('click', () => { CAL_MONTH++; if (CAL_MONTH > 11) { CAL_MONTH = 0; CAL_YEAR++; } renderCalendar(); });
+  $('calTodayBtn').addEventListener('click', () => { const n = new Date(); CAL_YEAR = n.getFullYear(); CAL_MONTH = n.getMonth(); renderCalendar(); });
+
+  $('quickAddJcBtn').addEventListener('click', () => openJcEditor(null, BOOT.todayWib, 'manual'));
+  $('quickExcelImportBtn').addEventListener('click', () => openJcEditor(null, BOOT.todayWib, 'excel'));
+  $('dayAddManualBtn').addEventListener('click', () => openJcEditor(null, SELECTED_DATE, 'manual'));
+  $('dayAddExcelBtn').addEventListener('click', () => openJcEditor(null, SELECTED_DATE, 'excel'));
+  $('dashExportAllBtn').addEventListener('click', exportSummaryExcel);
+  $('dbExportBtn').addEventListener('click', exportSummaryExcel);
+
+  document.querySelectorAll('[data-input-mode]').forEach(b => b.addEventListener('click', () => setEditorMode(b.dataset.inputMode)));
+  $('jcLineInput').addEventListener('change', () => {
+    const ln = $('jcLineInput').value;
+    const avail = LINE_MACHINES[ln] || ['FP1','FP2','FP3'];
+    FORM_STATE.machines = FORM_STATE.machines.filter(m => avail.includes(m));
+    if (!FORM_STATE.machines.length) FORM_STATE.machines = avail.slice(0, 3);
+    renderMachinePicker();
+    renderJcFormTable();
+  });
+  $('jcAddSampleRowBtn').addEventListener('click', () => {
+    FORM_STATE.rows.push({ gauge: 'Others', sample: '', threshold: '', qty: 1, results: {} });
+    renderJcFormTable();
+  });
+  $('jcResetTemplateBtn').addEventListener('click', () => {
+    FORM_STATE.rows = DEFAULT_JC_TEMPLATE.map(t => ({ ...t, results: {} }));
+    renderJcFormTable();
+  });
+
+  // Excel file picker
+  $('jcDropBox').addEventListener('click', () => { $('jcExcelFile').value = ''; $('jcExcelFile').click(); });
+  $('jcExcelFile').addEventListener('change', async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      showToast('Membaca file Excel Job Change…');
+      await ensureExcelJs();
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(await file.arrayBuffer());
+      const nonEmpty = wb.worksheets.filter(s => s.rowCount > 5);
+      if (!nonEmpty.length) throw new Error('Tidak ada sheet berisi data pada file Excel ini.');
+      LOADED_EXCEL_WB = wb;
+      if (nonEmpty.length === 1) {
+        parseExcelSheetToForm(nonEmpty[0]);
+      } else {
+        $('jcSheetSelect').innerHTML = nonEmpty.map(s => `<option value="${esc(s.name)}">${esc(s.name)} (${s.rowCount} baris)</option>`).join('');
+        $('jcSheetPickerWrap').style.display = 'block';
+        showToast(`Ditemukan ${nonEmpty.length} sheet. Pilih sheet yang ingin dimuat.`);
+      }
+    } catch (err) {
+      showToast('Gagal membaca Excel: ' + (err.message || err));
+    }
+  });
+  $('jcLoadSheetBtn').addEventListener('click', () => {
+    if (!LOADED_EXCEL_WB) return;
+    const ws = LOADED_EXCEL_WB.getWorksheet($('jcSheetSelect').value);
+    if (ws) parseExcelSheetToForm(ws);
+  });
+
+  // Save Job Change
+  $('jcSaveBtn').addEventListener('click', async () => {
+    const payload = {
+      id: $('jcEditId').value.trim() || undefined,
+      jcDate: $('jcDateInput').value,
+      jcTime: $('jcTimeInput').value,
+      line: $('jcLineInput').value,
+      jobNo: $('jcJobNoInput').value.trim(),
+      jobName: $('jcJobNameInput').value.trim(),
+      machines: FORM_STATE.machines,
+      rows: FORM_STATE.rows.filter(r => String(r.sample || '').trim() !== ''),
+      cidInvalid: FORM_STATE.cidInvalid,
+      setupNames: FORM_STATE.setupNames,
+      validation: FORM_STATE.validation,
+      handedOverBy: $('jcHandedByInput').value.trim(),
+      receivedBy: $('jcReceivedByInput').value.trim(),
+      notes: $('jcNotesInput').value.trim(),
+      source: $('jcSourceInput').value || 'manual'
+    };
+    if (!payload.jcDate) { $('jcEditorStatus').textContent = 'Tanggal wajib diisi.'; $('jcEditorStatus').className = 'status-msg err'; return; }
+    if (!payload.jobNo && !payload.jobName) { $('jcEditorStatus').textContent = 'No. Job atau Nama Job wajib diisi.'; $('jcEditorStatus').className = 'status-msg err'; return; }
+    $('jcSaveBtn').disabled = true;
+    $('jcEditorStatus').textContent = 'Menyimpan…';
+    $('jcEditorStatus').className = 'status-msg';
+    try {
+      await api('saveJcRecord', payload);
+      closeDlg('jcEditorDialog');
+      showToast('Data Job Change berhasil disimpan.');
+      await refreshBootstrap();
+    } catch (err) {
+      $('jcEditorStatus').textContent = err.message || String(err);
+      $('jcEditorStatus').className = 'status-msg err';
+    } finally {
+      $('jcSaveBtn').disabled = false;
+    }
+  });
+
+  // Detail modal buttons
+  $('jcDetailExcelBtn').addEventListener('click', () => { if (ACTIVE_DETAIL_REC) exportSingleFormExcel(ACTIVE_DETAIL_REC); });
+  $('jcDetailEditBtn').addEventListener('click', () => { const r = ACTIVE_DETAIL_REC; closeDlg('jcDetailDialog'); if (r) openJcEditor(r, r.jcDate, 'manual'); });
+
+  // Global delegation
+  document.addEventListener('click', async (e) => {
+    const calBtn = e.target.closest('[data-cal-date]');
+    if (calBtn) { renderDayDetailPanel(calBtn.dataset.calDate); return; }
+    const detBtn = e.target.closest('[data-open-detail]');
+    if (detBtn) {
+      const rec = (BOOT.records || []).find(r => r.id === detBtn.dataset.openDetail);
+      if (rec) openDetailModal(rec);
+      return;
+    }
+    const edBtn = e.target.closest('[data-edit-rec]');
+    if (edBtn) {
+      const rec = (BOOT.records || []).find(r => r.id === edBtn.dataset.editRec);
+      if (rec) openJcEditor(rec, rec.jcDate, 'manual');
+      return;
+    }
+    const exBtn = e.target.closest('[data-export-one]');
+    if (exBtn) {
+      const rec = (BOOT.records || []).find(r => r.id === exBtn.dataset.exportOne);
+      if (rec) exportSingleFormExcel(rec);
+      return;
+    }
+    const delBtn = e.target.closest('[data-del-rec]');
+    if (delBtn) {
+      const rec = (BOOT.records || []).find(r => r.id === delBtn.dataset.delRec);
+      if (!rec) return;
+      const ok = await showConfirm(`Hapus Job Change Line ${rec.line}?`, `Data Job ${rec.jobNo || rec.jobName} (${fmtDateId(rec.jcDate)}) akan dihapus permanen.`);
+      if (!ok) return;
+      try {
+        await api('deleteJcRecord', rec.id);
+        showToast('Data Job Change dihapus.');
+        await refreshBootstrap();
+      } catch (err) { showToast('Gagal menghapus: ' + (err.message || err)); }
+    }
+  });
+
+  requestAnimationFrame(updateNavIndicator);
+  hydrateCache();
+  refreshBootstrap();
+})();
+</script>
+</body>
+</html>
