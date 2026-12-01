@@ -110,12 +110,24 @@
     .gantt-bar.kind-completed.l-21{background:#4338ca;border-color:#3730a3}
     .gantt-bar.kind-completed.l-22{background:#0f766e;border-color:#115e59}
     .gantt-bar.kind-completed.l-24{background:#9d174d;border-color:#831843}
-    .gantt-bar.kind-planned{background:#f0fdfa;color:#0f766e;border:1.5px dashed #0f766e}
-    .gantt-bar.kind-daily_fallback{background:#f1f5f9;color:#334155;border:1.5px solid #94a3b8}
+    .gantt-bar.kind-planned{border-style:dashed;border-width:1.5px}
+    .gantt-bar.kind-planned.l-11{background:#f5f3ff;color:#5b21b6;border-color:#7c3aed}
+    .gantt-bar.kind-planned.l-12{background:#ecfeff;color:#155e75;border-color:#0891b2}
+    .gantt-bar.kind-planned.l-14{background:#fff7ed;color:#9a3412;border-color:#ea580c}
+    .gantt-bar.kind-planned.l-21{background:#eef2ff;color:#3730a3;border-color:#4f46e5}
+    .gantt-bar.kind-planned.l-22{background:#f0fdfa;color:#115e59;border-color:#0d9488}
+    .gantt-bar.kind-planned.l-24{background:#fdf2f8;color:#831843;border-color:#be185d}
+    .gantt-bar.kind-daily_fallback{border-style:solid;border-width:1.5px}
+    .gantt-bar.kind-daily_fallback.l-11{background:#ede9fe;color:#4c1d95;border-color:#8b5cf6}
+    .gantt-bar.kind-daily_fallback.l-12{background:#cffafe;color:#164e63;border-color:#06b6d4}
+    .gantt-bar.kind-daily_fallback.l-14{background:#ffedd5;color:#7c2d12;border-color:#f97316}
+    .gantt-bar.kind-daily_fallback.l-21{background:#e0e7ff;color:#312e81;border-color:#6366f1}
+    .gantt-bar.kind-daily_fallback.l-22{background:#ccfbf1;color:#134e4a;border-color:#14b8a6}
+    .gantt-bar.kind-daily_fallback.l-24{background:#fce7f3;color:#831843;border-color:#ec4899}
     .gantt-pill{display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;font-size:9.5px;font-weight:800;flex:none}
     .gantt-bar.kind-completed .gantt-pill{background:rgba(255,255,255,.22);color:#fff}
-    .gantt-bar.kind-planned .gantt-pill{background:#ccfbf1;color:#0f766e}
-    .gantt-bar.kind-daily_fallback .gantt-pill{background:#e2e8f0;color:#334155}
+    .gantt-bar.kind-planned .gantt-pill{background:rgba(255,255,255,.85);color:inherit;border:1px solid currentColor}
+    .gantt-bar.kind-daily_fallback .gantt-pill{background:rgba(255,255,255,.72);color:inherit}
     .gantt-tooltip{position:fixed;z-index:9999;pointer-events:none;background:rgba(9,43,58,.96);color:#f0f9f7;padding:10px 13px;border-radius:11px;font-size:11.5px;line-height:1.45;max-width:300px;box-shadow:0 14px 32px rgba(4,18,26,.34);border:1px solid rgba(109,209,174,.35);opacity:0;transform:translateY(4px);transition:opacity .15s ease,transform .15s ease}
     .gantt-tooltip.show{opacity:1;transform:translateY(0)}
 
@@ -552,7 +564,10 @@
     </div>
   </div>
   <div class="modal-foot">
-    <div class="status-msg" id="jcEditorStatus"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn btn-danger" id="jcEditorDeleteBtn" style="display:none">Hapus Data</button>
+      <div class="status-msg" id="jcEditorStatus"></div>
+    </div>
     <div style="display:flex;gap:8px">
       <button type="button" class="btn btn-secondary" id="jcCancelBtn">Batal</button>
       <button type="button" class="btn btn-primary" id="jcSaveBtn">Simpan Job Change</button>
@@ -577,7 +592,10 @@
     <div id="jcDetailTabJobHist" style="display:none"></div>
   </div>
   <div class="modal-foot">
-    <div class="status-msg" id="jcDetailFootInfo"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn btn-danger" id="jcDetailDeleteBtn" style="display:none">Hapus Data</button>
+      <div class="status-msg" id="jcDetailFootInfo"></div>
+    </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button type="button" class="btn btn-secondary" id="jcDetailPdfBtn">Print to PDF</button>
       <button type="button" class="btn btn-secondary" id="jcDetailExcelBtn">Export Excel (.xlsx)</button>
@@ -732,7 +750,8 @@
     const mn = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     return `${Number(d)} ${mn[Number(m)-1]}`;
   }
-  function rateClass(v){ if(v == null) return 'neutral'; return v >= 95 ? 'good' : (v >= 85 ? 'mid' : 'low'); }
+  function normPct(v){ if(v == null || v === '') return null; const n = Number(v); if(!Number.isFinite(n)) return null; return (n > 0 && n <= 1) ? Math.round(n * 10000) / 100 : n; }
+  function rateClass(v){ const p = normPct(v); if(p == null) return 'neutral'; return p >= 95 ? 'good' : (p >= 85 ? 'mid' : 'low'); }
   function extractJobNo(v){ const s = String(v||'').trim().toUpperCase(); const m = s.match(/\d{3,7}/); return m ? m[0] : s.replace(/\s+/g,''); }
   function parseCidNum(v){
     const s = String(v == null ? '' : v).replace('%','').replace(',','.').trim();
@@ -880,7 +899,8 @@
         const pill = seg.kind === 'planned' ? '<span class="gantt-pill">PLAN</span>'
           : (seg.kind === 'daily_fallback' ? '<span class="gantt-pill">Daily</span>'
             : `<span class="gantt-pill">JC ${Number(seg.jcSuccessRate||0).toFixed(1)}%</span>`);
-        const runBadge = seg.avgRunningSr != null ? `<span>SR Run ${Number(seg.avgRunningSr).toFixed(1)}%</span>` : '';
+        const runPct = normPct(seg.avgRunningSr);
+        const runBadge = runPct != null ? `<span>SR Run ${runPct.toFixed(1)}%</span>` : '';
         const probBadge = seg.problemCount > 0 ? `<span>${seg.problemCount} prob</span>` : '';
         return `<button type="button" class="gantt-bar kind-${esc(seg.kind)} l-${esc(ln)}" data-seg-id="${esc(seg.id)}" style="left:${leftPx}px;width:${widthPx}px">
           <div class="gantt-bar-top">${pill}<span class="gantt-bar-title">${esc(titleTxt)}</span></div>
@@ -931,7 +951,7 @@
       <div style="color:#9ee8cf;font-size:10.5px;margin-bottom:5px">${kindLbl}</div>
       <div>Periode: <b>${fmtDateId(seg.startDate)}</b> s/d <b>${fmtDateId(seg.endDate)}</b> (${dur} hari)</div>
       ${seg.jcSuccessRate != null ? `<div>SR Serah Terima JC: <b>${Number(seg.jcSuccessRate).toFixed(1)}%</b></div>` : ''}
-      <div>Avg SR Running: <b>${seg.avgRunningSr != null ? Number(seg.avgRunningSr).toFixed(2) + '%' : 'Belum ada data SR'}</b></div>
+      <div>Avg SR Running: <b>${normPct(seg.avgRunningSr) != null ? normPct(seg.avgRunningSr).toFixed(2) + '%' : 'Belum ada data SR'}</b></div>
       <div>Daily Report: <b>${seg.problemCount || 0}</b> problem · <b>${seg.totalLossTime || 0}</b> mnt loss</div>
       <div style="margin-top:4px;font-size:10px;color:#b8d7d6">Klik untuk buka Detail Form, SR Harian &amp; Riwayat Job</div>
     `;
@@ -957,7 +977,7 @@
       const lnSegs = segs.filter(x => String(x.line) === ln && x.kind !== 'planned');
       return lnSegs.find(x => x.startDate <= today && x.endDate >= today) || lnSegs[lnSegs.length - 1] || null;
     });
-    const srVals = activeSegs.filter(x => x && x.avgRunningSr != null).map(x => Number(x.avgRunningSr));
+    const srVals = activeSegs.filter(x => x && normPct(x.avgRunningSr) != null).map(x => normPct(x.avgRunningSr));
     $('kpiAvgRunSr').textContent = srVals.length ? `${(srVals.reduce((a,b)=>a+b,0)/srVals.length).toFixed(2)}%` : '—';
     $('kpiAvgRunSrSub').textContent = srVals.length ? `Dari ${srVals.length} line dengan data SR` : 'Belum ada data SR pada periode job';
 
@@ -970,14 +990,16 @@
         </div>`;
       }
       const title = [seg.jobNo, seg.jobName].filter(Boolean).join(' — ');
+      const segAvgPct = normPct(seg.avgRunningSr);
       const dailyChips = (seg.dailySr || []).slice(-6).map(d => {
-        const cls = d.rate < 90 ? 'low' : (d.rate < 97 ? 'mid' : '');
-        return `<span class="daily-sr-chip ${cls}">${fmtShortDay(d.date)}: <b>${Number(d.rate).toFixed(1)}%</b></span>`;
+        const dp = normPct(d.rate) || 0;
+        const cls = dp < 95 ? (dp < 85 ? 'low' : 'mid') : '';
+        return `<span class="daily-sr-chip ${cls}">${fmtShortDay(d.date)}: <b>${dp.toFixed(1)}%</b></span>`;
       }).join('');
       return `<div class="running-card" data-seg-id="${esc(seg.id)}">
         <div class="running-card-head">
           <span class="line-chip l-${ln}">Line ${ln}</span>
-          <span class="rate-pill ${rateClass(seg.avgRunningSr)}">${seg.avgRunningSr != null ? 'Avg SR ' + Number(seg.avgRunningSr).toFixed(2) + '%' : 'SR —'}</span>
+          <span class="rate-pill ${rateClass(segAvgPct)}">${segAvgPct != null ? 'Avg SR ' + segAvgPct.toFixed(2) + '%' : 'SR —'}</span>
         </div>
         <div class="running-job-title">${esc(title)}</div>
         <div style="font-size:11px;color:var(--muted)">
@@ -1305,6 +1327,7 @@
     }
     updateEditorStatusView(FORM_STATE.status);
     setEditorInputMode(o.mode || 'manual');
+    $('jcEditorDeleteBtn').style.display = (rec && rec.id) ? 'inline-flex' : 'none';
     renderMachinePicker();
     renderJcFormTable();
     $('jcEditorDialog').showModal();
@@ -1555,14 +1578,15 @@
 
     // Tab 2: Running Performance (Daily SR + Daily Report problems/loss time)
     if (seg) {
-      const srRows = (seg.dailySr || []).map(d => `
-        <tr>
+      const srRows = (seg.dailySr || []).map(d => {
+        const dp = normPct(d.rate) || 0;
+        return `<tr>
           <td><b>${fmtDateId(d.date)}</b></td>
           <td>${d.totalSamples}</td>
           <td>${d.totalFailures}</td>
-          <td><span class="rate-pill ${rateClass(d.rate)}">${Number(d.rate).toFixed(2)}%</span></td>
-        </tr>
-      `).join('');
+          <td><span class="rate-pill ${rateClass(dp)}">${dp.toFixed(2)}%</span></td>
+        </tr>`;
+      }).join('');
       const incRows = (seg.incidents || []).map(inc => `
         <tr>
           <td style="white-space:nowrap">${fmtDateId(inc.date)}</td>
@@ -1573,9 +1597,10 @@
           <td style="text-align:right;font-weight:750">${inc.lossTime ? inc.lossTime + ' mnt' : '—'}</td>
         </tr>
       `).join('');
+      const avgP = normPct(seg.avgRunningSr);
       $('jcDetailTabRunning').innerHTML = `
         <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px">
-          <div class="kpi"><div class="kpi-label">Avg Success Rate Running</div><div class="kpi-val">${seg.avgRunningSr!=null?Number(seg.avgRunningSr).toFixed(2)+'%':'—'}</div><div class="kpi-hint">${(seg.dailySr||[]).length} hari ada data SR</div></div>
+          <div class="kpi"><div class="kpi-label">Avg Success Rate Running</div><div class="kpi-val">${avgP!=null?avgP.toFixed(2)+'%':'—'}</div><div class="kpi-hint">${(seg.dailySr||[]).length} hari ada data SR</div></div>
           <div class="kpi"><div class="kpi-label">Total Problem (Daily Report)</div><div class="kpi-val">${seg.problemCount||0}</div><div class="kpi-hint">Selama ${fmtShortDay(seg.startDate)}–${fmtShortDay(seg.endDate)}</div></div>
           <div class="kpi"><div class="kpi-label">Total Loss Time</div><div class="kpi-val">${seg.totalLossTime||0} <span style="font-size:13px;font-weight:700">mnt</span></div><div class="kpi-hint">Akumulasi Daily Report</div></div>
         </div>
@@ -1610,7 +1635,7 @@
                 <td><span class="line-chip l-${esc(s.line)}">Line ${esc(s.line)}</span></td>
                 <td>${s.kind==='completed'?'Form JC':(s.kind==='planned'?'Plan JC':'Daily Report')}</td>
                 <td>${s.jcSuccessRate!=null?`<span class="rate-pill ${rateClass(s.jcSuccessRate)}">${Number(s.jcSuccessRate).toFixed(1)}%</span>`:'—'}</td>
-                <td>${s.avgRunningSr!=null?`<span class="rate-pill ${rateClass(s.avgRunningSr)}">${Number(s.avgRunningSr).toFixed(2)}%</span>`:'—'}</td>
+                <td>${normPct(s.avgRunningSr)!=null?`<span class="rate-pill ${rateClass(s.avgRunningSr)}">${normPct(s.avgRunningSr).toFixed(2)}%</span>`:'—'}</td>
                 <td>${s.problemCount||0} prob · ${s.totalLossTime||0} mnt</td>
               </tr>
             `).join('') : (matchingRecs.length ? matchingRecs.map(r => `
@@ -1630,10 +1655,28 @@
     const hasCompletedForm = Boolean(ACTIVE_DETAIL_REC && ACTIVE_DETAIL_REC.status !== 'planned');
     $('jcDetailPdfBtn').style.display = hasCompletedForm ? 'inline-flex' : 'none';
     $('jcDetailExcelBtn').style.display = hasCompletedForm ? 'inline-flex' : 'none';
+    $('jcDetailDeleteBtn').style.display = (ACTIVE_DETAIL_REC && ACTIVE_DETAIL_REC.id) ? 'inline-flex' : 'none';
     switchDetailTab(hasCompletedForm ? 'form' : (seg ? 'running' : 'form'));
     $('jcDetailDialog').showModal();
   }
   $('jcDetailCloseX').addEventListener('click', () => closeDlg('jcDetailDialog'));
+  async function confirmAndDeleteRecord(rec, closeDialogId){
+    if (!rec || !rec.id) return;
+    if (closeDialogId) closeDlg(closeDialogId);
+    const ok = await showConfirm(`Hapus Job Change Line ${rec.line}?`, `Data ${rec.jobNo} — ${rec.jobName} (${fmtDateId(rec.jcDate)}) akan dihapus permanen.`);
+    if (!ok) return;
+    try {
+      await api('deleteJcRecord', rec.id);
+      showToast('Data Job Change berhasil dihapus.');
+      await refreshBootstrap();
+    } catch (err) { showToast('Gagal menghapus: ' + (err.message || err)); }
+  }
+  $('jcDetailDeleteBtn').addEventListener('click', () => confirmAndDeleteRecord(ACTIVE_DETAIL_REC, 'jcDetailDialog'));
+  $('jcEditorDeleteBtn').addEventListener('click', () => {
+    const id = $('jcEditId').value.trim();
+    const rec = (BOOT.records || []).find(r => r.id === id);
+    if (rec) confirmAndDeleteRecord(rec, 'jcEditorDialog');
+  });
   $('jcDetailEditBtn').addEventListener('click', () => {
     const rec = ACTIVE_DETAIL_REC, seg = ACTIVE_DETAIL_SEG;
     closeDlg('jcDetailDialog');
