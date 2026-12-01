@@ -581,19 +581,28 @@
       </div>
       <div class="seg-tabs" id="jcInputModeTabs">
         <button type="button" class="active" data-input-mode="manual">Input Manual</button>
-        <button type="button" data-input-mode="excel">Import Excel (.xlsx)</button>
+        <button type="button" data-input-mode="html">Ambil Otomatis HTML</button>
       </div>
     </div>
 
-    <div id="jcExcelPane" style="display:none">
-      <div class="excel-drop">
-        <div style="font-weight:820;margin-bottom:4px">Pilih File Excel Form Serah Terima Job Change (.xlsx)</div>
-        <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px">Mendukung file single-sheet maupun multi-sheet (misal DJ 12 &amp; DJ1)</div>
-        <input type="file" id="jcExcelFile" accept=".xlsx,.xls">
-        <div id="jcSheetPickerWrap" style="display:none;margin-top:10px">
-          <label style="font-size:11.5px;font-weight:750;margin-right:8px">Pilih Sheet:</label>
-          <select class="select" id="jcSheetSelect" style="min-height:32px"></select>
+    <div id="jcHtmlAutoPane" style="display:none">
+      <div class="excel-drop" style="text-align:left">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <div style="font-weight:850;font-size:13.5px;color:var(--navy)">Ambil Otomatis dari HTML Mesin FP (via Ekstensi Browser)</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px">Mengambil <b>1 samplingan dengan Success Rate tertinggi</b> pada tiap FP yang aktif di Line &amp; Tanggal terpilih. <b>MCAL4 &amp; MULTI4 tetap diisi manual.</b></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnFetchJcHtml">Ambil Data HTML Sekarang</button>
         </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11.5px;font-weight:800;color:#48636d;text-transform:uppercase;letter-spacing:.04em">Rentang Jam Sampling:</span>
+          <div class="seg-tabs" id="jcHtmlTimeTabs" style="margin:0">
+            <button type="button" data-html-range="11-15">11.00 – 15.00</button>
+            <button type="button" class="active" data-html-range="15-19">15.00 – 19.00</button>
+            <button type="button" data-html-range="19-23">19.00 – 23.00</button>
+          </div>
+        </div>
+        <div id="jcHtmlAutoStatus" class="status-msg" style="margin-top:9px;white-space:pre-line"></div>
       </div>
     </div>
 
@@ -1564,13 +1573,13 @@
     const isPlan = FORM_STATE.status === 'planned';
     $('jcCompletedFieldsWrap').style.display = isPlan ? 'none' : 'block';
     $('jcInputModeTabs').style.display = isPlan ? 'none' : 'inline-flex';
-    $('jcExcelPane').style.display = 'none';
+    $('jcHtmlAutoPane').style.display = 'none';
     $('jcPlannedNoteWrap').style.display = isPlan ? 'block' : 'none';
   }
   document.querySelectorAll('[data-rec-status]').forEach(b => b.addEventListener('click', () => updateEditorStatusView(b.dataset.recStatus)));
   function setEditorInputMode(mode){
     document.querySelectorAll('[data-input-mode]').forEach(b => b.classList.toggle('active', b.dataset.inputMode === mode));
-    $('jcExcelPane').style.display = (mode === 'excel' && FORM_STATE.status !== 'planned') ? 'block' : 'none';
+    $('jcHtmlAutoPane').style.display = (mode === 'html' && FORM_STATE.status !== 'planned') ? 'block' : 'none';
   }
   document.querySelectorAll('[data-input-mode]').forEach(b => b.addEventListener('click', () => setEditorInputMode(b.dataset.inputMode)));
 
@@ -1713,8 +1722,7 @@
     const o = opts || {};
     $('jcEditorStatus').textContent = '';
     $('jcEditorStatus').className = 'status-msg';
-    $('jcSheetPickerWrap').style.display = 'none';
-    LOADED_EXCEL_WB = null;
+    if ($('jcHtmlAutoStatus')) { $('jcHtmlAutoStatus').textContent = ''; $('jcHtmlAutoStatus').className = 'status-msg'; }
 
     if (rec) {
       $('jcEditorTitle').textContent = `Edit Job Change — Line ${rec.line} · ${rec.jobNo} ${rec.jobName}`;
@@ -1785,123 +1793,297 @@
     renderJcFormTable();
   });
 
-  // Excel Import Parser
-  function cellText(cell){
-    if (!cell || cell.value == null) return '';
-    if (cell.value instanceof Date) return cell.value.toISOString().slice(0,10);
-    if (typeof cell.value === 'object' && cell.value.result != null) return String(cell.value.result).trim();
-    if (typeof cell.value === 'object' && cell.value.richText) return cell.value.richText.map(x => x.text).join('').trim();
-    return String(cell.text || cell.value || '').trim();
-  }
-  function parseExcelSheetToForm(ws){
-    const shName = String(ws.name || '').toUpperCase();
-    const shM = shName.match(/(11|12|14|21|22|24)/);
-    if (shM) $('jcLineInput').value = shM[1];
-    let hdrMachRow = 8, hdrSubRow = 9, handed = '', received = '';
-    const notesArr = [];
-    for (let r = 1; r <= Math.min(12, ws.rowCount); r++) {
-      for (let c = 1; c <= Math.min(14, ws.columnCount); c++) {
-        const txt = cellText(ws.getRow(r).getCell(c));
-        const up = txt.toUpperCase();
-        if (up === 'GAUGE' || up === 'SAMPLES') hdrSubRow = r;
-        if (up.includes('DATE') && c < 8) {
-          const val = cellText(ws.getRow(r).getCell(c+1)) || cellText(ws.getRow(r).getCell(c+2));
-          if (/^\d{4}-\d{2}-\d{2}/.test(val)) $('jcDateInput').value = val.slice(0,10);
-        }
-        if (up === 'JOB' || up.startsWith('JOB ')) {
-          const v = cellText(ws.getRow(r).getCell(c+1)) || cellText(ws.getRow(r).getCell(c+2));
-          if (v) {
-            const m = v.match(/^(\d{3,7})\s*[-–]?\s*(.*)$/);
-            if (m) { $('jcJobNoInput').value = m[1]; if(m[2]) $('jcJobNameInput').value = m[2].trim(); }
-            else $('jcJobNameInput').value = v;
-          }
-        }
-        if (up === 'LINE') {
-          const v = cellText(ws.getRow(r).getCell(c+1)) || cellText(ws.getRow(r).getCell(c+2));
-          const lm = v.match(/(11|12|14|21|22|24)/);
-          if (lm) $('jcLineInput').value = lm[1];
-        }
-      }
-    }
-    hdrMachRow = Math.max(1, hdrSubRow - 1);
-    const machCols = [];
-    for (let c = 5; c <= Math.min(20, ws.columnCount); c++) {
-      const t = cellText(ws.getRow(hdrMachRow).getCell(c)).toUpperCase().replace(/\s+/g,'');
-      const mapped = t === 'MCALL' ? 'MCAL4' : t;
-      if (ALL_MACHINES.includes(mapped) && !machCols.find(x => x.name === mapped)) {
-        machCols.push({ name: mapped, col: c });
-      }
-    }
-    const machines = machCols.length ? machCols.map(x => x.name) : ['FP1','FP2'];
-    const rows = [], cidInvalid = {}, setupNames = {}, validation = {};
-    let lastGauge = '';
-    for (let r = hdrSubRow + 1; r <= ws.rowCount; r++) {
-      const rowObj = ws.getRow(r);
-      const c1 = cellText(rowObj.getCell(1)), c2 = cellText(rowObj.getCell(2)), c3 = cellText(rowObj.getCell(3)), c4 = cellText(rowObj.getCell(4));
-      const joined = `${c1} ${c2} ${c3}`.toUpperCase();
-      if (joined.includes('CID INVALID')) {
-        machCols.forEach(mc => { cidInvalid[mc.name] = cellText(rowObj.getCell(mc.col)) || cellText(rowObj.getCell(mc.col+1)); });
-        continue;
-      }
-      if (joined.includes('SETUP NAME')) {
-        machCols.forEach(mc => { setupNames[mc.name] = cellText(rowObj.getCell(mc.col)) || cellText(rowObj.getCell(mc.col+1)); });
-        continue;
-      }
-      if (joined.includes('VALIDASI')) {
-        machCols.forEach(mc => { validation[mc.name] = cellText(rowObj.getCell(mc.col)) || cellText(rowObj.getCell(mc.col+1)); });
-        continue;
-      }
-      if (joined.includes('DISERAHKAN') || joined.includes('DITERIMA')) {
-        const nextRow = ws.getRow(r + 3);
-        const h1 = cellText(nextRow.getCell(2)) || cellText(nextRow.getCell(3));
-        const h2 = cellText(nextRow.getCell(6)) || cellText(nextRow.getCell(7));
-        if (h1) handed = h1;
-        if (h2) received = h2;
-        continue;
-      }
-      if (c1.startsWith('*') || c2.startsWith('*')) { notesArr.push(c1 || c2); continue; }
-      if (!c2 && !c1) continue;
-      if (c1) lastGauge = c1;
-      const results = {};
-      let anyVal = false;
-      machCols.forEach(mc => {
-        const raw = cellText(rowObj.getCell(mc.col + 1)) || cellText(rowObj.getCell(mc.col));
-        const code = normalizeResultCode(raw, false);
-        if (code) { results[mc.name] = code === '3/3' ? '' : code; anyVal = true; }
-      });
-      if (c2) rows.push({ checked: anyVal, gauge: lastGauge || 'Others', sample: c2, threshold: c3, qty: Number(c4) || 1, results });
-    }
-    if (handed) $('jcHandedByInput').value = handed;
-    if (received) $('jcReceivedByInput').value = received;
-    if (notesArr.length) $('jcNotesInput').value = notesArr.join(' · ');
-    $('jcSourceInput').value = 'excel';
-    FORM_STATE = { status:'completed', machines, rows: rows.length ? rows : DEFAULT_JC_TEMPLATE.map(t => ({...t, results:{}})), cidInvalid, setupNames, validation };
-    renderMachinePicker();
-    renderJcFormTable();
-    showToast(`Sheet "${ws.name}" terbaca (${rows.length} baris). Cek & simpan.`);
-  }
-  $('jcExcelFile').addEventListener('change', async e => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    try {
-      const ExcelJS = await loadExcelJs();
-      const wb = new ExcelJS.Workbook();
-      await wb.xlsx.load(await file.arrayBuffer());
-      LOADED_EXCEL_WB = wb;
-      if (wb.worksheets.length > 1) {
-        $('jcSheetPickerWrap').style.display = 'block';
-        $('jcSheetSelect').innerHTML = wb.worksheets.map((ws, i) => `<option value="${i}">${esc(ws.name)}</option>`).join('');
-      } else {
-        $('jcSheetPickerWrap').style.display = 'none';
-      }
-      parseExcelSheetToForm(wb.worksheets[0]);
-    } catch (err) {
-      $('jcEditorStatus').textContent = 'Gagal membaca Excel: ' + (err.message || err);
-      $('jcEditorStatus').className = 'status-msg err';
-    }
+  // AUTO-AMBIL DARI HTML MESIN FP (Algoritma sama persis dengan Auto Sampling Success Rate + 2 sampel dalam 1 botol)
+  let HTML_TIME_RANGE = '15-19';
+  document.querySelectorAll('[data-html-range]').forEach(b => {
+    b.addEventListener('click', () => {
+      HTML_TIME_RANGE = b.dataset.htmlRange;
+      document.querySelectorAll('[data-html-range]').forEach(x => x.classList.toggle('active', x === b));
+    });
   });
-  $('jcSheetSelect').addEventListener('change', () => {
-    if (LOADED_EXCEL_WB) parseExcelSheetToForm(LOADED_EXCEL_WB.worksheets[Number($('jcSheetSelect').value) || 0]);
+
+  function jcParseRowDateTime(dateStr, timeStr){
+    const dParts = String(dateStr || '').trim().split('/');
+    if (dParts.length !== 3) return null;
+    const year = parseInt(dParts[0], 10), month = parseInt(dParts[1], 10), day = parseInt(dParts[2], 10);
+    const m = String(timeStr || '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+    if (!m) return null;
+    let hour = parseInt(m[1], 10), minute = parseInt(m[2], 10);
+    const ampm = (m[4] || '').toUpperCase();
+    if (ampm === 'PM' && hour < 12) hour += 12;
+    const p2 = n => String(n).padStart(2, '0');
+    return {
+      year, month, day, hour, minute,
+      mins: hour * 60 + minute,
+      isoDate: `${year}-${p2(month)}-${p2(day)}`,
+      timestampMs: new Date(year, month - 1, day, hour, minute, 0).getTime()
+    };
+  }
+  function jcGetSampleSlotKey(inspectorName){
+    const up = String(inspectorName || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    if (up === 'BHA') return 'BASE_BHA';
+    if (up === 'SSD') return 'BASE_SSD';
+    if (up === 'BSA') return 'BASE_BSA';
+    if (up.startsWith('SWA ')) return 'BASE_SWA';
+    return 'PRIMARY_DEFECT';
+  }
+  function jcExtractSpecificSampleName(rawContainerName, slotKey, totalSlotsInCol){
+    const raw = String(rawContainerName || '').trim();
+    if (totalSlotsInCol < 2) return raw;
+    const isBaseSlot = slotKey.startsWith('BASE_');
+    if (raw.includes(':')) {
+      const parts = raw.split(':').map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const leftIsBase = /^(BHA|SSD|BSA|SWA)\b/i.test(parts[0]);
+        const rightIsBase = /^(BHA|SSD|BSA|SWA)\b/i.test(parts[parts.length - 1]);
+        if (leftIsBase && !rightIsBase) return isBaseSlot ? parts[0] : parts.slice(1).join(' : ');
+        if (rightIsBase && !leftIsBase) return isBaseSlot ? parts[parts.length - 1] : parts.slice(0, -1).join(' : ');
+        return isBaseSlot ? parts[0] : parts.slice(1).join(' : ');
+      }
+    }
+    const spaceMatch = raw.match(/^((?:BHA|SSD|BSA|SWA)\s*\d*)\s+(.+)$/i);
+    if (spaceMatch) return isBaseSlot ? spaceMatch[1].trim() : spaceMatch[2].trim();
+    return isBaseSlot ? slotKey.replace('BASE_', '') : raw;
+  }
+  function jcParseFpHistoryRows(tableHtml, fullUrl, ipMap){
+    const doc = new DOMParser().parseFromString(tableHtml, 'text/html');
+    const allTables = Array.from(doc.querySelectorAll('table'));
+    let machineName = 'Unknown';
+    if (allTables.length > 0) {
+      const lines = (allTables[0].innerText || '').trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length > 0) machineName = lines[0];
+    }
+    let hash = 'FP1';
+    const hashIdx = fullUrl.indexOf('#');
+    if (hashIdx !== -1) hash = fullUrl.slice(hashIdx + 1).trim().toUpperCase().replace(/\s+/g, '');
+    const ipMatch = fullUrl.match(/https?:\/\/([^\/]+)/i);
+    const ip = ipMatch ? ipMatch[1] : '';
+    const djM = String(machineName).match(/DJ\s*(\d+)/i);
+    const lineNum = (ip && ipMap && ipMap[ip]) ? ipMap[ip] : (djM ? djM[1] : '');
+    const baseDirUrl = fullUrl.split('#')[0].replace(/\/[^\/]*$/, '/');
+    let dataTable = null;
+    const normFp = hash.replace(/^FP\s*/i, 'FP ');
+    for (let i = 0; i < allTables.length; i++) {
+      const trs = allTables[i].querySelectorAll('tr');
+      if (trs.length > 1) {
+        const td0 = trs[1].querySelector('td');
+        if (td0 && td0.textContent.trim().toUpperCase() === normFp.toUpperCase()) { dataTable = allTables[i]; break; }
+      }
+    }
+    const entries = [];
+    if (!dataTable) return { lineNum, fp: hash, entries };
+    Array.from(dataTable.querySelectorAll('tr')).slice(1).forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      if (tds.length < 6) return;
+      const dateStr = tds[1].textContent.trim(), timeStr = tds[2].textContent.trim(), profile = tds[3].textContent.trim(), resultText = tds[5].textContent.trim();
+      if (/CID/i.test(profile)) return;
+      const resParts = resultText.split('/');
+      const passedCount = parseInt(resParts[0], 10) || 0, totalChecks = parseInt(resParts[1], 10) || 0;
+      if (totalChecks <= 1) return;
+      const linkEl = tds[5].querySelector('a');
+      const href = linkEl ? linkEl.getAttribute('href') : '';
+      const detailUrl = href ? new URL(href, baseDirUrl).href : '';
+      const dt = jcParseRowDateTime(dateStr, timeStr);
+      entries.push({ dateStr, timeStr, profile, resultText, passedCount, totalChecks, ratio: passedCount / totalChecks, detailUrl, dt });
+    });
+    return { lineNum, fp: hash, entries };
+  }
+  function jcAnalyzeDetailHtml(detailHtml){
+    const doc = new DOMParser().parseFromString(detailHtml, 'text/html');
+    const tables = Array.from(doc.querySelectorAll('table'));
+    let matrixTable = null, containerTable = null;
+    for (let i = 0; i < tables.length; i++) {
+      const txt = tables[i].innerText || '';
+      if (txt.includes('INSPECTOR ID')) matrixTable = tables[i];
+      else if (txt.includes('Ex. Value') && txt.includes('Tolerance')) containerTable = tables[i];
+    }
+    if (!matrixTable) throw new Error('Tabel Inspector ID Matrix tidak ditemukan.');
+    const containerNamesByCol = {};
+    if (containerTable) {
+      Array.from(containerTable.querySelectorAll('tr')).slice(1).forEach((tr, idx) => {
+        const tds = tr.querySelectorAll('td');
+        if (tds.length >= 2) containerNamesByCol[idx + 1] = tds[0].textContent.trim();
+      });
+    }
+    const mRows = Array.from(matrixTable.querySelectorAll('tr'));
+    const totalBottles = Math.max(0, mRows[0].querySelectorAll('td, th').length - 1);
+    const bottleSlots = {};
+    for (let c = 1; c <= totalBottles; c++) bottleSlots[c] = {};
+    for (let r = 1; r < mRows.length; r++) {
+      const cells = mRows[r].querySelectorAll('td, th');
+      if (cells.length < totalBottles + 1) continue;
+      const inspectorName = cells[0].textContent.trim();
+      if (!inspectorName) continue;
+      const slotKey = jcGetSampleSlotKey(inspectorName);
+      for (let c = 1; c <= totalBottles; c++) {
+        const cellText = cells[c].textContent.trim();
+        if (cellText === '') continue;
+        const val = parseInt(cellText, 10);
+        if (isNaN(val)) continue;
+        if (!bottleSlots[c][slotKey] || val > bottleSlots[c][slotKey].maxScore) {
+          bottleSlots[c][slotKey] = { maxScore: val, inspectorName };
+        }
+      }
+    }
+    const items = [];
+    for (let c = 1; c <= totalBottles; c++) {
+      const slots = Object.keys(bottleSlots[c]);
+      const rawName = containerNamesByCol[c] || ('Botol #' + String(c).padStart(2, '0'));
+      slots.forEach(slotKey => {
+        const score = Math.min(3, Math.max(0, bottleSlots[c][slotKey].maxScore));
+        const sampleName = jcExtractSpecificSampleName(rawName, slotKey, slots.length);
+        items.push({ sampleName, inspectorName: bottleSlots[c][slotKey].inspectorName, slotKey, score });
+      });
+    }
+    return items;
+  }
+  function inferGaugeFromSample(sampleName, inspectorName){
+    const txt = `${sampleName || ''} ${inspectorName || ''}`.toUpperCase();
+    if (/FTA|LOF|UNFILLED|RING\s*BLISTER|SUGARY|O\/P|WIRE/.test(txt)) return 'FTA';
+    if (/SPLIT\s*FINISH|VERT/.test(txt) && !/SVC/.test(txt)) return 'Vertical';
+    if (/\bH[1-5]\b|HORIZ/.test(txt)) return 'Horizontal';
+    if (/SVC/.test(txt)) return 'SVC';
+    if (/SP\.?\s*BASE|BOTTOM/.test(txt)) return 'Bottom Check';
+    if (/SWA|BIRDSWING/.test(txt)) return 'SWA';
+    if (/BHA/.test(txt)) return 'BHA';
+    if (/SSD|BSA|OSD/.test(txt)) return 'OSD';
+    if (/LEANER|OLG/.test(txt)) return 'OLG';
+    if (/THIN|OVALITY|OOR|OBS/.test(txt)) return 'OBS';
+    if (/PLUG|CHOKE/.test(txt)) return 'Plug Gauge';
+    return 'Others';
+  }
+  function findMatchingFormRowIndex(rows, sampleName, inspectorName){
+    const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    const target = norm(sampleName);
+    if (!target) return -1;
+    // 1. Exact normalized match
+    let idx = rows.findIndex(r => norm(r.sample) === target);
+    if (idx !== -1) return idx;
+    // 2. Contains / substring match
+    idx = rows.findIndex(r => {
+      const rs = norm(r.sample);
+      return rs && (rs.includes(target) || target.includes(rs));
+    });
+    if (idx !== -1) return idx;
+    // 3. Specific keyword match (SWA 1..7, BHA 1..5, H1..H5, SSD, BSA, LOF, Leaner, Plug, OOR, Thin...)
+    const patterns = [
+      [/\bSWA\s*([1-7])\b/, m => `SWA ${m[1]}`],
+      [/\bBHA\s*([1-5])\b/, m => `BHA ${m[1]}`],
+      [/\bH([1-5])\b/, m => `H${m[1]}`],
+      [/\bSSD\b/, () => 'SSD'],
+      [/\bBSA\b/, () => 'BSA'],
+      [/\bLOF\b/, () => 'FTA LOF'],
+      [/UNFILLED/, () => 'FTA UNFILLED'],
+      [/BLISTER/, () => 'RING BLISTER'],
+      [/SUGARY/, () => 'SUGARY'],
+      [/O\s*\/?\s*P\b/, () => 'FTA O P'],
+      [/LEANER/, () => 'LEANER'],
+      [/OVALITY|\bOOR\b/, () => 'OVALITY'],
+      [/THIN\s*SHOULDER/, () => 'THIN SHOULDER'],
+      [/THIN\s*SIDE/, () => 'THIN SIDE'],
+      [/THIN\s*HEEL/, () => 'THIN HEEL'],
+      [/\bPLUG\b/, () => 'PLUG'],
+      [/BASE|BOTTOM/, () => 'SP BASE'],
+      [/BIRDSWING/, () => 'BIRDSWING']
+    ];
+    for (const [re, toKey] of patterns) {
+      const m = target.match(re);
+      if (m) {
+        const want = toKey(m);
+        idx = rows.findIndex(r => norm(r.sample).includes(want));
+        if (idx !== -1) return idx;
+      }
+    }
+    return -1;
+  }
+
+  $('btnFetchJcHtml').addEventListener('click', async () => {
+    const statusEl = $('jcHtmlAutoStatus');
+    const fetchBridge = window.top && window.top.kciFetchHtmlViaBridge;
+    const getUrls = window.top && window.top.kciGetFpUrls;
+    const ipMap = (window.top && window.top.kciIpToLineMap) || {};
+    if (typeof fetchBridge !== 'function' || typeof getUrls !== 'function') {
+      statusEl.textContent = 'Bridge ekstensi tidak terdeteksi. Buka halaman ini di dalam Inspection Workspace dengan ekstensi browser aktif.';
+      statusEl.className = 'status-msg err';
+      return;
+    }
+    const targetDate = $('jcDateInput').value;
+    const targetLine = String($('jcLineInput').value || '').trim();
+    const activeFps = FORM_STATE.machines.filter(m => /^FP\d+$/i.test(m));
+    if (!targetDate) { statusEl.textContent = 'Pilih Tanggal JC terlebih dahulu.'; statusEl.className = 'status-msg err'; return; }
+    if (!activeFps.length) { statusEl.textContent = 'Centang minimal satu mesin FP (FP1–FP6).'; statusEl.className = 'status-msg err'; return; }
+
+    const [hStart, hEnd] = HTML_TIME_RANGE.split('-').map(Number);
+    const minStart = hStart * 60, minEnd = hEnd * 60;
+    const allUrls = getUrls();
+    const matchedUrls = allUrls.filter(u => {
+      const ipM = u.match(/https?:\/\/([^\/]+)/i);
+      const ln = ipM && ipMap[ipM[1]] ? String(ipMap[ipM[1]]) : '';
+      const fp = (u.split('#')[1] || '').trim().toUpperCase().replace(/\s+/g, '');
+      return ln === targetLine && activeFps.includes(fp);
+    });
+    if (!matchedUrls.length) {
+      statusEl.textContent = `Tidak ditemukan alamat HTML untuk Line ${targetLine} (${activeFps.join(', ')}). Cek menu Alamat HTML di Success Rate.`;
+      statusEl.className = 'status-msg err';
+      return;
+    }
+
+    $('btnFetchJcHtml').disabled = true;
+    statusEl.className = 'status-msg';
+    statusEl.textContent = `Menghubungi ${matchedUrls.length} mesin FP pada Line ${targetLine} (rentang ${hStart}:00–${hEnd}:00)…`;
+
+    const mainCache = {};
+    const summaryLogs = [];
+    let okCount = 0;
+    try {
+      for (const fullUrl of matchedUrls) {
+        const baseUrl = fullUrl.split('#')[0];
+        const fpName = (fullUrl.split('#')[1] || 'FP1').trim().toUpperCase().replace(/\s+/g, '');
+        statusEl.textContent = `Mengambil data ${fpName} (${targetDate}, ${hStart}:00–${hEnd}:00)…`;
+        try {
+          if (!mainCache[baseUrl]) mainCache[baseUrl] = await fetchBridge(baseUrl);
+          const parsed = jcParseFpHistoryRows(mainCache[baseUrl], fullUrl, ipMap);
+          const cands = parsed.entries.filter(it => it.dt && it.dt.isoDate === targetDate && it.dt.mins >= minStart && it.dt.mins <= minEnd);
+          if (!cands.length) {
+            summaryLogs.push(`${fpName}: Tidak ada sampling pada ${hStart}:00–${hEnd}:00`);
+            continue;
+          }
+          // Pilih 1 samplingan dengan Success Rate tertinggi (tie-breaker: passedCount lalu terbaru)
+          cands.sort((a, b) => (b.ratio - a.ratio) || (b.passedCount - a.passedCount) || ((b.dt?.timestampMs || 0) - (a.dt?.timestampMs || 0)));
+          const best = cands[0];
+          const detailHtml = await fetchBridge(best.detailUrl);
+          const sampleItems = jcAnalyzeDetailHtml(detailHtml);
+          if (best.profile && !FORM_STATE.setupNames[fpName]) FORM_STATE.setupNames[fpName] = best.profile;
+
+          sampleItems.forEach(item => {
+            let rIdx = findMatchingFormRowIndex(FORM_STATE.rows, item.sampleName, item.inspectorName);
+            if (rIdx === -1) {
+              const g = inferGaugeFromSample(item.sampleName, item.inspectorName);
+              FORM_STATE.rows.push({ checked: true, gauge: g, sample: item.sampleName, threshold: '', qty: 1, results: {} });
+              rIdx = FORM_STATE.rows.length - 1;
+            }
+            const row = FORM_STATE.rows[rIdx];
+            if (!isMachineAllowedForRow(row, fpName, FORM_STATE.machines)) return;
+            row.checked = true;
+            row.results = row.results || {};
+            const code = item.score >= 3 ? '' : `${item.score}/3`;
+            // Jika ada beberapa botol untuk defect yang sama di 1 FP, ambil nilai terendah agar tidak menutupi fail
+            const prev = row.results[fpName];
+            if (!prev || (code && parseInt(code, 10) < parseInt(prev, 10))) row.results[fpName] = code;
+          });
+          okCount++;
+          summaryLogs.push(`${fpName}: OK (${best.timeStr} · ${best.resultText} · ${sampleItems.length} sampel)`);
+        } catch (fpErr) {
+          summaryLogs.push(`${fpName}: Gagal (${fpErr.message || fpErr})`);
+        }
+      }
+      $('jcSourceInput').value = 'html';
+      renderJcFormTable();
+      statusEl.textContent = `Selesai (${okCount}/${matchedUrls.length} FP terisi):\n` + summaryLogs.join('\n');
+      if (okCount > 0) showToast(`Berhasil ambil data HTML untuk ${okCount} mesin FP.`);
+    } finally {
+      $('btnFetchJcHtml').disabled = false;
+    }
   });
 
   // Save Job Change
