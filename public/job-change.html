@@ -35,11 +35,11 @@
     .nav-title{font-size:10px;font-weight:800;letter-spacing:.13em;color:#7ca8a6;padding:0 10px;margin-bottom:-8px;text-transform:uppercase}
     .nav{position:relative;display:grid;gap:5px}
     .nav-active-indicator{position:absolute;left:0;top:var(--active-top,0px);width:calc(100% + 14px);height:var(--active-height,44px);border-radius:10px 0 0 10px;background:var(--bg);z-index:0;pointer-events:none;transition:top .42s cubic-bezier(.22,.75,.25,1),height .2s ease}
-    .nav button{position:relative;z-index:1;min-height:44px;display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;border:none;border-radius:10px;background:transparent;color:#c9dfe0;font-size:13px;font-weight:680;text-align:left;cursor:pointer;transition:background .18s ease,color .22s ease}
+    .nav button{position:relative;z-index:1;min-height:44px;display:flex;align-items:center;gap:11px;width:100%;padding:0 12px;border:none;border-radius:10px;background:transparent;color:#c9dfe0;font-size:13px;font-weight:680;text-align:left;cursor:pointer;transition:background .18s ease,color .22s ease}
     .nav button:hover:not(.active){background:#17485a;color:#fff}
     .nav button.active{background:transparent;color:var(--ink);font-weight:800}
-    .nav button svg{width:17px;height:17px;flex:none;color:var(--mint);transition:color .2s ease}
-    .nav button.active svg{color:var(--teal)}
+    .nav button .nav-ico{width:20px;height:20px;flex:none;display:inline-grid;place-items:center;color:var(--mint);transition:color .2s ease}
+    .nav button.active .nav-ico{color:var(--teal)}
     .side-note{margin-top:auto;padding:12px;border-radius:10px;background:#0d313e;border:1px solid #1d4a5a;font-size:11px;color:#9cc2bc;line-height:1.5}
     .side-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:6px}
     .main{padding:20px 24px 36px;min-width:0}
@@ -218,6 +218,8 @@
     table.excel-tbl td.cell-val-13{background:var(--c-13-bg) !important}
     table.excel-tbl td.cell-val-03{background:var(--c-03-bg) !important}
     table.excel-tbl td.cell-cid-alert{background:var(--c-03-bg) !important;color:var(--c-03-fg) !important;font-weight:850}
+    table.excel-tbl td.gauge-merged-cell{font-weight:850;text-align:center;vertical-align:middle;padding:6px 7px;letter-spacing:.01em}
+    table.excel-tbl td.gauge-merged-cell input{font-weight:850;text-align:center;color:inherit}
     table.excel-tbl input[type="text"],table.excel-tbl input[type="number"],table.excel-tbl select{width:100%;min-height:30px;padding:3px 6px;border:1px solid transparent;border-radius:5px;font-size:12px;background:transparent;color:inherit}
     table.excel-tbl input:focus,table.excel-tbl select:focus{border-color:var(--blue);background:#fff;outline:none}
     table.excel-tbl select.res-sel{font-weight:800;text-align:center;cursor:pointer}
@@ -279,19 +281,19 @@
     <nav class="nav" id="jcSidebarNav">
       <span class="nav-active-indicator" aria-hidden="true"></span>
       <button type="button" class="active" data-page="dashboard">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
         <span>Dashboard</span>
       </button>
       <button type="button" data-page="input">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
         <span>Input Data</span>
       </button>
       <button type="button" data-page="database">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
         <span>Database</span>
       </button>
       <button type="button" data-page="history">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>
         <span>Riwayat</span>
       </button>
     </nav>
@@ -630,6 +632,44 @@
   const LINE_ORDER = ['11','12','14','21','22','24'];
   const LINE_COLORS = {'11':'#6d28d9','12':'#0e7490','14':'#c2410c','21':'#4338ca','22':'#0f766e','24':'#9d174d'};
   const ALL_MACHINES = ['FP1','FP2','FP3','FP4','FP5','FP6','MCAL4','MULTI4'];
+  const DEFAULT_LINE_MACHINES = {
+    '11': ['FP1','FP2','FP3','MCAL4'],
+    '12': ['FP1','FP2','FP3','MCAL4','MULTI4'],
+    '14': ['FP1','FP2','FP3'],
+    '21': ['FP1','FP2','FP3','FP4','FP5','FP6'],
+    '22': ['FP1','FP2'],
+    '24': ['FP1','FP2','FP3','FP4','FP5','FP6']
+  };
+  const GAUGE_PALETTES = {
+    'FTA':          { bg:'#dbeafe', fg:'#1e40af', argbBg:'FFDBEAFE', argbFg:'FF1E40AF' },
+    'OBS':          { bg:'#ccfbf1', fg:'#115e59', argbBg:'FFCCFBF1', argbFg:'FF115E59' },
+    'VERTICAL':     { bg:'#ede9fe', fg:'#5b21b6', argbBg:'FFEDE9FE', argbFg:'FF5B21B6' },
+    'HORIZONTAL':   { bg:'#e0e7ff', fg:'#3730a3', argbBg:'FFE0E7FF', argbFg:'FF3730A3' },
+    'SVC':          { bg:'#cffafe', fg:'#155e75', argbBg:'FFCFFAFE', argbFg:'FF155E75' },
+    'BOTTOM CHECK': { bg:'#fef3c7', fg:'#92400e', argbBg:'FFFEF3C7', argbFg:'FF92400E' },
+    'SWA':          { bg:'#d1fae5', fg:'#065f46', argbBg:'FFD1FAE5', argbFg:'FF065F46' },
+    'BHA':          { bg:'#fce7f3', fg:'#9d174d', argbBg:'FFFCE7F3', argbFg:'FF9D174D' },
+    'OSD':          { bg:'#e0f2fe', fg:'#075985', argbBg:'FFE0F2FE', argbFg:'FF075985' },
+    'OLG':          { bg:'#f3e8ff', fg:'#6b21a8', argbBg:'FFF3E8FF', argbFg:'FF6B21A8' },
+    'PLUG GAUGE':   { bg:'#ecfccb', fg:'#3f6212', argbBg:'FFECFCCB', argbFg:'FF3F6212' },
+    'OTHERS':       { bg:'#f1f5f9', fg:'#334155', argbBg:'FFF1F5F9', argbFg:'FF334155' }
+  };
+  function getGaugeStyle(gauge){
+    const k = String(gauge || '').trim().toUpperCase();
+    return GAUGE_PALETTES[k] || GAUGE_PALETTES.OTHERS;
+  }
+  function computeGaugeSpans(rows){
+    const spans = new Array(rows.length).fill(0);
+    let i = 0;
+    while (i < rows.length) {
+      const g = String(rows[i].gauge || '').trim().toUpperCase();
+      let j = i + 1;
+      while (j < rows.length && String(rows[j].gauge || '').trim().toUpperCase() === g) j++;
+      spans[i] = j - i;
+      i = j;
+    }
+    return spans;
+  }
   const CACHE_KEY = 'kci_jc_boot_cache_v2';
   const PAGE_SIZE = 50;
 
@@ -646,7 +686,7 @@
     { checked:true, gauge:'Horizontal', sample:'H1 CUR', threshold:'', qty:1 },
     { checked:true, gauge:'Horizontal', sample:'H2 CUR', threshold:'', qty:1 },
     { checked:true, gauge:'Horizontal', sample:'H3 CH FINISH', threshold:'', qty:1 },
-    { checked:false, gauge:'Horizontal', sample:'H4 CH FINISH', threshold:'', qty:1 },
+    { checked:true, gauge:'Horizontal', sample:'H4 CH FINISH', threshold:'', qty:1 },
     { checked:false, gauge:'Horizontal', sample:'H5 CHRON', threshold:'', qty:1 },
     { checked:true, gauge:'SVC', sample:'SVC TOP VERT 1', threshold:'ST3', qty:1 },
     { checked:true, gauge:'SVC', sample:'SVC TOP VERT 2', threshold:'ST3', qty:1 },
@@ -659,18 +699,18 @@
     { checked:true, gauge:'SWA', sample:'SWA 2', threshold:'', qty:1 },
     { checked:true, gauge:'SWA', sample:'SWA 3', threshold:'', qty:1 },
     { checked:true, gauge:'SWA', sample:'SWA 4', threshold:'', qty:1 },
-    { checked:true, gauge:'SWA', sample:'SWA 5', threshold:'', qty:1 },
+    { checked:false, gauge:'SWA', sample:'SWA 5', threshold:'', qty:1 },
     { checked:false, gauge:'SWA', sample:'SWA 6', threshold:'', qty:1 },
     { checked:false, gauge:'SWA', sample:'SWA 7', threshold:'', qty:1 },
     { checked:false, gauge:'SWA', sample:'SWA DARK', threshold:'', qty:1 },
     { checked:false, gauge:'SWA', sample:'Birdswing', threshold:'', qty:1 },
-    { checked:true, gauge:'BHA', sample:'BHA 1', threshold:'', qty:1 },
-    { checked:true, gauge:'BHA', sample:'BHA 2', threshold:'', qty:1 },
-    { checked:true, gauge:'BHA', sample:'BHA 3', threshold:'', qty:1 },
+    { checked:false, gauge:'BHA', sample:'BHA 1', threshold:'', qty:1 },
+    { checked:false, gauge:'BHA', sample:'BHA 2', threshold:'', qty:1 },
+    { checked:false, gauge:'BHA', sample:'BHA 3', threshold:'', qty:1 },
     { checked:false, gauge:'BHA', sample:'BHA 4', threshold:'', qty:1 },
     { checked:false, gauge:'BHA', sample:'BHA 5', threshold:'', qty:1 },
     { checked:true, gauge:'OSD', sample:'SSD', threshold:'', qty:1 },
-    { checked:true, gauge:'OSD', sample:'BSA', threshold:'', qty:1 },
+    { checked:false, gauge:'OSD', sample:'BSA', threshold:'', qty:1 },
     { checked:true, gauge:'OLG', sample:'Leaner', threshold:'', qty:1 },
     { checked:true, gauge:'OBS', sample:'Thin Shoulder', threshold:'', qty:1 },
     { checked:true, gauge:'OBS', sample:'Thin Side', threshold:'', qty:1 },
@@ -678,6 +718,15 @@
     { checked:true, gauge:'Plug Gauge', sample:'Plug', threshold:'', qty:1 },
     { checked:false, gauge:'Others', sample:'WOF / OTG', threshold:'', qty:1 }
   ];
+  function applyMultiDefaultRows(rows, hasMulti){
+    rows.forEach(r => {
+      const g = String(r.gauge || '').toUpperCase();
+      const s = String(r.sample || '').toUpperCase();
+      if ((g === 'BHA' && /^BHA\s*[1-3]$/.test(s)) || (g === 'OSD' && s === 'BSA')) {
+        r.checked = Boolean(hasMulti);
+      }
+    });
+  }
 
   let BOOT = { todayWib: new Date().toISOString().slice(0,10), winStart:'', winEnd:'', lines:LINE_ORDER, records:[], timelineSegments:[], summary:{} };
   let CAL_YEAR = new Date().getFullYear(), CAL_MONTH = new Date().getMonth();
@@ -1166,6 +1215,7 @@
         if (cb.checked) { if (!FORM_STATE.machines.includes(m)) FORM_STATE.machines.push(m); }
         else { if (FORM_STATE.machines.length > 1) FORM_STATE.machines = FORM_STATE.machines.filter(x => x !== m); else cb.checked = true; }
         FORM_STATE.machines.sort((a,b) => ALL_MACHINES.indexOf(a) - ALL_MACHINES.indexOf(b));
+        if (m === 'MULTI4') applyMultiDefaultRows(FORM_STATE.rows, cb.checked);
         renderMachinePicker();
         renderJcFormTable();
       });
@@ -1195,8 +1245,14 @@
     const ms = FORM_STATE.machines;
     const tbl = $('jcFormTable');
     const headCols = ms.map(m => `<th style="min-width:86px">${esc(m)}</th>`).join('');
+    const spans = computeGaugeSpans(FORM_STATE.rows);
     const bodyRows = FORM_STATE.rows.map((row, idx) => {
       const isChk = row.checked !== false;
+      const span = spans[idx];
+      const gs = getGaugeStyle(row.gauge);
+      const gaugeCell = span > 0
+        ? `<td rowspan="${span}" class="gauge-merged-cell" style="min-width:112px;background:${gs.bg};color:${gs.fg}"><input type="text" data-gauge-group="${idx}" data-gauge-span="${span}" value="${esc(row.gauge||'')}"></td>`
+        : '';
       const mCells = ms.map(m => {
         const allowed = isMachineAllowedForRow(row, m, ms);
         if (!allowed) return `<td class="cell-locked" title="Dialihkan ke MCAL4 / MULTI4 atau tidak berlaku">—</td>`;
@@ -1213,7 +1269,7 @@
       }).join('');
       return `<tr class="${isChk?'':'row-unchecked'}">
         <td style="text-align:center;width:36px"><input type="checkbox" class="row-chk" data-chk-row="${idx}" ${isChk?'checked':''}></td>
-        <td style="min-width:110px"><input type="text" data-fld="gauge" data-idx="${idx}" value="${esc(row.gauge||'')}"></td>
+        ${gaugeCell}
         <td style="min-width:155px"><input type="text" data-fld="sample" data-idx="${idx}" value="${esc(row.sample||'')}"></td>
         <td style="width:92px"><input type="text" data-fld="threshold" data-idx="${idx}" value="${esc(row.threshold||'')}"></td>
         <td style="width:54px"><input type="number" min="0" data-fld="qty" data-idx="${idx}" value="${row.qty!=null?row.qty:1}" style="text-align:center"></td>
@@ -1243,6 +1299,11 @@
 
     tbl.querySelectorAll('[data-chk-row]').forEach(cb => cb.addEventListener('change', () => {
       FORM_STATE.rows[Number(cb.dataset.chkRow)].checked = cb.checked;
+      renderJcFormTable();
+    }));
+    tbl.querySelectorAll('[data-gauge-group]').forEach(inp => inp.addEventListener('change', () => {
+      const start = Number(inp.dataset.gaugeGroup), span = Number(inp.dataset.gaugeSpan) || 1;
+      for (let k = start; k < start + span && k < FORM_STATE.rows.length; k++) FORM_STATE.rows[k].gauge = inp.value;
       renderJcFormTable();
     }));
     tbl.querySelectorAll('[data-fld]').forEach(inp => inp.addEventListener('input', () => {
@@ -1306,12 +1367,16 @@
       };
     } else {
       const st = o.status === 'planned' ? 'planned' : 'completed';
+      const defLine = o.line || '12';
+      const defMachs = [...(DEFAULT_LINE_MACHINES[defLine] || ['FP1','FP2','FP3'])];
+      const defRows = DEFAULT_JC_TEMPLATE.map(t => ({ ...t, results:{} }));
+      applyMultiDefaultRows(defRows, defMachs.includes('MULTI4'));
       $('jcEditorTitle').textContent = st === 'planned' ? 'Tambah Rencana / Plan Job Change' : 'Input Form Serah Terima Job Change';
       $('jcEditId').value = '';
       $('jcSourceInput').value = o.mode === 'excel' ? 'excel' : 'manual';
       $('jcDateInput').value = o.date || SELECTED_DATE || BOOT.todayWib;
       $('jcTimeInput').value = '17:00';
-      $('jcLineInput').value = o.line || '12';
+      $('jcLineInput').value = defLine;
       $('jcJobNoInput').value = o.jobNo || '';
       $('jcJobNameInput').value = o.jobName || '';
       $('jcHandedByInput').value = '';
@@ -1320,8 +1385,8 @@
       $('jcPlanNotesInput').value = '';
       FORM_STATE = {
         status: st,
-        machines: ['FP1','FP2','FP3'],
-        rows: DEFAULT_JC_TEMPLATE.map(t => ({ ...t, results:{} })),
+        machines: defMachs,
+        rows: defRows,
         cidInvalid:{}, setupNames:{}, validation:{}
       };
     }
@@ -1332,6 +1397,15 @@
     renderJcFormTable();
     $('jcEditorDialog').showModal();
   }
+  $('jcLineInput').addEventListener('change', () => {
+    if ($('jcEditId').value.trim()) return;
+    const ln = $('jcLineInput').value;
+    const defMachs = [...(DEFAULT_LINE_MACHINES[ln] || ['FP1','FP2','FP3'])];
+    FORM_STATE.machines = defMachs;
+    applyMultiDefaultRows(FORM_STATE.rows, defMachs.includes('MULTI4'));
+    renderMachinePicker();
+    renderJcFormTable();
+  });
 
   // Excel Import Parser
   function cellText(cell){
@@ -1511,8 +1585,13 @@
     }
     const ms = rec.machines || [];
     const headCols = ms.map(m => `<th>${esc(m)}</th>`).join('');
-    const bodyRows = (rec.rows || []).map(row => {
+    const rowsList = rec.rows || [];
+    const spans = computeGaugeSpans(rowsList);
+    const bodyRows = rowsList.map((row, idx) => {
       const isChk = row.checked !== false;
+      const span = spans[idx];
+      const gs = getGaugeStyle(row.gauge);
+      const gaugeCell = span > 0 ? `<td rowspan="${span}" class="gauge-merged-cell" style="background:${gs.bg};color:${gs.fg}">${esc(row.gauge||'')}</td>` : '';
       const cells = ms.map(m => {
         if (!isMachineAllowedForRow(row, m, ms)) return `<td class="cell-locked">—</td>`;
         if (!isChk) return `<td style="text-align:center;color:#94a3b8">—</td>`;
@@ -1521,7 +1600,7 @@
       }).join('');
       return `<tr class="${isChk?'':'row-unchecked'}">
         <td style="text-align:center">${isChk?'✓':''}</td>
-        <td>${esc(row.gauge||'')}</td><td>${esc(row.sample||'')}</td>
+        ${gaugeCell}<td>${esc(row.sample||'')}</td>
         <td style="text-align:center">${esc(row.threshold||'')}</td>
         <td style="text-align:center">${row.qty!=null?row.qty:''}</td>${cells}
       </tr>`;
@@ -1691,14 +1770,19 @@
     if (!win) { showToast('Pop-up diblokir browser. Izinkan pop-up untuk cetak PDF.'); return; }
     const ms = rec.machines || [];
     const headCols = ms.map(m => `<th>${esc(m)}</th>`).join('');
-    const rowsHtml = (rec.rows || []).filter(r => r.checked !== false).map(row => {
+    const checkedRows = (rec.rows || []).filter(r => r.checked !== false);
+    const spans = computeGaugeSpans(checkedRows);
+    const rowsHtml = checkedRows.map((row, idx) => {
+      const span = spans[idx];
+      const gs = getGaugeStyle(row.gauge);
+      const gaugeCell = span > 0 ? `<td rowspan="${span}" style="background:${gs.bg};color:${gs.fg};font-weight:bold;text-align:center;vertical-align:middle">${esc(row.gauge||'')}</td>` : '';
       const cells = ms.map(m => {
         if (!isMachineAllowedForRow(row, m, ms)) return `<td class="locked">—</td>`;
         const code = normalizeResultCode(row.results && row.results[m], true);
         const cls = code==='2/3'?'c23':(code==='1/3'?'c13':(code==='0/3'?'c03':'c33'));
         return `<td class="${cls}">${esc(code)}</td>`;
       }).join('');
-      return `<tr><td>${esc(row.gauge||'')}</td><td>${esc(row.sample||'')}</td><td class="tc">${esc(row.threshold||'')}</td><td class="tc">${row.qty!=null?row.qty:1}</td>${cells}</tr>`;
+      return `<tr>${gaugeCell}<td>${esc(row.sample||'')}</td><td class="tc">${esc(row.threshold||'')}</td><td class="tc">${row.qty!=null?row.qty:1}</td>${cells}</tr>`;
     }).join('');
     const cidCells = ms.map(m => {
       const v = (rec.cidInvalid||{})[m] || '';
@@ -1815,9 +1899,16 @@
       hdrRow.height = 22;
 
       let rIdx = 9;
-      (rec.rows || []).filter(r => r.checked !== false).forEach(row => {
+      const checkedExcelRows = (rec.rows || []).filter(r => r.checked !== false);
+      const excelSpans = computeGaugeSpans(checkedExcelRows);
+      const startRowBase = rIdx;
+      checkedExcelRows.forEach((row, idx) => {
         const er = ws.getRow(rIdx++);
+        const gs = getGaugeStyle(row.gauge);
         er.getCell(1).value = row.gauge || '';
+        er.getCell(1).fill = { type:'pattern', pattern:'solid', fgColor:{argb:gs.argbBg} };
+        er.getCell(1).font = { bold:true, color:{argb:gs.argbFg} };
+        er.getCell(1).alignment = { horizontal:'center', vertical:'middle' };
         er.getCell(2).value = row.sample || '';
         er.getCell(3).value = row.threshold || '';
         er.getCell(4).value = row.qty != null ? row.qty : 1;
@@ -1841,6 +1932,9 @@
           else if (code === '1/3') { cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFED7AA'} }; cell.font = { bold:true, color:{argb:'FF9A3412'} }; }
           else if (code === '0/3') { cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFECACA'} }; cell.font = { bold:true, color:{argb:'FF991B1B'} }; }
         });
+      });
+      excelSpans.forEach((span, idx) => {
+        if (span > 1) ws.mergeCells(startRowBase + idx, 1, startRowBase + idx + span - 1, 1);
       });
 
       const addFoot = (label, mapObj, checkCid) => {

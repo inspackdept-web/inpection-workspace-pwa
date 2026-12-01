@@ -509,10 +509,10 @@
     <div class="gwb-brand"><span class="gwb-dot"></span><span>PT KCI · Inspection Workspace</span></div>
     <div class="project-switcher" id="globalProjectSwitcher" role="tablist" aria-label="Pilih Project">
       <span class="project-slider" id="globalProjectSlider" aria-hidden="true"></span>
-      <button type="button" class="project-tab active" data-global-tab="daily" onclick="switchProjectTab('daily')"><span>📊</span><span>Daily Report</span></button>
-      <button type="button" class="project-tab" data-global-tab="success" onclick="switchProjectTab('success')"><span>📈</span><span>Success Rate</span></button>
-      <button type="button" class="project-tab" data-global-tab="pm" onclick="switchProjectTab('pm')" title="Plan Maintenance (PM)"><span>🛠️</span><span>Plan PM</span><span id="globalPmTabBadge" class="pm-tab-badge" hidden>0</span></button>
-      <button type="button" class="project-tab" data-global-tab="jc" onclick="switchProjectTab('jc')" title="Job Change"><span>🔄</span><span>Job Change</span></button>
+      <button type="button" class="project-tab active" data-global-tab="daily" onclick="switchProjectTab('daily')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Daily Report</span></button>
+      <button type="button" class="project-tab" data-global-tab="success" onclick="switchProjectTab('success')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg><span>Success Rate</span></button>
+      <button type="button" class="project-tab" data-global-tab="pm" onclick="switchProjectTab('pm')" title="Plan Maintenance (PM)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Plan PM</span><span id="globalPmTabBadge" class="pm-tab-badge" hidden>0</span></button>
+      <button type="button" class="project-tab" data-global-tab="jc" onclick="switchProjectTab('jc')" title="Job Change"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><span>Job Change</span></button>
     </div>
   </nav>
   <div id="dailyWorkspaceContainer">
@@ -1140,7 +1140,7 @@
     const STATE = { page:'dashboard', inputUploads:{}, historyUploads:{}, uploadDate:null, manualMode:false, autoSamplingMode:false, toastTimer:null, dashboardData:null, dashboardComments:{daily:[],line:[]}, activeCommentDate:null, activeCommentChart:'daily', activeCommentLine:'', dashboardRequestId:0, calendarRequestId:{input:0,history:0}, downloadObjectUrl:null, analysisChartMode:'shift', activeProjectTab:'daily' };
     const $ = (id) => document.getElementById(id);
 
-    const DAILY_SRCDOC_B64 = ''; const PWA_DAILY_URL = '/daily-report.html?v=13'; const PWA_PM_URL = '/pm.html?v=18'; const PWA_JC_URL = '/job-change.html?v=5';
+    const DAILY_SRCDOC_B64 = ''; const PWA_DAILY_URL = '/daily-report.html?v=13'; const PWA_PM_URL = '/pm.html?v=19'; const PWA_JC_URL = '/job-change.html?v=6';
 
     const SR_HERO_PALETTES = {
       green: ['#15803d', '#4ade80', '#166534', '#052e16'],
