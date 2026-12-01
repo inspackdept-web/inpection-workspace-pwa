@@ -1938,60 +1938,101 @@
     return items;
   }
   function inferGaugeFromSample(sampleName, inspectorName){
-    const txt = `${sampleName || ''} ${inspectorName || ''}`.toUpperCase();
-    if (/FTA|LOF|UNFILLED|RING\s*BLISTER|SUGARY|O\/P|WIRE/.test(txt)) return 'FTA';
-    if (/SPLIT\s*FINISH|VERT/.test(txt) && !/SVC/.test(txt)) return 'Vertical';
-    if (/\bH[1-5]\b|HORIZ/.test(txt)) return 'Horizontal';
-    if (/SVC/.test(txt)) return 'SVC';
+    const sUp = String(sampleName || '').toUpperCase();
+    const iUp = String(inspectorName || '').toUpperCase();
+    const txt = `${sUp} ${iUp}`;
+    if (/\bBOSS\b|FTA|\bLOF\b|\bUF\b|UNFILLED|RING\s*BLISTER|SUGARY|O\/P|\bOP\b|WIRE/.test(sUp) || /FTA/.test(iUp)) return 'FTA';
+    if (/SP\s*F\s*[12]?|SPF\s*[12]?|SPLIT\s*FINISH|VERT/.test(txt) && !/SVC/.test(txt)) return 'Vertical';
+    if (/\bCUR\s*[12]\b|\bH[1-5]\b|HORIZ/.test(txt)) return 'Horizontal';
+    if (/SVC|CRIZZLE|SPLIT\s*SEAM|CHCK\s*FINISH|CHK\s*FINISH/.test(txt)) return 'SVC';
     if (/SP\.?\s*BASE|BOTTOM/.test(txt)) return 'Bottom Check';
     if (/SWA|BIRDSWING/.test(txt)) return 'SWA';
     if (/BHA/.test(txt)) return 'BHA';
     if (/SSD|BSA|OSD/.test(txt)) return 'OSD';
-    if (/LEANER|OLG/.test(txt)) return 'OLG';
-    if (/THIN|OVALITY|OOR|OBS/.test(txt)) return 'OBS';
+    if (/LEANER|\bLNR\b|OLG/.test(txt)) return 'OLG';
+    if (/THIN|\bTH\s*(SH|SD|HL)\b|OVALITY|\bOOR\b|OBS/.test(txt)) return 'OBS';
     if (/PLUG|CHOKE/.test(txt)) return 'Plug Gauge';
     return 'Others';
   }
-  function findMatchingFormRowIndex(rows, sampleName, inspectorName){
+  function findMatchingFormRowIndex(rows, sampleName, inspectorName, usedSvcIndices){
     const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
     const target = norm(sampleName);
+    const insp = norm(inspectorName);
     if (!target) return -1;
+
+    // 0. Explicit factory alias mappings (SPF, CUR, UF, LNR, BOSS, SVC, dll.)
+    const aliasRules = [
+      [/^(?:SP\s*F|SPF)\s*2\b/, 'SPLIT FINISH 2'],
+      [/^(?:SP\s*F|SPF)(?:\s*1)?\b/, 'SPLIT FINISH 1'],
+      [/^CUR\s*1\b|\bH1\b/, 'H1 CUR'],
+      [/^CUR\s*2\b|\bH2\b/, 'H2 CUR'],
+      [/\bH3\b/, 'H3 CH FINISH'],
+      [/\bH4\b/, 'H4 CH FINISH'],
+      [/\bH5\b/, 'H5 CHRON'],
+      [/^(?:FTA\s*)?UF\b|UNFILLED/, 'FTA UNFILLED FINISH'],
+      [/\bBOSS\b|BLISTER/, 'FTA RING BLISTER'],
+      [/\bLOF\b/, 'FTA LOF'],
+      [/SUGARY/, 'FTA SUGARY SS'],
+      [/\bO\s*P\b|OVER\s*PRESS/, 'FTA O P'],
+      [/\bLNR\b|LEANER/, 'LEANER'],
+      [/SPLIT\s*SEAM|SP\s*SEAM/, 'SVC SP SEAM'],
+      [/CHCK\s*FINISH|CHK\s*FINISH|CH\s*FINISH/, 'SVC CH FINISH'],
+      [/TOP\s*VERT\s*1/, 'SVC TOP VERT 1'],
+      [/TOP\s*VERT\s*2/, 'SVC TOP VERT 2'],
+      [/SP\s*HEEL|SPLIT\s*HEEL/, 'SVC SP HEEL'],
+      [/\bSWA\s*([1-7])\b/, m => `SWA ${m[1]}`],
+      [/\bBHA\s*([1-5])\b/, m => `BHA ${m[1]}`],
+      [/\bSSD\b/, 'SSD'],
+      [/\bBSA\b/, 'BSA'],
+      [/OVALITY|\bOOR\b/, 'OVALITY OOR'],
+      [/THIN\s*SHOULDER|\bTH\s*SH/, 'THIN SHOULDER'],
+      [/THIN\s*SIDE|\bTH\s*SD/, 'THIN SIDE'],
+      [/THIN\s*HEEL|\bTH\s*HL/, 'THIN HEEL'],
+      [/\bPLUG\b/, 'PLUG'],
+      [/SP\s*BASE|BOTTOM/, 'SP BASE'],
+      [/BIRDSWING/, 'BIRDSWING']
+    ];
+    for (const [re, targetKey] of aliasRules) {
+      const m = target.match(re);
+      if (m) {
+        const want = typeof targetKey === 'function' ? targetKey(m) : targetKey;
+        const found = rows.findIndex(r => norm(r.sample) === want || norm(r.sample).includes(want));
+        if (found !== -1) {
+          if (norm(rows[found].gauge) === 'SVC' && usedSvcIndices) usedSvcIndices.add(found);
+          return found;
+        }
+      }
+    }
+
     // 1. Exact normalized match
     let idx = rows.findIndex(r => norm(r.sample) === target);
     if (idx !== -1) return idx;
-    // 2. Contains / substring match
-    idx = rows.findIndex(r => {
-      const rs = norm(r.sample);
-      return rs && (rs.includes(target) || target.includes(rs));
-    });
-    if (idx !== -1) return idx;
-    // 3. Specific keyword match (SWA 1..7, BHA 1..5, H1..H5, SSD, BSA, LOF, Leaner, Plug, OOR, Thin...)
-    const patterns = [
-      [/\bSWA\s*([1-7])\b/, m => `SWA ${m[1]}`],
-      [/\bBHA\s*([1-5])\b/, m => `BHA ${m[1]}`],
-      [/\bH([1-5])\b/, m => `H${m[1]}`],
-      [/\bSSD\b/, () => 'SSD'],
-      [/\bBSA\b/, () => 'BSA'],
-      [/\bLOF\b/, () => 'FTA LOF'],
-      [/UNFILLED/, () => 'FTA UNFILLED'],
-      [/BLISTER/, () => 'RING BLISTER'],
-      [/SUGARY/, () => 'SUGARY'],
-      [/O\s*\/?\s*P\b/, () => 'FTA O P'],
-      [/LEANER/, () => 'LEANER'],
-      [/OVALITY|\bOOR\b/, () => 'OVALITY'],
-      [/THIN\s*SHOULDER/, () => 'THIN SHOULDER'],
-      [/THIN\s*SIDE/, () => 'THIN SIDE'],
-      [/THIN\s*HEEL/, () => 'THIN HEEL'],
-      [/\bPLUG\b/, () => 'PLUG'],
-      [/BASE|BOTTOM/, () => 'SP BASE'],
-      [/BIRDSWING/, () => 'BIRDSWING']
-    ];
-    for (const [re, toKey] of patterns) {
-      const m = target.match(re);
-      if (m) {
-        const want = toKey(m);
-        idx = rows.findIndex(r => norm(r.sample).includes(want));
-        if (idx !== -1) return idx;
+    // 2. Contains / substring match (avoid short 2-letter false matches)
+    if (target.length >= 4) {
+      idx = rows.findIndex(r => {
+        const rs = norm(r.sample);
+        return rs && (rs.includes(target) || target.includes(rs));
+      });
+      if (idx !== -1) return idx;
+    }
+
+    // 3. Jika termasuk gauge SVC, pakai & rename baris SVC yang sudah ada (jangan buat baris baru di bawah!)
+    const inferred = inferGaugeFromSample(sampleName, inspectorName);
+    if (inferred === 'SVC' || insp.includes('SVC')) {
+      const svcIndices = rows.map((r, i) => norm(r.gauge) === 'SVC' ? i : -1).filter(i => i !== -1);
+      // Cari slot SVC yang sudah pernah direname ke nama yang sama
+      const sameRenamed = svcIndices.find(i => norm(rows[i].sample) === norm(`SVC ${sampleName}`) || norm(rows[i].sample) === target);
+      if (sameRenamed !== undefined) {
+        if (usedSvcIndices) usedSvcIndices.add(sameRenamed);
+        return sameRenamed;
+      }
+      // Cari slot SVC yang belum terpakai (prioritaskan yang unchecked dulu, lalu yang belum dipakai HTML)
+      const freeUnchecked = svcIndices.find(i => !rows[i].checked && (!usedSvcIndices || !usedSvcIndices.has(i)));
+      const freeAny = freeUnchecked !== undefined ? freeUnchecked : svcIndices.find(i => !usedSvcIndices || !usedSvcIndices.has(i));
+      if (freeAny !== undefined) {
+        rows[freeAny].sample = /^SVC\b/i.test(sampleName) ? sampleName : `SVC ${sampleName}`;
+        if (usedSvcIndices) usedSvcIndices.add(freeAny);
+        return freeAny;
       }
     }
     return -1;
@@ -2055,12 +2096,19 @@
           const sampleItems = jcAnalyzeDetailHtml(detailHtml);
           if (best.profile && !FORM_STATE.setupNames[fpName]) FORM_STATE.setupNames[fpName] = best.profile;
 
+          const usedSvcIndices = new Set();
           sampleItems.forEach(item => {
-            let rIdx = findMatchingFormRowIndex(FORM_STATE.rows, item.sampleName, item.inspectorName);
+            let rIdx = findMatchingFormRowIndex(FORM_STATE.rows, item.sampleName, item.inspectorName, usedSvcIndices);
             if (rIdx === -1) {
               const g = inferGaugeFromSample(item.sampleName, item.inspectorName);
-              FORM_STATE.rows.push({ checked: true, gauge: g, sample: item.sampleName, threshold: '', qty: 1, results: {} });
-              rIdx = FORM_STATE.rows.length - 1;
+              const newRow = { checked: true, gauge: g, sample: item.sampleName, threshold: '', qty: 1, results: {} };
+              // Sisipkan tepat di akhir grup gauge yang sama (bukan di paling bawah) agar tetap menyatu
+              let insertAt = -1;
+              for (let k = FORM_STATE.rows.length - 1; k >= 0; k--) {
+                if (String(FORM_STATE.rows[k].gauge || '').trim().toUpperCase() === g.toUpperCase()) { insertAt = k + 1; break; }
+              }
+              if (insertAt !== -1) { FORM_STATE.rows.splice(insertAt, 0, newRow); rIdx = insertAt; }
+              else { FORM_STATE.rows.push(newRow); rIdx = FORM_STATE.rows.length - 1; }
             }
             const row = FORM_STATE.rows[rIdx];
             if (!isMachineAllowedForRow(row, fpName, FORM_STATE.machines)) return;
