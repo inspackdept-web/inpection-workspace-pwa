@@ -173,16 +173,16 @@
     .pager-btns button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
     .pager-btns button:disabled{opacity:.42;cursor:not-allowed}
 
-    /* Dialogs (Modern Blurred) */
-    dialog.jc-modal{width:min(1340px,97vw);max-height:93vh;border:1px solid #cfe0dd;border-radius:16px;padding:0;background:#fff;color:var(--ink);box-shadow:0 24px 70px rgba(9,43,58,.36);overflow:hidden}
-    dialog.jc-modal.detail-lg{width:min(1260px,96vw)}
+    /* Dialogs (Modern Blurred — 1 single smooth vertical scroll) */
+    dialog.jc-modal{width:min(1420px,97vw);max-height:96vh;margin:auto;border:1px solid #cfe0dd;border-radius:16px;padding:0;background:#fff;color:var(--ink);box-shadow:0 24px 70px rgba(9,43,58,.36);overflow:hidden}
+    dialog.jc-modal.detail-lg{width:min(1320px,96vw)}
     dialog.jc-modal.confirm-sm{width:min(440px,92vw)}
     dialog.jc-modal::backdrop{background:rgba(7,31,42,.52);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:#f4f9f8;border-bottom:1px solid var(--line)}
-    .modal-head h3{margin:0;font-size:16.5px;font-weight:850}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:#f4f9f8;border-bottom:1px solid var(--line)}
+    .modal-head h3{margin:0;font-size:16px;font-weight:850}
     .modal-close{width:36px;height:36px;border-radius:9px;border:1px solid #cddede;background:#fff;color:var(--ink);font-size:18px;cursor:pointer;display:grid;place-items:center}
-    .modal-body{padding:16px 20px;overflow-y:auto;max-height:calc(93vh - 122px)}
-    .modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;background:#f8fbfa;border-top:1px solid var(--line)}
+    .modal-body{padding:14px 20px 20px;overflow-y:auto;max-height:calc(96vh - 112px)}
+    .modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 20px;background:#f8fbfa;border-top:1px solid var(--line)}
     .seg-tabs{display:inline-flex;background:#e6f0ee;padding:3px;border-radius:10px;gap:3px;margin-bottom:12px}
     .seg-tabs button{border:none;background:transparent;min-height:34px;padding:0 13px;border-radius:8px;font-size:12px;font-weight:780;color:#42616b;cursor:pointer}
     .seg-tabs button.active{background:var(--navy);color:#fff}
@@ -194,8 +194,8 @@
     .mach-check.checked{border-color:var(--teal);background:#ecfdf5;color:#065f46}
     .mach-check input{accent-color:var(--teal);margin:0}
 
-    /* Exact Excel Challenge Form Table */
-    .excel-wrap{overflow:auto;border:1.5px solid #9dbbb7;border-radius:10px;max-height:52vh}
+    /* Exact Excel Challenge Form Table (no nested vertical scroll) */
+    .excel-wrap{overflow-x:auto;overflow-y:visible;max-height:none;border:1.5px solid #9dbbb7;border-radius:10px}
     table.excel-tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:920px}
     table.excel-tbl th{position:sticky;top:0;z-index:3;background:#092b3a;color:#fff;padding:7px 6px;border:1px solid #245064;font-size:11px;font-weight:800;text-align:center;white-space:nowrap}
     table.excel-tbl td{border:1px solid #d5e2e0;padding:4px 5px;vertical-align:middle;background:#fff}
@@ -616,15 +616,27 @@
   const PAGE_SIZE = 50;
 
   const DEFAULT_JC_TEMPLATE = [
-    { checked:true, gauge:'FTA', sample:'Ring Check', threshold:'', qty:1 },
-    { checked:true, gauge:'FTA', sample:'Chipped Finish', threshold:'', qty:1 },
-    { checked:true, gauge:'FTA', sample:'Crack Finish', threshold:'', qty:1 },
-    { checked:true, gauge:'OBS', sample:'Bird Swing / Spike', threshold:'', qty:1 },
-    { checked:true, gauge:'OBS', sample:'Stone / Blister', threshold:'', qty:1 },
-    { checked:true, gauge:'Vertical', sample:'Vertical Check', threshold:'', qty:1 },
-    { checked:true, gauge:'Horizontal', sample:'Horizontal Check', threshold:'', qty:1 },
-    { checked:true, gauge:'SVC', sample:'Shoulder / Body Check', threshold:'', qty:1 },
-    { checked:true, gauge:'Bottom Check', sample:'Bottom Check', threshold:'', qty:1 },
+    { checked:true, gauge:'FTA', sample:'FTA LOF', threshold:'', qty:1 },
+    { checked:true, gauge:'FTA', sample:'FTA Unfilled Finish', threshold:'', qty:1 },
+    { checked:true, gauge:'FTA', sample:'FTA Ring Blister', threshold:'', qty:1 },
+    { checked:true, gauge:'FTA', sample:'FTA Sugary SS', threshold:'', qty:1 },
+    { checked:true, gauge:'FTA', sample:'FTA O/P', threshold:'', qty:1 },
+    { checked:false, gauge:'FTA', sample:'FTA WIRE', threshold:'', qty:1 },
+    { checked:true, gauge:'OBS', sample:'Ovality/OOR', threshold:'', qty:1 },
+    { checked:true, gauge:'Vertical', sample:'Split Finish 1', threshold:'', qty:1 },
+    { checked:true, gauge:'Vertical', sample:'Split Finish 2', threshold:'', qty:1 },
+    { checked:true, gauge:'Horizontal', sample:'H1 CUR', threshold:'', qty:1 },
+    { checked:true, gauge:'Horizontal', sample:'H2 CUR', threshold:'', qty:1 },
+    { checked:true, gauge:'Horizontal', sample:'H3 CH FINISH', threshold:'', qty:1 },
+    { checked:false, gauge:'Horizontal', sample:'H4 CH FINISH', threshold:'', qty:1 },
+    { checked:false, gauge:'Horizontal', sample:'H5 CHRON', threshold:'', qty:1 },
+    { checked:true, gauge:'SVC', sample:'SVC TOP VERT 1', threshold:'ST3', qty:1 },
+    { checked:true, gauge:'SVC', sample:'SVC TOP VERT 2', threshold:'ST3', qty:1 },
+    { checked:true, gauge:'SVC', sample:'SVC SP HEEL', threshold:'ST4', qty:1 },
+    { checked:false, gauge:'SVC', sample:'SVC CHRON', threshold:'ST4', qty:1 },
+    { checked:false, gauge:'SVC', sample:'SVC CH FINISH', threshold:'ST4', qty:1 },
+    { checked:false, gauge:'SVC', sample:'SVC SP SEAM', threshold:'ST4', qty:1 },
+    { checked:true, gauge:'Bottom Check', sample:'SP. BASE', threshold:'', qty:1 },
     { checked:true, gauge:'SWA', sample:'SWA 1', threshold:'', qty:1 },
     { checked:true, gauge:'SWA', sample:'SWA 2', threshold:'', qty:1 },
     { checked:true, gauge:'SWA', sample:'SWA 3', threshold:'', qty:1 },
@@ -632,15 +644,20 @@
     { checked:true, gauge:'SWA', sample:'SWA 5', threshold:'', qty:1 },
     { checked:false, gauge:'SWA', sample:'SWA 6', threshold:'', qty:1 },
     { checked:false, gauge:'SWA', sample:'SWA 7', threshold:'', qty:1 },
+    { checked:false, gauge:'SWA', sample:'SWA DARK', threshold:'', qty:1 },
+    { checked:false, gauge:'SWA', sample:'Birdswing', threshold:'', qty:1 },
     { checked:true, gauge:'BHA', sample:'BHA 1', threshold:'', qty:1 },
     { checked:true, gauge:'BHA', sample:'BHA 2', threshold:'', qty:1 },
     { checked:true, gauge:'BHA', sample:'BHA 3', threshold:'', qty:1 },
     { checked:false, gauge:'BHA', sample:'BHA 4', threshold:'', qty:1 },
     { checked:false, gauge:'BHA', sample:'BHA 5', threshold:'', qty:1 },
-    { checked:true, gauge:'OSD', sample:'SSD (Sidewall)', threshold:'', qty:1 },
-    { checked:true, gauge:'OSD', sample:'BSA (Base)', threshold:'', qty:1 },
-    { checked:true, gauge:'OLG', sample:'OLG / Triple Check', threshold:'', qty:1 },
-    { checked:true, gauge:'Plug Gauge', sample:'Choke / Dip / Bore', threshold:'', qty:1 },
+    { checked:true, gauge:'OSD', sample:'SSD', threshold:'', qty:1 },
+    { checked:true, gauge:'OSD', sample:'BSA', threshold:'', qty:1 },
+    { checked:true, gauge:'OLG', sample:'Leaner', threshold:'', qty:1 },
+    { checked:true, gauge:'OBS', sample:'Thin Shoulder', threshold:'', qty:1 },
+    { checked:true, gauge:'OBS', sample:'Thin Side', threshold:'', qty:1 },
+    { checked:true, gauge:'OBS', sample:'Thin Heel', threshold:'', qty:1 },
+    { checked:true, gauge:'Plug Gauge', sample:'Plug', threshold:'', qty:1 },
     { checked:false, gauge:'Others', sample:'WOF / OTG', threshold:'', qty:1 }
   ];
 
@@ -1943,11 +1960,13 @@
       }
     } catch (err) {
       if (notify) showToast('Gagal memuat data: ' + (err.message || err));
+      else { renderAll(true); showToast('Gagal memuat data server: ' + (err.message || err)); }
     }
   }
 
   requestAnimationFrame(updateNavIndicator);
   hydrateCache();
+  if (!BOOT.winStart) renderAll(true);
   refreshBootstrap(false);
 })();
 </script>
