@@ -2170,6 +2170,7 @@
 
     const mainCache = {};
     const summaryLogs = [];
+    const fetchedEntries = [];
     let okCount = 0;
     try {
       for (const fullUrl of matchedUrls) {
@@ -2190,36 +2191,92 @@
           const detailHtml = await fetchBridge(best.detailUrl);
           const sampleItems = jcAnalyzeDetailHtml(detailHtml);
           if (best.profile && !FORM_STATE.setupNames[fpName]) FORM_STATE.setupNames[fpName] = best.profile;
-
-          const usedSvcIndices = new Set();
-          sampleItems.forEach(item => {
-            let rIdx = findMatchingFormRowIndex(FORM_STATE.rows, item.sampleName, item.inspectorName, usedSvcIndices);
-            if (rIdx === -1) {
-              const g = inferGaugeFromSample(item.sampleName, item.inspectorName);
-              const newRow = { checked: true, gauge: g, sample: item.sampleName, threshold: '', qty: 1, results: {} };
-              // Sisipkan tepat di akhir grup gauge yang sama (bukan di paling bawah) agar tetap menyatu
-              let insertAt = -1;
-              for (let k = FORM_STATE.rows.length - 1; k >= 0; k--) {
-                if (String(FORM_STATE.rows[k].gauge || '').trim().toUpperCase() === g.toUpperCase()) { insertAt = k + 1; break; }
-              }
-              if (insertAt !== -1) { FORM_STATE.rows.splice(insertAt, 0, newRow); rIdx = insertAt; }
-              else { FORM_STATE.rows.push(newRow); rIdx = FORM_STATE.rows.length - 1; }
-            }
-            const row = FORM_STATE.rows[rIdx];
-            if (!isMachineAllowedForRow(row, fpName, FORM_STATE.machines)) return;
-            row.checked = true;
-            row.results = row.results || {};
-            const code = item.score >= 3 ? '' : `${item.score}/3`;
-            // Jika ada beberapa botol untuk defect yang sama di 1 FP, ambil nilai terendah agar tidak menutupi fail
-            const prev = row.results[fpName];
-            if (!prev || (code && parseInt(code, 10) < parseInt(prev, 10))) row.results[fpName] = code;
-          });
+          fetchedEntries.push({ fpName, best, sampleItems });
           okCount++;
           summaryLogs.push(`${fpName}: OK (${best.timeStr} · ${best.resultText} · ${sampleItems.length} sampel)`);
         } catch (fpErr) {
           summaryLogs.push(`${fpName}: Gagal (${fpErr.message || fpErr})`);
         }
       }
+
+      // Sinkronkan slot SVC agar persis mengikuti SVC yang benar-benar ada di HTML (ganti TOP VERT jika tidak dipakai & uncheck sisa slot SVC)
+      const normKey = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+      const formatHtmlSvcName = (sampleName, inspectorName) => {
+        const s = String(sampleName || '').trim();
+        const i = String(inspectorName || '').trim();
+        if (/^SVC\b/i.test(s)) return s;
+        if (/^SVC\b/i.test(i) && (!s || /^BOTOL\s*#/i.test(s))) return i;
+        return s ? `SVC ${s}` : (i || 'SVC');
+      };
+      const htmlSvcMap = new Map();
+      fetchedEntries.forEach(fe => {
+        fe.sampleItems.forEach(item => {
+          const g = inferGaugeFromSample(item.sampleName, item.inspectorName);
+          if (g === 'SVC' || String(item.inspectorName || '').toUpperCase().includes('SVC')) {
+            const disp = formatHtmlSvcName(item.sampleName, item.inspectorName);
+            const k = normKey(disp);
+            if (k && !htmlSvcMap.has(k)) htmlSvcMap.set(k, disp);
+          }
+        });
+      });
+      if (htmlSvcMap.size > 0) {
+        const htmlSvcList = Array.from(htmlSvcMap.values());
+        const htmlSvcKeys = new Set(htmlSvcMap.keys());
+        const svcIndices = FORM_STATE.rows.map((r, i) => normKey(r.gauge) === 'SVC' ? i : -1).filter(i => i !== -1);
+        const defaultSvcUnused = DEFAULT_JC_TEMPLATE.filter(t => normKey(t.gauge) === 'SVC' && !htmlSvcKeys.has(normKey(t.sample)));
+        for (let k = 0; k < svcIndices.length; k++) {
+          const row = FORM_STATE.rows[svcIndices[k]];
+          if (k < htmlSvcList.length) {
+            row.sample = htmlSvcList[k];
+            row.checked = true;
+            row.results = {};
+          } else {
+            const fb = defaultSvcUnused[k - htmlSvcList.length];
+            if (fb) { row.sample = fb.sample; row.threshold = fb.threshold; }
+            row.checked = false;
+            row.results = {};
+          }
+        }
+        if (htmlSvcList.length > svcIndices.length && svcIndices.length > 0) {
+          let insertPos = svcIndices[svcIndices.length - 1] + 1;
+          htmlSvcList.slice(svcIndices.length).forEach(name => {
+            FORM_STATE.rows.splice(insertPos++, 0, { checked: true, gauge: 'SVC', sample: name, threshold: 'ST4', qty: 1, results: {} });
+          });
+        }
+      }
+
+      fetchedEntries.forEach(({ fpName, sampleItems }) => {
+        const usedSvcIndices = new Set();
+        sampleItems.forEach(item => {
+          const isSvcItem = inferGaugeFromSample(item.sampleName, item.inspectorName) === 'SVC' || String(item.inspectorName || '').toUpperCase().includes('SVC');
+          let rIdx = -1;
+          if (isSvcItem) {
+            const svcTarget = normKey(formatHtmlSvcName(item.sampleName, item.inspectorName));
+            rIdx = FORM_STATE.rows.findIndex(r => normKey(r.gauge) === 'SVC' && normKey(r.sample) === svcTarget);
+          }
+          if (rIdx === -1) rIdx = findMatchingFormRowIndex(FORM_STATE.rows, item.sampleName, item.inspectorName, usedSvcIndices);
+          if (rIdx === -1) {
+            const g = inferGaugeFromSample(item.sampleName, item.inspectorName);
+            const newRow = { checked: true, gauge: g, sample: item.sampleName, threshold: '', qty: 1, results: {} };
+            // Sisipkan tepat di akhir grup gauge yang sama (bukan di paling bawah) agar tetap menyatu
+            let insertAt = -1;
+            for (let k = FORM_STATE.rows.length - 1; k >= 0; k--) {
+              if (String(FORM_STATE.rows[k].gauge || '').trim().toUpperCase() === g.toUpperCase()) { insertAt = k + 1; break; }
+            }
+            if (insertAt !== -1) { FORM_STATE.rows.splice(insertAt, 0, newRow); rIdx = insertAt; }
+            else { FORM_STATE.rows.push(newRow); rIdx = FORM_STATE.rows.length - 1; }
+          }
+          const row = FORM_STATE.rows[rIdx];
+          if (!isMachineAllowedForRow(row, fpName, FORM_STATE.machines)) return;
+          row.checked = true;
+          row.results = row.results || {};
+          const code = item.score >= 3 ? '' : `${item.score}/3`;
+          // Jika ada beberapa botol untuk defect yang sama di 1 FP, ambil nilai terendah agar tidak menutupi fail
+          const prev = row.results[fpName];
+          if (!prev || (code && parseInt(code, 10) < parseInt(prev, 10))) row.results[fpName] = code;
+        });
+      });
+
       $('jcSourceInput').value = 'html';
       renderJcFormTable();
       statusEl.textContent = `Selesai (${okCount}/${matchedUrls.length} FP terisi):\n` + summaryLogs.join('\n');
