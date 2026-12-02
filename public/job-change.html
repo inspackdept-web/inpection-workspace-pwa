@@ -528,10 +528,11 @@
               <option value="21">Line 21</option><option value="22">Line 22</option><option value="24">Line 24</option>
             </select>
             <select class="select" id="anPeriodFilter" aria-label="Filter Periode Analisa">
-              <option value="all">Semua Riwayat</option>
+              <option value="month" selected>Bulan Ini</option>
+              <option value="prev_month">Bulan Sebelumnya</option>
               <option value="30">30 Hari Terakhir</option>
               <option value="90">90 Hari Terakhir</option>
-              <option value="month">Bulan Ini</option>
+              <option value="all">Semua Riwayat</option>
             </select>
           </div>
         </div>
@@ -1446,12 +1447,17 @@
     renderJcAnalytics();
   }
 
-  // ANALISA PERFORMA & GRAFIK JOB CHANGE (Before/At/After, Pareto 80/20, Per Mesin)
+  // ANALISA PERFORMA & GRAFIK JOB CHANGE (Before/At/After, Defect Gagal, Per Mesin)
   function renderJcAnalytics(){
     const lineSel = ($('anLineFilter') && $('anLineFilter').value) || 'all';
-    const perSel = ($('anPeriodFilter') && $('anPeriodFilter').value) || 'all';
+    const perSel = ($('anPeriodFilter') && $('anPeriodFilter').value) || 'month';
     const today = BOOT.todayWib || new Date().toISOString().slice(0,10);
     const segs = BOOT.timelineSegments || [];
+
+    const [ty, tm] = today.split('-').map(Number);
+    const thisMonth = today.slice(0, 7);
+    const prevMonthDt = new Date(Date.UTC(ty, tm - 2, 1));
+    const prevMonth = prevMonthDt.toISOString().slice(0, 7);
 
     const matchLine = ln => {
       const s = String(ln || '');
@@ -1460,16 +1466,38 @@
       if (lineSel === 'dj2') return ['21','22','24'].includes(s);
       return s === lineSel;
     };
+
+    const allLineCompleted = (BOOT.records || [])
+      .filter(r => r.status === 'completed' && matchLine(r.line))
+      .sort((a,b) => (a.jcDate + ' ' + (a.jcTime||'')).localeCompare(b.jcDate + ' ' + (b.jcTime||'')));
+
+    let effectiveMonth = thisMonth;
+    let fallbackToPrevMonth = false;
+    if (perSel === 'month') {
+      const hasThisMonth = allLineCompleted.some(r => String(r.jcDate || '').slice(0, 7) === thisMonth);
+      if (!hasThisMonth) {
+        effectiveMonth = prevMonth;
+        fallbackToPrevMonth = true;
+      }
+    } else if (perSel === 'prev_month') {
+      effectiveMonth = prevMonth;
+    }
+
     const matchPeriod = iso => {
       if (!iso || perSel === 'all') return true;
-      if (perSel === 'month') return iso.slice(0,7) === today.slice(0,7);
+      if (perSel === 'month' || perSel === 'prev_month') return iso.slice(0, 7) === effectiveMonth;
       const days = Number(perSel) || 30;
       return iso >= addDays(today, -days);
     };
 
-    const completed = (BOOT.records || [])
-      .filter(r => r.status === 'completed' && matchLine(r.line) && matchPeriod(r.jcDate))
-      .sort((a,b) => (a.jcDate + ' ' + (a.jcTime||'')).localeCompare(b.jcDate + ' ' + (b.jcTime||'')));
+    const completed = allLineCompleted.filter(r => matchPeriod(r.jcDate));
+    const subEl = $('jcAnalyticsPanel') && $('jcAnalyticsPanel').querySelector('.panel-sub');
+    if (subEl) {
+      const baseSub = 'Evaluasi transisi Before–At–After JC, defect terbanyak gagal saat serah terima, dan performa per mesin';
+      subEl.textContent = fallbackToPrevMonth
+        ? `${baseSub} · Bulan ini belum ada JC, otomatis menampilkan bulan sebelumnya (${prevMonth})`
+        : baseSub;
+    }
 
     // 1. GRAFIK TREN BEFORE - AT JC - RUNNING AFTER
     const baEl = $('jcChartBeforeAfter');
