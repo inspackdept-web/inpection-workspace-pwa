@@ -2036,16 +2036,16 @@
     const sUp = String(sampleName || '').toUpperCase();
     const iUp = String(inspectorName || '').toUpperCase();
     const txt = `${sUp} ${iUp}`;
-    if (/\bBOSS\b|FTA|\bLOF\b|\bUF\b|UNFILLED|RING\s*BLISTER|SUGARY|O\/P|\bOP\b|WIRE/.test(sUp) || /FTA/.test(iUp)) return 'FTA';
+    if (/\bBOSS\b|FTA|\bLOF\b|\bUFF?\b|\bSSS\b|UNFILLED|RING\s*BLISTER|SUGARY|O\/P|\bOP\b|WIRE/.test(sUp) || /FTA/.test(iUp)) return 'FTA';
     if (/SP\s*F\s*[12]?|SPF\s*[12]?|SPLIT\s*FINISH|VERT/.test(txt) && !/SVC/.test(txt)) return 'Vertical';
-    if (/\bCUR\s*[12]\b|\bH[1-5]\b|HORIZ/.test(txt)) return 'Horizontal';
+    if (/\bCUR\s*[12]\b|\bH[1-5]\b|HORIZ|\bCH\s*F(?:I)?N(?:I)?SH\b/.test(txt) && !/SVC/.test(txt)) return 'Horizontal';
     if (/SVC|CRIZZLE|SPLIT\s*SEAM|CHCK\s*FINISH|CHK\s*FINISH/.test(txt)) return 'SVC';
     if (/SP\.?\s*BASE|BOTTOM/.test(txt)) return 'Bottom Check';
     if (/SWA|BIRDSWING/.test(txt)) return 'SWA';
     if (/BHA/.test(txt)) return 'BHA';
     if (/SSD|BSA|OSD/.test(txt)) return 'OSD';
     if (/LEANER|\bLNR\b|OLG/.test(txt)) return 'OLG';
-    if (/THIN|\bTH\s*(SH|SD|HL)\b|OVALITY|\bOOR\b|OBS/.test(txt)) return 'OBS';
+    if (/THIN|\bT(?:H)?\.?\s*(?:SH(?:LDR|OULDER)?|SIDE|SD|HEEL|HL)\b|OVALITY|\bOOR\b|OBS/.test(txt)) return 'OBS';
     if (/PLUG|CHOKE/.test(txt)) return 'Plug Gauge';
     return 'Others';
   }
@@ -2064,14 +2064,14 @@
       [/\bH3\b/, 'H3 CH FINISH'],
       [/\bH4\b/, 'H4 CH FINISH'],
       [/\bH5\b/, 'H5 CHRON'],
-      [/^(?:FTA\s*)?UF\b|UNFILLED/, 'FTA UNFILLED FINISH'],
+      [/^(?:FTA\s*)?UFF?\b|UNFILLED/, 'FTA UNFILLED FINISH'],
       [/\bBOSS\b|BLISTER/, 'FTA RING BLISTER'],
       [/\bLOF\b/, 'FTA LOF'],
-      [/SUGARY/, 'FTA SUGARY SS'],
+      [/SUGARY|\bSSS\b/, 'FTA SUGARY SS'],
       [/\bO\s*P\b|OVER\s*PRESS/, 'FTA O P'],
       [/\bLNR\b|LEANER/, 'LEANER'],
       [/SPLIT\s*SEAM|SP\s*SEAM/, 'SVC SP SEAM'],
-      [/CHCK\s*FINISH|CHK\s*FINISH|CH\s*FINISH/, 'SVC CH FINISH'],
+      [/(?:CHCK|CHK|CH)\s*F(?:I)?N(?:I)?SH/, () => insp.includes('SVC') ? 'SVC CH FINISH' : (/\bH4\b/.test(insp) ? 'H4 CH FINISH' : 'H3 CH FINISH')],
       [/TOP\s*VERT\s*1/, 'SVC TOP VERT 1'],
       [/TOP\s*VERT\s*2/, 'SVC TOP VERT 2'],
       [/SP\s*HEEL|SPLIT\s*HEEL/, 'SVC SP HEEL'],
@@ -2080,9 +2080,9 @@
       [/\bSSD\b/, 'SSD'],
       [/\bBSA\b/, 'BSA'],
       [/OVALITY|\bOOR\b/, 'OVALITY OOR'],
-      [/THIN\s*SHOULDER|\bTH\s*SH/, 'THIN SHOULDER'],
-      [/THIN\s*SIDE|\bTH\s*SD/, 'THIN SIDE'],
-      [/THIN\s*HEEL|\bTH\s*HL/, 'THIN HEEL'],
+      [/THIN\s*SHOULDER|\bT(?:H)?\s*SH(?:LDR|OULDER)?\b/, 'THIN SHOULDER'],
+      [/THIN\s*SIDE|\bT(?:H)?\s*(?:SIDE|SD)\b/, 'THIN SIDE'],
+      [/THIN\s*HEEL|\bT(?:H)?\s*(?:HEEL|HL)\b/, 'THIN HEEL'],
       [/\bPLUG\b/, 'PLUG'],
       [/SP\s*BASE|BOTTOM/, 'SP BASE'],
       [/BIRDSWING/, 'BIRDSWING']
