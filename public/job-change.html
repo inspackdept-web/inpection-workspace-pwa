@@ -1734,10 +1734,11 @@
           </select>
         </td>`;
       }).join('');
+      const allowMask = ms.map(m => isMachineAllowedForRow(row, m, ms) ? '1' : '0').join('');
       return `<tr class="${isChk?'':'row-unchecked'}">
         <td style="text-align:center;width:36px"><input type="checkbox" class="row-chk" data-chk-row="${idx}" ${isChk?'checked':''}></td>
         ${gaugeCell}
-        <td style="min-width:155px"><input type="text" data-fld="sample" data-idx="${idx}" value="${esc(row.sample||'')}"></td>
+        <td style="min-width:155px"><input type="text" data-fld="sample" data-idx="${idx}" data-allow-mask="${allowMask}" value="${esc(row.sample||'')}"></td>
         <td style="width:92px"><input type="text" data-fld="threshold" data-idx="${idx}" value="${esc(row.threshold||'')}"></td>
         <td style="width:54px"><input type="number" min="0" data-fld="qty" data-idx="${idx}" value="${row.qty!=null?row.qty:1}" style="text-align:center"></td>
         ${mCells}
@@ -1773,11 +1774,20 @@
       for (let k = start; k < start + span && k < FORM_STATE.rows.length; k++) FORM_STATE.rows[k].gauge = inp.value;
       renderJcFormTable();
     }));
-    tbl.querySelectorAll('[data-fld]').forEach(inp => inp.addEventListener('input', () => {
-      const i = Number(inp.dataset.idx), f = inp.dataset.fld;
-      FORM_STATE.rows[i][f] = f === 'qty' ? Number(inp.value || 0) : inp.value;
-      if (f === 'gauge' || f === 'sample') renderJcFormTable();
-    }));
+    tbl.querySelectorAll('[data-fld]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const i = Number(inp.dataset.idx), f = inp.dataset.fld;
+        FORM_STATE.rows[i][f] = f === 'qty' ? Number(inp.value || 0) : inp.value;
+        if (f === 'qty') updateLiveStatsBanner();
+      });
+      if (inp.dataset.fld === 'sample') {
+        inp.addEventListener('change', () => {
+          const i = Number(inp.dataset.idx);
+          const newMask = FORM_STATE.machines.map(m => isMachineAllowedForRow(FORM_STATE.rows[i], m, FORM_STATE.machines) ? '1' : '0').join('');
+          if (newMask !== inp.dataset.allowMask) renderJcFormTable();
+        });
+      }
+    });
     tbl.querySelectorAll('[data-res-row]').forEach(sel => sel.addEventListener('change', () => {
       const i = Number(sel.dataset.resRow), m = sel.dataset.resMach;
       FORM_STATE.rows[i].results = FORM_STATE.rows[i].results || {};
