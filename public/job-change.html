@@ -852,13 +852,13 @@
     { checked:false, gauge:'SWA', sample:'SWA 7', threshold:'', qty:1 },
     { checked:false, gauge:'SWA', sample:'SWA DARK', threshold:'', qty:1 },
     { checked:false, gauge:'SWA', sample:'Birdswing', threshold:'', qty:1 },
-    { checked:false, gauge:'BHA', sample:'BHA 1', threshold:'', qty:1 },
-    { checked:false, gauge:'BHA', sample:'BHA 2', threshold:'', qty:1 },
-    { checked:false, gauge:'BHA', sample:'BHA 3', threshold:'', qty:1 },
+    { checked:true, gauge:'BHA', sample:'BHA 1', threshold:'', qty:1 },
+    { checked:true, gauge:'BHA', sample:'BHA 2', threshold:'', qty:1 },
+    { checked:true, gauge:'BHA', sample:'BHA 3', threshold:'', qty:1 },
     { checked:false, gauge:'BHA', sample:'BHA 4', threshold:'', qty:1 },
     { checked:false, gauge:'BHA', sample:'BHA 5', threshold:'', qty:1 },
     { checked:true, gauge:'OSD', sample:'SSD', threshold:'', qty:1 },
-    { checked:false, gauge:'OSD', sample:'BSA', threshold:'', qty:1 },
+    { checked:true, gauge:'OSD', sample:'BSA', threshold:'', qty:1 },
     { checked:true, gauge:'OLG', sample:'Leaner', threshold:'3.20 mm', qty:1 },
     { checked:true, gauge:'OBS', sample:'Thin Shoulder', threshold:'1.00 mm', qty:1 },
     { checked:true, gauge:'OBS', sample:'Thin Side', threshold:'1.00 mm', qty:1 },
@@ -868,12 +868,12 @@
     { checked:false, gauge:'Others', sample:'WOF / OTG', threshold:'', qty:1 }
   ];
   function applyMultiDefaultRows(rows, hasMulti){
-    const on = Boolean(hasMulti);
+    if (!hasMulti) return;
     (rows || []).forEach(r => {
       const g = String(r.gauge || '').trim().toUpperCase();
       const s = String(r.sample || '').trim().toUpperCase();
       if ((g.includes('BHA') && /^BHA\s*[1-3]\b/.test(s)) || (g.includes('OSD') && s.includes('BSA'))) {
-        r.checked = on;
+        r.checked = true;
       }
     });
   }
