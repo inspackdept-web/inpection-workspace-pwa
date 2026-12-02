@@ -2036,10 +2036,10 @@
     const sUp = String(sampleName || '').toUpperCase();
     const iUp = String(inspectorName || '').toUpperCase();
     const txt = `${sUp} ${iUp}`;
-    if (/\bBOSS\b|FTA|\bLOF\b|\bUFF?\b|\bSSS\b|\bWE\b|UNFILLED|RING\s*BLISTER|SUGARY|O\/P|\bOP\b|WIRE/.test(sUp) || /FTA/.test(iUp)) return 'FTA';
-    if (/SP\s*F\s*[12]?|SPF\s*[12]?|\bSF\s*[12]?\b|SPLIT\s*FINISH|VERT/.test(txt) && !/SVC/.test(txt)) return 'Vertical';
+    if (/\bBOSS\b|FTA|\bLOF\b|\bUFF?\b|\bSSS\b|\bWE\b|W\.?\s*EDGE|UNFILLED|RING\s*BLISTER|SUGARY|O\/P|\bOP\b|WIRE/.test(sUp) || /FTA/.test(iUp)) return 'FTA';
+    if (/\bTV\s*[12]\b|SVC|CRIZZLE|SPLIT\s*SEAM|SP\s*SEAM|SP\s*HE(?:E|L)L|SPLIT\s*HE(?:E|L)L|CHCK\s*FINISH|CHK\s*FINISH/.test(txt)) return 'SVC';
+    if (/SP\s*F(?:I)?N(?:I)?S(?:H)?\s*[12]?|SP\s*F\s*[12]?|SPF\s*[12]?|\bSF\s*[12]?\b|SPLIT\s*FINISH|VERT/.test(txt) && !/SVC/.test(txt)) return 'Vertical';
     if (/\bCH?UR\s*[12]?\b|\bH[1-5]\b|HORIZ|\bCH\s*F(?:I)?N(?:I)?SH\b|\bC(?:H)?\s*(?:THD|TRD|THREAD)\b/.test(txt) && !/SVC/.test(txt)) return 'Horizontal';
-    if (/SVC|CRIZZLE|SPLIT\s*SEAM|CHCK\s*FINISH|CHK\s*FINISH/.test(txt)) return 'SVC';
     if (/SP\.?\s*BASE|BOTTOM/.test(txt)) return 'Bottom Check';
     if (/SWA|BIRDSWING/.test(txt)) return 'SWA';
     if (/BHA/.test(txt)) return 'BHA';
@@ -2057,8 +2057,8 @@
 
     // 0. Explicit factory alias mappings (SPF, CUR, UF, LNR, BOSS, SVC, dll.)
     const aliasRules = [
-      [/^(?:SP\s*F|SPF|SF)\s*2\b/, 'SPLIT FINISH 2'],
-      [/^(?:SP\s*F|SPF|SF)(?:\s*1)?\b/, 'SPLIT FINISH 1'],
+      [/^(?:SP\s*F(?:I)?N(?:I)?S(?:H)?|SP\s*F|SPF|SF)\s*2\b/, 'SPLIT FINISH 2'],
+      [/^(?:SP\s*F(?:I)?N(?:I)?S(?:H)?|SP\s*F|SPF|SF)(?:\s*1)?\b/, () => /\b2\b/.test(insp) ? 'SPLIT FINISH 2' : 'SPLIT FINISH 1'],
       [/\bCH?UR\s*1\b|\bH1\b/, 'H1 CUR'],
       [/\bCH?UR\s*2\b|\bH2\b/, 'H2 CUR'],
       [/\bCH?UR\b/, () => /\bH2\b/.test(insp) ? 'H2 CUR' : 'H1 CUR'],
@@ -2070,13 +2070,13 @@
       [/\bLOF\b/, 'FTA LOF'],
       [/SUGARY|\bSSS\b/, 'FTA SUGARY SS'],
       [/\bO\s*P\b|OVER\s*PRESS/, 'FTA O P'],
-      [/\bWE\b|WIRE\s*EDGE|WIRE/, 'FTA WIRE'],
-      [/\bLNR\b|LEANER/, 'LEANER'],
+      [/\bWE\b|W\s*EDGE|WIRE\s*EDGE|WIRE/, 'FTA WIRE'],
+      [/\bLNR\b|LEANER|\bOLG\b/, 'LEANER'],
       [/SPLIT\s*SEAM|SP\s*SEAM/, 'SVC SP SEAM'],
       [/(?:CHCK|CHK|CH)\s*F(?:I)?N(?:I)?SH/, () => insp.includes('SVC') ? 'SVC CH FINISH' : (/\bH4\b/.test(insp) ? 'H4 CH FINISH' : 'H3 CH FINISH')],
-      [/TOP\s*VERT\s*1/, 'SVC TOP VERT 1'],
-      [/TOP\s*VERT\s*2/, 'SVC TOP VERT 2'],
-      [/SP\s*HEEL|SPLIT\s*HEEL/, 'SVC SP HEEL'],
+      [/TOP\s*VERT\s*1|\bTV\s*1\b/, 'SVC TOP VERT 1'],
+      [/TOP\s*VERT\s*2|\bTV\s*2\b/, 'SVC TOP VERT 2'],
+      [/SP\s*HE(?:E|L)L|SPLIT\s*HE(?:E|L)L/, 'SVC SP HEEL'],
       [/\bSWA\s*([1-7])\b/, m => `SWA ${m[1]}`],
       [/\bBHA\s*([1-5])\b/, m => `BHA ${m[1]}`],
       [/\bSSD\b/, 'SSD'],
@@ -2206,6 +2206,12 @@
       const formatHtmlSvcName = (sampleName, inspectorName) => {
         const s = String(sampleName || '').trim();
         const i = String(inspectorName || '').trim();
+        const combined = normKey(`${s} ${i}`);
+        if (/\bTV\s*1\b|TOP\s*VERT\s*1/.test(combined)) return 'SVC TOP VERT 1';
+        if (/\bTV\s*2\b|TOP\s*VERT\s*2/.test(combined)) return 'SVC TOP VERT 2';
+        if (/SP\s*HE(?:E|L)L|SPLIT\s*HE(?:E|L)L/.test(combined)) return 'SVC SP HEEL';
+        if (/SP\s*SEAM|SPLIT\s*SEAM/.test(combined)) return 'SVC SP SEAM';
+        if (/(?:CHCK|CHK|CH)\s*F(?:I)?N(?:I)?SH/.test(combined)) return 'SVC CH FINISH';
         if (/^SVC\b/i.test(s)) return s;
         if (/^SVC\b/i.test(i) && (!s || /^BOTOL\s*#/i.test(s))) return i;
         return s ? `SVC ${s}` : (i || 'SVC');
@@ -2230,6 +2236,7 @@
           const row = FORM_STATE.rows[svcIndices[k]];
           if (k < htmlSvcList.length) {
             row.sample = htmlSvcList[k];
+            row.threshold = /TOP\s*VERT/i.test(htmlSvcList[k]) ? 'ST3' : 'ST4';
             row.checked = true;
             row.results = {};
           } else {
