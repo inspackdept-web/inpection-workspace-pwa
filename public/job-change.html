@@ -73,10 +73,10 @@
     .gantt-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
     .gantt-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:650}
     .gantt-legend-item{display:inline-flex;align-items:center;gap:5px}
-    .gantt-swatch{width:14px;height:10px;border-radius:3px;display:inline-block}
-    .gantt-swatch.solid{background:var(--teal)}
-    .gantt-swatch.plan{background:#f0fdfa;border:1.5px dashed #0f766e}
-    .gantt-swatch.daily{background:#f1f5f9;border:1.5px solid #94a3b8}
+    .gantt-swatch{width:22px;height:11px;border-radius:4px;display:inline-block;flex:none}
+    .gantt-swatch.solid{background:linear-gradient(90deg,#6d28d9 0 17%,#0e7490 17% 34%,#c2410c 34% 50%,#4338ca 50% 67%,#0f766e 67% 84%,#9d174d 84% 100%);border:1.5px solid #155e75}
+    .gantt-swatch.plan{background:#ecfeff;border:1.5px dashed #0891b2}
+    .gantt-swatch.daily{background:linear-gradient(90deg,#ede9fe 0 25%,#cffafe 25% 50%,#ffedd5 50% 75%,#fce7f3 75% 100%);border:1.5px solid #06b6d4}
     .gantt-swatch.off{background:#e2e8f0;border:1.5px solid #94a3b8}
     .gantt-wrap{position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:12px;background:#fcfefe}
     .gantt-grid{position:relative;min-width:max-content}
@@ -517,7 +517,7 @@
         <div class="panel-head">
           <div>
             <h2>Analisa Performa &amp; Grafik Job Change</h2>
-            <div class="panel-sub">Evaluasi transisi Before–At–After JC, Pareto defect gagal saat serah terima, dan performa per mesin</div>
+            <div class="panel-sub">Evaluasi transisi Before–At–After JC, defect terbanyak gagal saat serah terima, dan performa per mesin</div>
           </div>
           <div class="filters">
             <select class="select" id="anLineFilter" aria-label="Filter Line Analisa">
@@ -553,7 +553,7 @@
           <div class="analytics-card">
             <div class="analytics-head">
               <div>
-                <h3>Grafik Pareto Defect Gagal Saat JC (80/20)</h3>
+                <h3>Grafik Defect Gagal Saat JC</h3>
                 <p>Urutan sampel paling sering gagal uji (2/3, 1/3, 0/3) beserta garis kumulatif persentase</p>
               </div>
             </div>
@@ -1578,9 +1578,9 @@
       const vitalCount = Math.max(1, items.findIndex(x => x.cumPct >= 80) + 1 || items.length);
       const vitalList = items.slice(0, Math.min(3, vitalCount));
       const vitalPct = vitalList[vitalList.length - 1].cumPct;
-      insightEl.innerHTML = `<div class="pareto-insight">Prinsip 80/20: <b>${vitalList.map(x => esc(x.label)).join(', ')}</b> menyumbang <b>${vitalPct.toFixed(1)}%</b> dari total <b>${grandTotalFail}</b> gagal uji.</div>`;
+      insightEl.innerHTML = `<div class="pareto-insight">Defect Prioritas: <b>${vitalList.map(x => esc(x.label)).join(', ')}</b> menyumbang <b>${vitalPct.toFixed(1)}%</b> dari total <b>${grandTotalFail}</b> gagal uji.</div>`;
 
-      const W = 560, H = 248, padL = 36, padR = 40, padT = 20, padB = 56;
+      const W = 560, H = 248, padL = 36, padR = 40, padT = 22, padB = 56;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const maxF = Math.max(1, ...items.map(x => x.fail));
       const yLeft = v => padT + (1 - v / maxF) * plotH;
@@ -1593,8 +1593,7 @@
         const y = yRight(p);
         return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#edf3f1" stroke-width="1"/>
           <text x="${W-padR+5}" y="${(y+3.5).toFixed(1)}" font-size="9.5" font-weight="650" fill="#b45309">${p}%</text>`;
-      }).join('') + `<line x1="${padL}" y1="${y80.toFixed(1)}" x2="${W-padR}" y2="${y80.toFixed(1)}" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5 4"/>
-        <text x="${padL+4}" y="${(y80-4).toFixed(1)}" font-size="9" font-weight="800" fill="#b45309">Batas Pareto 80%</text>`;
+      }).join('');
 
       const barsSvg = items.map((it, idx) => {
         const cx = padL + idx * slotW + slotW / 2;
@@ -1619,11 +1618,18 @@
       }));
       const pathD = pts.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
       const dotsSvg = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#d97706" stroke="#fff" stroke-width="1.5"><title>${esc(p.label)} · Kumulatif ${p.cumPct.toFixed(1)}%</title></circle>`).join('');
+      const badgeW = 132, badgeH = 17, badgeX = W - padR - badgeW - 4, badgeY = Math.max(2, y80 - badgeH - 4);
+      const limitLineSvg = `<line x1="${padL}" y1="${y80.toFixed(1)}" x2="${W-padR}" y2="${y80.toFixed(1)}" stroke="#092b3a" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.75"/>
+        <g>
+          <rect x="${badgeX.toFixed(1)}" y="${badgeY.toFixed(1)}" width="${badgeW}" height="${badgeH}" rx="4" fill="#ffffff" stroke="#092b3a" stroke-width="1" opacity="0.96"/>
+          <text x="${(badgeX + badgeW/2).toFixed(1)}" y="${(badgeY + 11.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#092b3a">Batas Defect Gagal (80%)</text>
+        </g>`;
 
-      paretoEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik Pareto Defect Gagal Saat Job Change">
+      paretoEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik Defect Gagal Saat Job Change">
         ${gridSvg}${barsSvg}
         <path d="${pathD}" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         ${dotsSvg}
+        ${limitLineSvg}
       </svg>`;
     }
 
