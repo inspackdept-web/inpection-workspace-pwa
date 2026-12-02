@@ -42,7 +42,8 @@
     .nav button { position:relative; z-index:1; min-height:44px; display:flex; align-items:center; gap:11px; padding:0 12px; border:0; border-radius:9px; background:transparent; color:#c9dfe0; text-align:left; font-weight:650; transition:background .2s,color .2s; }
     .nav button:hover:not(.active) { color:white; background:#17485a; }
     .nav button.active { color:var(--ink); background:transparent; }
-    .nav-icon { width:18px; color:var(--mint); text-align:center; font-size:16px; }
+    .nav-icon { width:20px; height:20px; flex:none; display:inline-grid; place-items:center; color:var(--mint); transition:color .2s ease; }
+    .nav button.active .nav-icon { color:#0f766e; }
     .side-note { margin-top:auto; padding:12px; border:1px solid #245064; border-radius:10px; color:#a9c6ca; font-size:10px; line-height:1.6; }
     .side-note strong { color:#dff2eb; display:block; font-size:10px; letter-spacing:.05em; }
     .side-dot { display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:var(--mint); }
@@ -530,11 +531,11 @@
       <div class="nav-label">WORKSPACE</div>
       <nav class="nav" aria-label="Menu Success Rate">
         <span class="nav-active-indicator" aria-hidden="true"></span>
-        <button class="active" data-page="dashboard" type="button"><span class="nav-icon">▥</span>Dashboard</button>
-        <button data-page="input" type="button"><span class="nav-icon">⇧</span>Input Data</button>
-        <button data-page="history" type="button"><span class="nav-icon">▤</span>Histori Data</button>
-        <button data-page="download" type="button"><span class="nav-icon">⇩</span>Unduh Grafik</button>
-        <button data-page="urls" type="button"><span class="nav-icon">🔗</span>Alamat HTML</button>
+        <button class="active" data-page="dashboard" type="button"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span><span>Dashboard</span></button>
+        <button data-page="input" type="button"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span>Input Data</span></button>
+        <button data-page="history" type="button"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span><span>Histori Data</span></button>
+        <button data-page="download" type="button"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Unduh Grafik</span></button>
+        <button data-page="urls" type="button"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Alamat HTML</span></button>
       </nav>
       <div class="side-note"><strong>LINE PERFORMANCE MONITOR</strong><span class="side-dot"></span>6 line · 23 alamat HTML mesin terdaftar</div>
     </aside>
@@ -1140,7 +1141,7 @@
     const STATE = { page:'dashboard', inputUploads:{}, historyUploads:{}, uploadDate:null, manualMode:false, autoSamplingMode:false, toastTimer:null, dashboardData:null, dashboardComments:{daily:[],line:[]}, activeCommentDate:null, activeCommentChart:'daily', activeCommentLine:'', dashboardRequestId:0, calendarRequestId:{input:0,history:0}, downloadObjectUrl:null, analysisChartMode:'shift', activeProjectTab:'daily' };
     const $ = (id) => document.getElementById(id);
 
-    const DAILY_SRCDOC_B64 = ''; const PWA_DAILY_URL = '/daily-report.html?v=13'; const PWA_PM_URL = '/pm.html?v=19'; const PWA_JC_URL = '/job-change.html?v=18';
+    const DAILY_SRCDOC_B64 = ''; const PWA_DAILY_URL = '/daily-report.html?v=14'; const PWA_PM_URL = '/pm.html?v=19'; const PWA_JC_URL = '/job-change.html?v=19';
 
     const SR_HERO_PALETTES = {
       green: ['#15803d', '#4ade80', '#166534', '#052e16'],

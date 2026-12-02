@@ -2804,18 +2804,134 @@
     try {
       const ExcelJS = await loadExcelJs();
       const wb = new ExcelJS.Workbook();
-      const ws = wb.addWorksheet('Rekap Job Change');
-      ws.addRow(['Tanggal','Jam','Line','No. Job','Nama Job','Status','Mesin','Success Rate JC (%)','Pass','Total Uji','PIC Diserahkan','PIC Diterima','Catatan']).font = { bold:true };
-      (BOOT.records || []).forEach(r => {
-        ws.addRow([r.jcDate, r.jcTime, `Line ${r.line}`, r.jobNo, r.jobName, r.status==='planned'?'Plan':'Selesai', (r.machines||[]).join(', '), r.status==='planned'?'':r.successRate, r.totalPass, r.totalTests, r.handedOverBy, r.receivedBy, r.notes]);
+      const ws = wb.addWorksheet('Rekap Job Change', {
+        views: [{ showGridLines: false, state: 'frozen', ySplit: 5 }],
+        pageSetup: {
+          paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+          horizontalCentered: true,
+          margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.15, footer: 0.15 }
+        }
       });
-      ws.columns.forEach(c => { c.width = 16; });
+      const totalCols = 13;
+      const thinBorder = { top:{style:'thin',color:{argb:'FFCBDCD9'}}, left:{style:'thin',color:{argb:'FFCBDCD9'}}, bottom:{style:'thin',color:{argb:'FFCBDCD9'}}, right:{style:'thin',color:{argb:'FFCBDCD9'}} };
+      const thickDark = { style:'medium', color:{argb:'FF092B3A'} };
+      const recs = BOOT.records || [];
+      const doneRecs = recs.filter(r => r.status === 'completed');
+      const avgSr = doneRecs.length ? (doneRecs.reduce((s, r) => s + Number(r.successRate || 0), 0) / doneRecs.length) : 0;
+
+      // HEADER BOX (Rows 1-3: Logo KCI kiri, Judul tengah, Ringkasan kanan)
+      ws.getRow(1).height = 26; ws.getRow(2).height = 24; ws.getRow(3).height = 22;
+      ws.mergeCells(1, 1, 3, 2);
+      ws.mergeCells(1, 3, 2, 10);
+      ws.getCell(1, 3).value = 'REKAP DATA JOB CHANGE';
+      ws.getCell(1, 3).font = { name:'Arial', bold:true, size:16, color:{argb:'FF092B3A'} };
+      ws.getCell(1, 3).alignment = { horizontal:'center', vertical:'middle' };
+      ws.mergeCells(3, 3, 3, 10);
+      ws.getCell(3, 3).value = `Inspection Department · PT Kangar Consolidated Industries · Dicetak ${fmtDateId(BOOT.todayWib)}`;
+      ws.getCell(3, 3).font = { name:'Arial', bold:true, size:10.5, color:{argb:'FF2C4A55'} };
+      ws.getCell(3, 3).alignment = { horizontal:'center', vertical:'middle' };
+
+      ws.mergeCells(1, 11, 3, 13);
+      const sumCol = avgSr >= 95 ? { bg:'FFECFDF5', fg:'FF047857', bd:'FF10B981' } : (avgSr >= 85 ? { bg:'FFFEF9C3', fg:'FF854D0E', bd:'FFEAB308' } : { bg:'FFFEE2E2', fg:'FF991B1B', bd:'FFEF4444' });
+      ws.getCell(1, 11).value = `Total JC Selesai: ${doneRecs.length}\nAvg Success Rate: ${doneRecs.length ? avgSr.toFixed(1) + '%' : '—'}`;
+      ws.getCell(1, 11).font = { name:'Arial', bold:true, size:11, color:{argb:sumCol.fg} };
+      ws.getCell(1, 11).alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+
+      for (let r = 1; r <= 3; r++) {
+        for (let c = 1; c <= totalCols; c++) {
+          const cell = ws.getCell(r, c);
+          const inSum = c >= 11;
+          cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb: inSum ? sumCol.bg : 'FFF4F9F8'} };
+          cell.border = {
+            top: r === 1 ? thickDark : undefined,
+            bottom: r === 3 ? thickDark : undefined,
+            left: c === 1 ? thickDark : (c === 11 ? { style:'medium', color:{argb:sumCol.bd} } : undefined),
+            right: c === totalCols ? thickDark : undefined
+          };
+        }
+      }
+      if (KCI_LOGO_DATAURL && KCI_LOGO_DATAURL.includes('base64,')) {
+        const imgId = wb.addImage({ base64: KCI_LOGO_DATAURL.split('base64,')[1], extension: 'png' });
+        ws.addImage(imgId, { tl:{ col:0.08, row:0.12 }, br:{ col:1.92, row:2.88 } });
+      }
+
+      ws.getRow(4).height = 8;
+
+      // TABLE HEADER (Row 5)
+      const headers = ['Tanggal','Jam','Line','No. Job','Nama Job','Job Sebelumnya','Status','Mesin','Success Rate JC','Pass / Uji','PIC Diserahkan','PIC Diterima','Catatan'];
+      const hdrRow = ws.getRow(5);
+      hdrRow.height = 25;
+      headers.forEach((h, i) => {
+        const cell = hdrRow.getCell(i + 1);
+        cell.value = h;
+        cell.font = { name:'Arial', bold:true, size:10, color:{argb:'FFFFFFFF'} };
+        cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF092B3A'} };
+        cell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+        cell.border = thinBorder;
+      });
+      ws.autoFilter = { from: 'A5', to: 'M5' };
+
+      const lineArgb = {
+        '11':{ bg:'FFEDE9FE', fg:'FF5B21B6' }, '12':{ bg:'FFCFFAFE', fg:'FF155E75' },
+        '14':{ bg:'FFFFEDD5', fg:'FF9A3412' }, '21':{ bg:'FFE0E7FF', fg:'FF3730A3' },
+        '22':{ bg:'FFCCFBF1', fg:'FF115E59' }, '24':{ bg:'FFFCE7F3', fg:'FF9D174D' }
+      };
+
+      recs.forEach((r, idx) => {
+        const er = ws.getRow(6 + idx);
+        er.height = 21;
+        const prev = findPreviousJobForRecord(r);
+        const prevTxt = prev ? [prev.jobNo, prev.jobName].filter(Boolean).join(' — ') : '—';
+        const stLbl = r.status === 'planned' ? 'Plan' : (r.status === 'off' ? 'Off Production' : 'Selesai');
+        const isDone = r.status === 'completed';
+        const vals = [
+          fmtDateId(r.jcDate), r.jcTime || '—', `Line ${r.line}`, r.jobNo || '—', r.jobName || '—',
+          prevTxt, stLbl, (r.machines || []).join(', ') || '—',
+          isDone ? `${Number(r.successRate || 0).toFixed(1)}%` : '—',
+          isDone ? `${r.totalPass}/${r.totalTests}` : '—',
+          r.handedOverBy || '—', r.receivedBy || '—', r.notes || '—'
+        ];
+        const zebraBg = idx % 2 === 1 ? 'FFF8FBFA' : 'FFFFFFFF';
+        vals.forEach((v, ci) => {
+          const cell = er.getCell(ci + 1);
+          cell.value = v;
+          cell.font = { name:'Arial', size:9.5, color:{argb:'FF0E2430'} };
+          cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:zebraBg} };
+          cell.alignment = { horizontal: [0,1,2,3,6,8,9].includes(ci) ? 'center' : 'left', vertical:'middle', wrapText:true };
+          cell.border = thinBorder;
+        });
+
+        // Color badge Line (col 3)
+        const lc = lineArgb[String(r.line)];
+        if (lc) {
+          er.getCell(3).fill = { type:'pattern', pattern:'solid', fgColor:{argb:lc.bg} };
+          er.getCell(3).font = { name:'Arial', bold:true, size:9.5, color:{argb:lc.fg} };
+        }
+        // Bold Job No (col 4)
+        er.getCell(4).font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF092B3A'} };
+        // Status color (col 7)
+        const stCell = er.getCell(7);
+        if (r.status === 'completed') { stCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFECFDF5'} }; stCell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF047857'} }; }
+        else if (r.status === 'planned') { stCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFE0F2FE'} }; stCell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF0369A1'} }; }
+        else { stCell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFE2E8F0'} }; stCell.font = { name:'Arial', bold:true, size:9.5, color:{argb:'FF475569'} }; }
+        // Success Rate 3-tier color (col 9)
+        if (isDone) {
+          const sv = Number(r.successRate || 0);
+          const sc = sv >= 95 ? { bg:'FFECFDF5', fg:'FF047857' } : (sv >= 85 ? { bg:'FFFEF9C3', fg:'FF854D0E' } : { bg:'FFFEE2E2', fg:'FF991B1B' });
+          er.getCell(9).fill = { type:'pattern', pattern:'solid', fgColor:{argb:sc.bg} };
+          er.getCell(9).font = { name:'Arial', bold:true, size:9.5, color:{argb:sc.fg} };
+        }
+      });
+
+      const colWidths = [14, 8, 10, 12, 22, 22, 14, 20, 15, 11, 15, 15, 24];
+      colWidths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+
       const buf = await wb.xlsx.writeBuffer();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       a.download = `Rekap_Job_Change_${BOOT.todayWib}.xlsx`;
       a.click();
-      showToast('Rekap Excel berhasil diunduh.');
+      showToast('Rekap Excel rapi berwarna + Logo KCI berhasil diunduh.');
     } catch (err) { showToast('Gagal export rekap: ' + (err.message || err)); }
   });
 
