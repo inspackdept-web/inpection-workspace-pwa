@@ -282,6 +282,34 @@
     .excel-wrap{overflow-x:auto;overflow-y:visible;max-height:none;border:1.5px solid #9dbbb7;border-radius:10px}
     table.excel-tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:920px}
     table.excel-tbl th{position:sticky;top:0;z-index:3;background:#092b3a;color:#fff;padding:7px 6px;border:1px solid #245064;font-size:11px;font-weight:800;text-align:center;white-space:nowrap}
+    @media (min-width:1020px){
+      .excel-wrap{overflow:visible}
+      table.excel-tbl{min-width:0}
+      table.excel-tbl th{top:-15px;z-index:6;box-shadow:0 2px 6px rgba(9,43,58,.15)}
+    }
+
+    /* Analisa & Grafik Job Change */
+    .gantt-filter-pills{display:inline-flex;background:#e6f0ee;padding:3px;border-radius:9px;gap:2px}
+    .gantt-filter-pills button{border:none;background:transparent;min-height:30px;padding:0 10px;border-radius:7px;font-size:11.5px;font-weight:780;color:#42616b;cursor:pointer;transition:background .15s,color .15s}
+    .gantt-filter-pills button.active{background:var(--navy);color:#fff}
+    .analytics-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-top:12px}
+    .analytics-card{border:1px solid var(--line);border-radius:12px;padding:15px 16px;background:#fcfefe;display:flex;flex-direction:column;gap:10px}
+    .analytics-card.is-full{grid-column:1 / -1}
+    .analytics-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+    .analytics-head h3{margin:0;font-size:14px;font-weight:850;color:var(--navy)}
+    .analytics-head p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+    .analytics-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:700}
+    .analytics-legend span{display:inline-flex;align-items:center;gap:5px}
+    .analytics-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+    .chart-svg-wrap{width:100%;overflow-x:auto}
+    .chart-svg-wrap svg{display:block;width:100%;height:auto}
+    .pareto-insight{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;font-size:11.5px;font-weight:750}
+    .mach-perf-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .mach-perf-row{border:1px solid #e2ecea;border-radius:10px;padding:9px 12px;background:#fff;display:flex;flex-direction:column;gap:6px}
+    .mach-perf-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+    .mach-perf-track{height:8px;border-radius:999px;background:#edf3f1;overflow:hidden}
+    .mach-perf-fill{height:100%;border-radius:999px;transition:width .55s cubic-bezier(.22,.8,.24,1)}
+    @media (max-width:1100px){.analytics-grid{grid-template-columns:1fr}.mach-perf-list{grid-template-columns:1fr}}
     table.excel-tbl td{border:1px solid #d5e2e0;padding:4px 5px;vertical-align:middle;background:#fff}
     table.excel-tbl tr.row-unchecked td{opacity:.42;background:#f8fafc}
     table.excel-tbl td.cell-locked{background:#f1f5f9 !important;color:#94a3b8;text-align:center;font-weight:700;user-select:none}
@@ -406,6 +434,11 @@
             <div class="panel-sub" id="ganttRangeLabel">Geser horizontal 1 bulan ke belakang s/d 1 bulan ke depan · Klik batang job untuk detail &amp; riwayat</div>
           </div>
           <div class="filters">
+            <div class="gantt-filter-pills" id="ganttLineGroupTabs" role="tablist" aria-label="Filter Group Line">
+              <button type="button" class="active" data-gantt-group="all">Semua</button>
+              <button type="button" data-gantt-group="dj1">DJ1</button>
+              <button type="button" data-gantt-group="dj2">DJ2</button>
+            </div>
             <button type="button" class="btn btn-secondary btn-sm" id="btnGanttPrev">◀ 7 Hari</button>
             <button type="button" class="btn btn-primary btn-sm" id="btnGanttToday">Hari Ini</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btnGanttNext">7 Hari ▶</button>
@@ -478,6 +511,65 @@
           </div>
         </div>
         <div class="running-grid" id="runningLineGrid"></div>
+      </div>
+
+      <div class="panel" id="jcAnalyticsPanel">
+        <div class="panel-head">
+          <div>
+            <h2>Analisa Performa &amp; Grafik Job Change</h2>
+            <div class="panel-sub">Evaluasi transisi Before–At–After JC, Pareto defect gagal saat serah terima, dan performa per mesin</div>
+          </div>
+          <div class="filters">
+            <select class="select" id="anLineFilter" aria-label="Filter Line Analisa">
+              <option value="all">Semua Line</option>
+              <option value="dj1">Group DJ1 (11, 12, 14)</option>
+              <option value="dj2">Group DJ2 (21, 22, 24)</option>
+              <option value="11">Line 11</option><option value="12">Line 12</option><option value="14">Line 14</option>
+              <option value="21">Line 21</option><option value="22">Line 22</option><option value="24">Line 24</option>
+            </select>
+            <select class="select" id="anPeriodFilter" aria-label="Filter Periode Analisa">
+              <option value="all">Semua Riwayat</option>
+              <option value="30">30 Hari Terakhir</option>
+              <option value="90">90 Hari Terakhir</option>
+              <option value="month">Bulan Ini</option>
+            </select>
+          </div>
+        </div>
+        <div class="analytics-grid">
+          <div class="analytics-card is-full">
+            <div class="analytics-head">
+              <div>
+                <h3>Tren Success Rate: Sebelum JC vs Saat JC vs Running Setelah JC</h3>
+                <p>Membandingkan performa job sebelumnya, hasil serah terima Job Change, dan kestabilan running harian setelah JC (garis putus merah = target 95%)</p>
+              </div>
+              <div class="analytics-legend">
+                <span><i style="background:#64748b"></i>Sebelum JC</span>
+                <span><i style="background:#0f766e"></i>Saat Serah Terima JC</span>
+                <span><i style="background:#2563eb"></i>Running Setelah JC</span>
+              </div>
+            </div>
+            <div class="chart-svg-wrap" id="jcChartBeforeAfter"></div>
+          </div>
+          <div class="analytics-card">
+            <div class="analytics-head">
+              <div>
+                <h3>Grafik Pareto Defect Gagal Saat JC (80/20)</h3>
+                <p>Urutan sampel paling sering gagal uji (2/3, 1/3, 0/3) beserta garis kumulatif persentase</p>
+              </div>
+            </div>
+            <div id="jcParetoInsight"></div>
+            <div class="chart-svg-wrap" id="jcChartPareto"></div>
+          </div>
+          <div class="analytics-card">
+            <div class="analytics-head">
+              <div>
+                <h3>Performa Success Rate per Mesin Saat JC</h3>
+                <p>Rata-rata Success Rate &amp; total gagal uji pada masing-masing mesin (FP1–FP6, MCAL4, MULTI4)</p>
+              </div>
+            </div>
+            <div class="mach-perf-list" id="jcChartMachine"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -883,6 +975,7 @@
   let SELECTED_DATE = '';
   let DB_PAGE = 1, HIST_PAGE = 1;
   let FORM_STATE = { status:'completed', machines:['FP1','FP2','FP3'], rows:[], cidInvalid:{}, setupNames:{}, validation:{} };
+  let FORM_DIRTY = false;
   let ACTIVE_DETAIL_SEG = null;
   let ACTIVE_DETAIL_REC = null;
   let LOADED_EXCEL_WB = null;
@@ -986,7 +1079,7 @@
     return default33 ? '3/3' : '';
   }
   function computeFormStats(machines, rows, status){
-    if (status === 'planned') return { checkedCells:0, totalTests:0, totalPass:0, totalFail:0, rate:0, c23:0, c13:0, c03:0 };
+    if (status === 'planned' || status === 'off') return { checkedCells:0, totalTests:0, totalPass:0, totalFail:0, rate:0, c23:0, c13:0, c03:0 };
     let checkedCells = 0, totalPass = 0, c23 = 0, c13 = 0, c03 = 0;
     (rows || []).forEach(r => {
       if (!r || r.checked === false) return;
@@ -1085,7 +1178,8 @@
     }).join('');
 
     const segs = BOOT.timelineSegments || [];
-    const rowsHtml = LINE_ORDER.map((ln, lineIdx) => {
+    const visibleLines = GANTT_LINE_GROUP === 'dj1' ? ['11','12','14'] : (GANTT_LINE_GROUP === 'dj2' ? ['21','22','24'] : LINE_ORDER);
+    const rowsHtml = visibleLines.map((ln, lineIdx) => {
       const laneSegs = segs.filter(s => String(s.line) === ln);
       const barsHtml = laneSegs.map((seg, segIdx) => {
         const sClamp = seg.startDate < start ? start : seg.startDate;
@@ -1104,10 +1198,11 @@
         const runPct = normPct(seg.avgRunningSr);
         const runBadge = runPct != null ? `<span>Success Rate ${runPct.toFixed(1)}%</span>` : '';
         const probBadge = seg.problemCount > 0 ? `<span>${seg.problemCount} prob</span>` : '';
+        const openEnd = isSegOpenEnded(seg);
         const delayMs = Math.min(480, lineIdx * 55 + segIdx * 45);
         return `<button type="button" class="gantt-bar kind-${esc(seg.kind)} l-${esc(ln)}" data-seg-id="${esc(seg.id)}" style="left:${leftPx}px;width:${widthPx}px;--anim-d:${delayMs}ms">
           <div class="gantt-bar-top">${pill}<span class="gantt-bar-title">${esc(titleTxt)}</span></div>
-          <div class="gantt-bar-meta">${runBadge}${probBadge}<span>${fmtShortDay(seg.startDate)}–${fmtShortDay(seg.endDate)}</span></div>
+          <div class="gantt-bar-meta">${runBadge}${probBadge}<span>${fmtShortDay(seg.startDate)}–${openEnd ? '—' : fmtShortDay(seg.endDate)}</span></div>
         </button>`;
       }).join('');
 
@@ -1140,6 +1235,21 @@
   $('btnGanttPrev').addEventListener('click', () => $('ganttScrollWrap').scrollBy({ left: -7 * DAY_PX, behavior: 'smooth' }));
   $('btnGanttNext').addEventListener('click', () => $('ganttScrollWrap').scrollBy({ left: 7 * DAY_PX, behavior: 'smooth' }));
 
+  let GANTT_LINE_GROUP = 'all';
+  function isSegOpenEnded(seg){
+    if (!seg) return false;
+    if (typeof seg.isOpenEnded === 'boolean') return seg.isOpenEnded;
+    const hasNext = (BOOT.timelineSegments || []).some(o => String(o.line) === String(seg.line) && o.startDate > seg.startDate);
+    return !hasNext && seg.endDate === BOOT.winEnd;
+  }
+  document.querySelectorAll('[data-gantt-group]').forEach(b => {
+    b.addEventListener('click', () => {
+      GANTT_LINE_GROUP = b.dataset.ganttGroup || 'all';
+      document.querySelectorAll('[data-gantt-group]').forEach(x => x.classList.toggle('active', x === b));
+      renderGantt();
+    });
+  });
+
   // Gantt hover tooltip
   const tipEl = $('ganttTooltip');
   document.addEventListener('mousemove', e => {
@@ -1147,12 +1257,16 @@
     if (!bar) { tipEl.classList.remove('show'); return; }
     const seg = (BOOT.timelineSegments || []).find(s => s.id === bar.dataset.segId);
     if (!seg) return;
+    const openEnd = isSegOpenEnded(seg);
     const dur = Math.max(1, diffDays(seg.startDate, seg.endDate) + 1);
     const kindLbl = seg.kind === 'planned' ? 'Rencana JC Mendatang' : (seg.kind === 'off' ? 'Off Production (Line Tidak Beroperasi)' : (seg.kind === 'daily_fallback' ? 'Dari Daily Report (Belum ada Form JC)' : 'Form Serah Terima JC'));
+    const periodHtml = openEnd
+      ? `Periode: <b>${fmtDateId(seg.startDate)}</b> s/d <b>—</b> ${seg.kind === 'off' ? '(sedang Off)' : (seg.kind === 'planned' ? '(rencana)' : '(sedang berjalan)')}`
+      : `Periode: <b>${fmtDateId(seg.startDate)}</b> s/d <b>${fmtDateId(seg.endDate)}</b> (${dur} hari)`;
     tipEl.innerHTML = `
       <div style="font-weight:850;font-size:12.5px;margin-bottom:3px">Line ${esc(seg.line)} · ${esc(seg.jobNo || '—')} ${esc(seg.jobName || '')}</div>
       <div style="color:#9ee8cf;font-size:10.5px;margin-bottom:5px">${kindLbl}</div>
-      <div>Periode: <b>${fmtDateId(seg.startDate)}</b> s/d <b>${fmtDateId(seg.endDate)}</b> (${dur} hari)</div>
+      <div>${periodHtml}</div>
       ${seg.jcSuccessRate != null ? `<div>Success Rate Serah Terima JC: <b>${Number(seg.jcSuccessRate).toFixed(1)}%</b></div>` : ''}
       <div>Avg Success Rate Running: <b>${normPct(seg.avgRunningSr) != null ? normPct(seg.avgRunningSr).toFixed(2) + '%' : 'Belum ada data Success Rate'}</b></div>
       <div>Daily Report: <b>${seg.problemCount || 0}</b> problem · <b>${seg.totalLossTime || 0}</b> mnt loss</div>
@@ -1241,7 +1355,7 @@
     let prevSeg = null;
     if (lastJc) {
       const sameLineSegs = segs
-        .filter(s => String(s.line) === String(lastJc.line) && s.kind !== 'planned' && s.recordId !== lastJc.id && s.startDate <= lastJc.jcDate)
+        .filter(s => String(s.line) === String(lastJc.line) && s.kind !== 'planned' && s.kind !== 'off' && s.recordId !== lastJc.id && s.startDate <= lastJc.jcDate)
         .sort((a,b) => a.startDate.localeCompare(b.startDate));
       prevSeg = sameLineSegs[sameLineSegs.length - 1] || null;
     }
@@ -1329,7 +1443,229 @@
         <div class="daily-sr-strip">${dailyChips || '<span style="font-size:11px;color:var(--muted)">Belum ada Success Rate harian</span>'}</div>
       </div>`;
     }).join('');
+    renderJcAnalytics();
   }
+
+  // ANALISA PERFORMA & GRAFIK JOB CHANGE (Before/At/After, Pareto 80/20, Per Mesin)
+  function renderJcAnalytics(){
+    const lineSel = ($('anLineFilter') && $('anLineFilter').value) || 'all';
+    const perSel = ($('anPeriodFilter') && $('anPeriodFilter').value) || 'all';
+    const today = BOOT.todayWib || new Date().toISOString().slice(0,10);
+    const segs = BOOT.timelineSegments || [];
+
+    const matchLine = ln => {
+      const s = String(ln || '');
+      if (lineSel === 'all') return true;
+      if (lineSel === 'dj1') return ['11','12','14'].includes(s);
+      if (lineSel === 'dj2') return ['21','22','24'].includes(s);
+      return s === lineSel;
+    };
+    const matchPeriod = iso => {
+      if (!iso || perSel === 'all') return true;
+      if (perSel === 'month') return iso.slice(0,7) === today.slice(0,7);
+      const days = Number(perSel) || 30;
+      return iso >= addDays(today, -days);
+    };
+
+    const completed = (BOOT.records || [])
+      .filter(r => r.status === 'completed' && matchLine(r.line) && matchPeriod(r.jcDate))
+      .sort((a,b) => (a.jcDate + ' ' + (a.jcTime||'')).localeCompare(b.jcDate + ' ' + (b.jcTime||'')));
+
+    // 1. GRAFIK TREN BEFORE - AT JC - RUNNING AFTER
+    const baEl = $('jcChartBeforeAfter');
+    const recentBa = completed.slice(-8);
+    if (!recentBa.length) {
+      baEl.innerHTML = '<div class="empty-state">Belum ada data Form Job Change selesai pada filter ini.</div>';
+    } else {
+      const W = 860, H = 235, padL = 44, padR = 18, padT = 22, padB = 46;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const minY = 60, maxY = 100;
+      const yOf = v => padT + (1 - (Math.max(minY, Math.min(maxY, v)) - minY) / (maxY - minY)) * plotH;
+      const gridVals = [60, 70, 80, 90, 95, 100];
+      const gridLines = gridVals.map(v => {
+        const y = yOf(v);
+        const isTarget = v === 95;
+        return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="${isTarget?'#dc2626':'#e5eeec'}" stroke-width="${isTarget?1.4:1}" ${isTarget?'stroke-dasharray="5 4"':''}/>
+          <text x="${padL-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="${isTarget?800:600}" fill="${isTarget?'#dc2626':'#64748b'}">${v}%</text>`;
+      }).join('');
+
+      const groupW = plotW / recentBa.length;
+      const barW = Math.min(20, Math.max(10, Math.floor((groupW - 22) / 3)));
+      const gap = 4;
+      const groupsSvg = recentBa.map((r, i) => {
+        const cx = padL + i * groupW + groupW / 2;
+        const curSeg = segs.find(s => s.recordId === r.id);
+        const prevSegs = segs
+          .filter(s => String(s.line) === String(r.line) && s.kind !== 'planned' && s.kind !== 'off' && s.recordId !== r.id && s.startDate <= r.jcDate)
+          .sort((a,b) => a.startDate.localeCompare(b.startDate));
+        const prevSeg = prevSegs[prevSegs.length - 1] || null;
+        const vBefore = prevSeg ? normPct(prevSeg.avgRunningSr) : null;
+        const vAt = r.totalTests > 0 ? Number(r.successRate || 0) : null;
+        const vAfter = curSeg ? normPct(curSeg.avgRunningSr) : null;
+
+        const series = [
+          { lbl:'Sebelum JC', val:vBefore, col:'#64748b' },
+          { lbl:'Saat JC', val:vAt, col:'#0f766e' },
+          { lbl:'Running Setelah JC', val:vAfter, col:'#2563eb' }
+        ];
+        const totalGrpW = 3 * barW + 2 * gap;
+        const startX = cx - totalGrpW / 2;
+        const bars = series.map((s, si) => {
+          const bx = startX + si * (barW + gap);
+          if (s.val == null) {
+            return `<rect x="${bx.toFixed(1)}" y="${(padT + plotH - 3).toFixed(1)}" width="${barW}" height="3" rx="1.5" fill="#dce7e5"><title>L${esc(r.line)} ${esc(r.jobNo)} · ${s.lbl}: Belum ada data</title></rect>`;
+          }
+          const by = yOf(s.val);
+          const bh = Math.max(3, (padT + plotH) - by);
+          return `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="3.5" fill="${s.col}" opacity="0.92"><title>Line ${esc(r.line)} · ${esc(r.jobNo)} ${esc(r.jobName)} (${fmtDateId(r.jcDate)})&#10;${s.lbl}: ${s.val.toFixed(1)}%</title></rect>
+            <text x="${(bx + barW/2).toFixed(1)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="${s.col}">${s.val.toFixed(0)}%</text>`;
+        }).join('');
+
+        return `<g>${bars}
+          <text x="${cx.toFixed(1)}" y="${(H - 25).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#092b3a">L${esc(r.line)} · ${esc(r.jobNo)}</text>
+          <text x="${cx.toFixed(1)}" y="${(H - 11).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">${fmtShortDay(r.jcDate)}</text>
+        </g>`;
+      }).join('');
+
+      baEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren Success Rate Sebelum, Saat, dan Setelah Job Change">${gridLines}${groupsSvg}</svg>`;
+    }
+
+    // 2. GRAFIK PARETO DEFECT GAGAL SAAT JC (80/20)
+    const paretoEl = $('jcChartPareto');
+    const insightEl = $('jcParetoInsight');
+    const failMap = {};
+    let grandTotalFail = 0;
+    completed.forEach(r => {
+      const ms = r.machines || [];
+      (r.rows || []).forEach(row => {
+        if (!row || row.checked === false) return;
+        const expChk = row.checked === true;
+        ms.forEach(m => {
+          if (!isMachineAllowedForRow(row, m, ms)) return;
+          const code = normalizeResultCode(row.results && row.results[m], expChk);
+          if (!code || code === '3/3') return;
+          const pass = parseInt(code, 10);
+          const fail = Math.max(0, 3 - (isNaN(pass) ? 3 : pass));
+          if (fail <= 0) return;
+          const label = String(row.sample || row.gauge || 'Lainnya').trim();
+          const key = label.toUpperCase();
+          if (!failMap[key]) failMap[key] = { label, gauge: row.gauge || '', fail: 0, cells: 0 };
+          failMap[key].fail += fail;
+          failMap[key].cells += 1;
+          grandTotalFail += fail;
+        });
+      });
+    });
+
+    const sortedFails = Object.values(failMap).sort((a,b) => b.fail - a.fail || b.cells - a.cells);
+    if (!sortedFails.length) {
+      insightEl.innerHTML = completed.length
+        ? '<div class="pareto-insight" style="background:#dcfce7;border-color:#86efac;color:#166534">Semua sampel pada filter ini 100% Pass (0 gagal uji).</div>'
+        : '';
+      paretoEl.innerHTML = '<div class="empty-state">Tidak ada kegagalan sampel (2/3, 1/3, 0/3) pada filter terpilih.</div>';
+    } else {
+      let items = sortedFails.slice(0, 8);
+      if (sortedFails.length > 8) {
+        const restFail = sortedFails.slice(8).reduce((s, x) => s + x.fail, 0);
+        const restCells = sortedFails.slice(8).reduce((s, x) => s + x.cells, 0);
+        items.push({ label: 'Lainnya', gauge: '', fail: restFail, cells: restCells });
+      }
+      let cum = 0;
+      items = items.map(it => {
+        cum += it.fail;
+        return { ...it, pct: (it.fail / grandTotalFail) * 100, cumPct: (cum / grandTotalFail) * 100 };
+      });
+      const vitalCount = Math.max(1, items.findIndex(x => x.cumPct >= 80) + 1 || items.length);
+      const vitalList = items.slice(0, Math.min(3, vitalCount));
+      const vitalPct = vitalList[vitalList.length - 1].cumPct;
+      insightEl.innerHTML = `<div class="pareto-insight">Prinsip 80/20: <b>${vitalList.map(x => esc(x.label)).join(', ')}</b> menyumbang <b>${vitalPct.toFixed(1)}%</b> dari total <b>${grandTotalFail}</b> gagal uji.</div>`;
+
+      const W = 560, H = 248, padL = 36, padR = 40, padT = 20, padB = 56;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxF = Math.max(1, ...items.map(x => x.fail));
+      const yLeft = v => padT + (1 - v / maxF) * plotH;
+      const yRight = p => padT + (1 - p / 100) * plotH;
+      const slotW = plotW / items.length;
+      const barW = Math.min(34, Math.max(16, Math.floor(slotW * 0.56)));
+
+      const y80 = yRight(80);
+      const gridSvg = [0, 25, 50, 75, 100].map(p => {
+        const y = yRight(p);
+        return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#edf3f1" stroke-width="1"/>
+          <text x="${W-padR+5}" y="${(y+3.5).toFixed(1)}" font-size="9.5" font-weight="650" fill="#b45309">${p}%</text>`;
+      }).join('') + `<line x1="${padL}" y1="${y80.toFixed(1)}" x2="${W-padR}" y2="${y80.toFixed(1)}" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <text x="${padL+4}" y="${(y80-4).toFixed(1)}" font-size="9" font-weight="800" fill="#b45309">Batas Pareto 80%</text>`;
+
+      const barsSvg = items.map((it, idx) => {
+        const cx = padL + idx * slotW + slotW / 2;
+        const bx = cx - barW / 2;
+        const by = yLeft(it.fail);
+        const bh = Math.max(4, (padT + plotH) - by);
+        const isVital = idx < vitalCount;
+        const fillCol = isVital ? '#e11d48' : '#64748b';
+        const shortLbl = it.label.length > 12 ? it.label.slice(0, 11) + '…' : it.label;
+        return `<g>
+          <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="4" fill="${fillCol}" opacity="${isVital?'0.88':'0.62'}"><title>${esc(it.label)}${it.gauge?' ('+esc(it.gauge)+')':''}&#10;Total Gagal Uji: ${it.fail} (${it.pct.toFixed(1)}%)&#10;Kumulatif: ${it.cumPct.toFixed(1)}%</title></rect>
+          <text x="${cx.toFixed(1)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${fillCol}">${it.fail}</text>
+          <text x="${cx.toFixed(1)}" y="${(H - 36).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#334155" transform="rotate(-22 ${cx.toFixed(1)} ${(H-36).toFixed(1)})">${esc(shortLbl)}</text>
+        </g>`;
+      }).join('');
+
+      const pts = items.map((it, idx) => ({
+        x: padL + idx * slotW + slotW / 2,
+        y: yRight(it.cumPct),
+        cumPct: it.cumPct,
+        label: it.label
+      }));
+      const pathD = pts.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+      const dotsSvg = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#d97706" stroke="#fff" stroke-width="1.5"><title>${esc(p.label)} · Kumulatif ${p.cumPct.toFixed(1)}%</title></circle>`).join('');
+
+      paretoEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik Pareto Defect Gagal Saat Job Change">
+        ${gridSvg}${barsSvg}
+        <path d="${pathD}" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        ${dotsSvg}
+      </svg>`;
+    }
+
+    // 3. PERFORMA SUCCESS RATE PER MESIN SAAT JC
+    const machEl = $('jcChartMachine');
+    const mAgg = {};
+    completed.forEach(r => {
+      Object.entries(r.perMachine || {}).forEach(([m, st]) => {
+        if (!st || !st.total) return;
+        if (!mAgg[m]) mAgg[m] = { machine: m, pass: 0, total: 0, fail: 0, jcCount: 0 };
+        mAgg[m].pass += Number(st.pass || 0);
+        mAgg[m].total += Number(st.total || 0);
+        mAgg[m].fail += Number(st.fail || 0);
+        mAgg[m].jcCount += 1;
+      });
+    });
+    const mList = ALL_MACHINES.filter(m => mAgg[m]).map(m => {
+      const x = mAgg[m];
+      const rate = x.total > 0 ? (x.pass / x.total) * 100 : 0;
+      return { ...x, rate };
+    });
+    if (!mList.length) {
+      machEl.innerHTML = '<div class="empty-state" style="grid-column:1/-1">Belum ada data pengujian per mesin pada filter ini.</div>';
+    } else {
+      machEl.innerHTML = mList.map(x => {
+        const barCol = x.rate >= 95 ? '#10b981' : (x.rate >= 85 ? '#eab308' : '#ef4444');
+        return `<div class="mach-perf-row">
+          <div class="mach-perf-top">
+            <div><b style="color:var(--navy)">${esc(x.machine)}</b> <span style="font-size:10.5px;color:var(--muted)">(${x.jcCount} JC)</span></div>
+            <span class="rate-pill ${rateClass(x.rate)}">${x.rate.toFixed(1)}%</span>
+          </div>
+          <div class="mach-perf-track"><div class="mach-perf-fill" style="width:${Math.min(100, Math.max(2, x.rate)).toFixed(1)}%;background:${barCol}"></div></div>
+          <div style="font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
+            <span>Pass <b>${x.pass}</b>/${x.total} uji</span>
+            <span>Gagal: <b style="color:${x.fail>0?'#b91c1c':'#047857'}">${x.fail}</b></span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+  $('anLineFilter').addEventListener('change', renderJcAnalytics);
+  $('anPeriodFilter').addEventListener('change', renderJcAnalytics);
 
   // MASTER JOB CATALOG (Aggregated by No. Job from jc_records + timelineSegments)
   let MASTER_JOBS = [];
@@ -1876,6 +2212,7 @@
     $('jcEditorDeleteBtn').style.display = (rec && rec.id) ? 'inline-flex' : 'none';
     renderMachinePicker();
     renderJcFormTable();
+    FORM_DIRTY = false;
     $('jcEditorDialog').showModal();
   }
   $('jcLineInput').addEventListener('change', () => {
@@ -2325,6 +2662,7 @@
     $('jcEditorStatus').className = 'status-msg';
     try {
       await api('saveJcRecord', payload);
+      FORM_DIRTY = false;
       closeDlg('jcEditorDialog');
       showToast(isOff ? 'Status Off Production disimpan.' : (FORM_STATE.status === 'planned' ? 'Rencana Job Change disimpan.' : 'Form Serah Terima Job Change disimpan.'));
       await refreshBootstrap();
@@ -2335,8 +2673,21 @@
       $('jcSaveBtn').disabled = false;
     }
   });
-  $('jcCancelBtn').addEventListener('click', () => closeDlg('jcEditorDialog'));
-  $('jcEditorCloseX').addEventListener('click', () => closeDlg('jcEditorDialog'));
+  $('jcEditorDialog').addEventListener('input', () => { FORM_DIRTY = true; });
+  $('jcEditorDialog').addEventListener('change', () => { FORM_DIRTY = true; });
+  async function requestCloseEditor(){
+    if (FORM_DIRTY) {
+      const ok = await showConfirm('Perubahan Belum Disimpan', 'Ada perubahan pada form Job Change yang belum disimpan. Yakin ingin menutup form ini?');
+      if (!ok) return;
+    }
+    FORM_DIRTY = false;
+    closeDlg('jcEditorDialog');
+  }
+  $('jcCancelBtn').addEventListener('click', requestCloseEditor);
+  $('jcEditorCloseX').addEventListener('click', requestCloseEditor);
+  $('jcEditorDialog').addEventListener('cancel', e => {
+    if (FORM_DIRTY) { e.preventDefault(); requestCloseEditor(); }
+  });
 
   // DETAIL + RUNNING PERFORMANCE + JOB HISTORY MODAL
   function switchDetailTab(tab){
@@ -2425,8 +2776,9 @@
     const jobName = (ACTIVE_DETAIL_REC && ACTIVE_DETAIL_REC.jobName) || (seg && seg.jobName) || '';
     const line = (ACTIVE_DETAIL_REC && ACTIVE_DETAIL_REC.line) || (seg && seg.line) || '';
 
+    const segOpenEnd = isSegOpenEnded(seg);
     $('jcDetailTitle').textContent = `Line ${line} · ${jobNo}${jobName ? ' — ' + jobName : ''}`;
-    $('jcDetailFootInfo').textContent = seg ? `Periode Timeline: ${fmtDateId(seg.startDate)} s/d ${fmtDateId(seg.endDate)}` : (ACTIVE_DETAIL_REC ? `Tanggal JC: ${fmtDateId(ACTIVE_DETAIL_REC.jcDate)}` : '');
+    $('jcDetailFootInfo').textContent = seg ? `Periode Timeline: ${fmtDateId(seg.startDate)} s/d ${segOpenEnd ? '—' : fmtDateId(seg.endDate)}` : (ACTIVE_DETAIL_REC ? `Tanggal JC: ${fmtDateId(ACTIVE_DETAIL_REC.jcDate)}` : '');
 
     // Tab 1: Form
     $('jcDetailTabForm').innerHTML = buildFormPreviewHtml(ACTIVE_DETAIL_REC);
@@ -2456,7 +2808,7 @@
       $('jcDetailTabRunning').innerHTML = `
         <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px">
           <div class="kpi"><div class="kpi-label">Avg Success Rate Running</div><div class="kpi-val">${avgP!=null?avgP.toFixed(2)+'%':'—'}</div><div class="kpi-hint">${(seg.dailySr||[]).length} hari ada data Success Rate</div></div>
-          <div class="kpi"><div class="kpi-label">Total Problem (Daily Report)</div><div class="kpi-val">${seg.problemCount||0}</div><div class="kpi-hint">Selama ${fmtShortDay(seg.startDate)}–${fmtShortDay(seg.endDate)}</div></div>
+          <div class="kpi"><div class="kpi-label">Total Problem (Daily Report)</div><div class="kpi-val">${seg.problemCount||0}</div><div class="kpi-hint">Selama ${fmtShortDay(seg.startDate)}–${segOpenEnd ? '—' : fmtShortDay(seg.endDate)}</div></div>
           <div class="kpi"><div class="kpi-label">Total Loss Time</div><div class="kpi-val">${seg.totalLossTime||0} <span style="font-size:13px;font-weight:700">mnt</span></div><div class="kpi-hint">Akumulasi Daily Report</div></div>
         </div>
         <h4 style="margin:8px 0 6px;font-size:13.5px">Success Rate Harian Selama Job Running</h4>
@@ -2544,6 +2896,7 @@
     if (!rec) return;
     const win = window.open('', '_blank');
     if (!win) { showToast('Pop-up diblokir browser. Izinkan pop-up untuk cetak PDF.'); return; }
+    try { win.opener = null; } catch(_e){}
     const ms = rec.machines || [];
     const headCols = ms.map(m => `<th>${esc(m)}</th>`).join('');
     const checkedRows = (rec.rows || []).filter(r => r.checked !== false);
