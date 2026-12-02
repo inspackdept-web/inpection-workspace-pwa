@@ -77,6 +77,7 @@
     .gantt-swatch.solid{background:var(--teal)}
     .gantt-swatch.plan{background:#f0fdfa;border:1.5px dashed #0f766e}
     .gantt-swatch.daily{background:#f1f5f9;border:1.5px solid #94a3b8}
+    .gantt-swatch.off{background:#e2e8f0;border:1.5px solid #94a3b8}
     .gantt-wrap{position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:12px;background:#fcfefe}
     .gantt-grid{position:relative;min-width:max-content}
     .gantt-row{display:grid;grid-template-columns:86px 1fr;border-bottom:1px solid #e7f0ee}
@@ -124,10 +125,12 @@
     .gantt-bar.kind-daily_fallback.l-21{background:#e0e7ff;color:#312e81;border-color:#6366f1}
     .gantt-bar.kind-daily_fallback.l-22{background:#ccfbf1;color:#134e4a;border-color:#14b8a6}
     .gantt-bar.kind-daily_fallback.l-24{background:#fce7f3;color:#831843;border-color:#ec4899}
+    .gantt-bar.kind-off{background:#e2e8f0 !important;color:#475569 !important;border:1.5px solid #94a3b8 !important}
     .gantt-pill{display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;font-size:9.5px;font-weight:800;flex:none}
     .gantt-bar.kind-completed .gantt-pill{background:rgba(255,255,255,.22);color:#fff}
     .gantt-bar.kind-planned .gantt-pill{background:rgba(255,255,255,.85);color:inherit;border:1px solid currentColor}
     .gantt-bar.kind-daily_fallback .gantt-pill{background:rgba(255,255,255,.72);color:inherit}
+    .gantt-bar.kind-off .gantt-pill{background:#cbd5e1;color:#334155}
     .gantt-tooltip{position:fixed;z-index:9999;pointer-events:none;background:rgba(9,43,58,.96);color:#f0f9f7;padding:10px 13px;border-radius:11px;font-size:11.5px;line-height:1.45;max-width:300px;box-shadow:0 14px 32px rgba(4,18,26,.34);border:1px solid rgba(109,209,174,.35);opacity:0;transform:translateY(4px);transition:opacity .15s ease,transform .15s ease}
     .gantt-tooltip.show{opacity:1;transform:translateY(0)}
 
@@ -413,6 +416,7 @@
           <span class="gantt-legend-item"><span class="gantt-swatch solid"></span>Form JC Selesai</span>
           <span class="gantt-legend-item"><span class="gantt-swatch plan"></span>Rencana / Plan JC</span>
           <span class="gantt-legend-item"><span class="gantt-swatch daily"></span>Dari Daily Report (belum input Form JC)</span>
+          <span class="gantt-legend-item"><span class="gantt-swatch off"></span>Off Production</span>
         </div>
         <div class="gantt-wrap" id="ganttScrollWrap">
           <div class="gantt-grid" id="ganttGrid"></div>
@@ -518,6 +522,7 @@
               <option value="all">Semua Status</option>
               <option value="completed">Form Selesai</option>
               <option value="planned">Rencana / Plan</option>
+              <option value="off">Off Production</option>
             </select>
           </div>
         </div>
@@ -586,7 +591,8 @@
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div class="seg-tabs" id="jcRecordKindTabs">
         <button type="button" class="active" data-rec-status="completed">Form Serah Terima (Selesai)</button>
-        <button type="button" data-rec-status="planned">Rencana / Plan JC (Mendatang)</button>
+        <button type="button" data-rec-status="planned">Rencana / Plan JC</button>
+        <button type="button" data-rec-status="off">Off Production</button>
       </div>
       <div class="seg-tabs" id="jcInputModeTabs">
         <button type="button" class="active" data-input-mode="manual">Input Manual</button>
@@ -1088,10 +1094,13 @@
         const spanDays = Math.max(1, diffDays(sClamp, eClamp) + 1);
         const leftPx = leftIdx * DAY_PX + 2;
         const widthPx = Math.max(DAY_PX - 4, spanDays * DAY_PX - 4);
-        const titleTxt = [seg.jobNo, seg.jobName].filter(Boolean).join(' · ') || 'Job Tanpa Nama';
+        const titleTxt = seg.kind === 'off'
+          ? (seg.jobName && seg.jobName !== 'OFF PRODUCTION' ? `OFF PRODUCTION · ${seg.jobName}` : 'OFF PRODUCTION')
+          : ([seg.jobNo, seg.jobName].filter(Boolean).join(' · ') || 'Job Tanpa Nama');
         const pill = seg.kind === 'planned' ? '<span class="gantt-pill">PLAN</span>'
-          : (seg.kind === 'daily_fallback' ? '<span class="gantt-pill">Daily</span>'
-            : `<span class="gantt-pill">JC ${Number(seg.jcSuccessRate||0).toFixed(1)}%</span>`);
+          : (seg.kind === 'off' ? '<span class="gantt-pill">OFF</span>'
+            : (seg.kind === 'daily_fallback' ? '<span class="gantt-pill">Daily</span>'
+              : `<span class="gantt-pill">JC ${Number(seg.jcSuccessRate||0).toFixed(1)}%</span>`));
         const runPct = normPct(seg.avgRunningSr);
         const runBadge = runPct != null ? `<span>Success Rate ${runPct.toFixed(1)}%</span>` : '';
         const probBadge = seg.problemCount > 0 ? `<span>${seg.problemCount} prob</span>` : '';
@@ -1139,7 +1148,7 @@
     const seg = (BOOT.timelineSegments || []).find(s => s.id === bar.dataset.segId);
     if (!seg) return;
     const dur = Math.max(1, diffDays(seg.startDate, seg.endDate) + 1);
-    const kindLbl = seg.kind === 'planned' ? 'Rencana JC Mendatang' : (seg.kind === 'daily_fallback' ? 'Dari Daily Report (Belum ada Form JC)' : 'Form Serah Terima JC');
+    const kindLbl = seg.kind === 'planned' ? 'Rencana JC Mendatang' : (seg.kind === 'off' ? 'Off Production (Line Tidak Beroperasi)' : (seg.kind === 'daily_fallback' ? 'Dari Daily Report (Belum ada Form JC)' : 'Form Serah Terima JC'));
     tipEl.innerHTML = `
       <div style="font-weight:850;font-size:12.5px;margin-bottom:3px">Line ${esc(seg.line)} · ${esc(seg.jobNo || '—')} ${esc(seg.jobName || '')}</div>
       <div style="color:#9ee8cf;font-size:10.5px;margin-bottom:5px">${kindLbl}</div>
@@ -1187,7 +1196,7 @@
     const segs = BOOT.timelineSegments || [];
 
     // 1. Last Job Change (terbaru yang status completed)
-    const completed = recs.filter(r => r.status !== 'planned')
+    const completed = recs.filter(r => r.status === 'completed')
       .sort((a,b) => (b.jcDate + ' ' + (b.jcTime||'')).localeCompare(a.jcDate + ' ' + (a.jcTime||'')));
     const lastJc = completed[0] || null;
     const cLastJc = $('kpiCardLastJc');
@@ -1293,6 +1302,13 @@
           <div style="font-size:12px;color:var(--muted)">Belum ada data Job Change maupun Daily Report di rentang timeline.</div>
         </div>`;
       }
+      if (seg.kind === 'off') {
+        return `<div class="running-card" style="background:#f1f5f9;border-color:#cbd5e1;--anim-d:${60 + idx*55}ms" data-seg-id="${esc(seg.id)}">
+          <div class="running-card-head"><span class="line-chip l-${ln}">Line ${ln}</span><span class="rate-pill neutral">OFF PRODUCTION</span></div>
+          <div class="running-job-title" style="color:#475569">${esc(seg.jobName || 'OFF PRODUCTION')}</div>
+          <div style="font-size:11px;color:var(--muted)">Mulai Off ${fmtDateId(seg.startDate)}</div>
+        </div>`;
+      }
       const title = [seg.jobNo, seg.jobName].filter(Boolean).join(' — ');
       const segAvgPct = normPct(seg.avgRunningSr);
       const cardTone = segAvgPct == null ? '' : (segAvgPct >= 95 ? 'tone-good' : (segAvgPct >= 85 ? 'tone-mid' : 'tone-low'));
@@ -1337,14 +1353,16 @@
       ensure(k, nm);
     });
     (BOOT.records || []).forEach(r => {
+      if (r.status === 'off') return;
       const m = ensure(r.jobNo, r.jobName);
       if (!m) return;
       m.lines.add(String(r.line));
       m.records.push(r);
-      if (r.status !== 'planned' && r.totalTests > 0) m.jcRates.push(Number(r.successRate || 0));
+      if (r.status === 'completed' && r.totalTests > 0) m.jcRates.push(Number(r.successRate || 0));
       if (r.jcDate > m.lastDate) m.lastDate = r.jcDate;
     });
     (BOOT.timelineSegments || []).forEach(s => {
+      if (s.kind === 'off') return;
       const m = ensure(s.jobNo, s.jobName);
       if (!m) return;
       m.lines.add(String(s.line));
@@ -1582,9 +1600,9 @@
         <td><span class="line-chip l-${esc(r.line)}" style="font-size:10px;padding:2px 7px">L${esc(r.line)}</span></td>
         <td><b>${esc(r.jobNo)}</b><div style="font-size:10.5px;color:var(--muted)">${esc(r.jobName)}</div></td>
         <td>${prevHtml}</td>
-        <td><span class="rate-pill ${r.status==='planned'?'neutral':'good'}" style="font-size:10px;padding:2px 6px">${r.status==='planned'?'Plan':'Selesai'}</span></td>
+        <td><span class="rate-pill ${r.status==='planned' || r.status==='off'?'neutral':'good'}" style="font-size:10px;padding:2px 6px">${r.status==='planned'?'Plan':(r.status==='off'?'Off':'Selesai')}</span></td>
         <td style="font-size:10.5px">${(r.machines||[]).join(', ') || '—'}</td>
-        <td><span class="rate-pill ${r.status==='planned'?'neutral':rateClass(r.successRate)}" style="font-size:10.5px;padding:2px 6px">${r.status==='planned'?'—':Number(r.successRate||0).toFixed(1)+'%'}</span></td>
+        <td><span class="rate-pill ${r.status==='planned' || r.status==='off'?'neutral':rateClass(r.successRate)}" style="font-size:10.5px;padding:2px 6px">${r.status==='planned' || r.status==='off'?'—':Number(r.successRate||0).toFixed(1)+'%'}</span></td>
         <td style="font-size:10.5px">${esc(r.handedOverBy||'—')} → ${esc(r.receivedBy||'—')}</td>
         <td>
           <div class="db-act-grp">
@@ -1627,13 +1645,21 @@
 
   // EDITOR MODAL (Checklist, x3 formula, MCAL4/MULTI4 routing, exact colors)
   function updateEditorStatusView(status){
-    FORM_STATE.status = status === 'planned' ? 'planned' : 'completed';
+    FORM_STATE.status = status === 'planned' ? 'planned' : (status === 'off' ? 'off' : 'completed');
     document.querySelectorAll('[data-rec-status]').forEach(b => b.classList.toggle('active', b.dataset.recStatus === FORM_STATE.status));
-    const isPlan = FORM_STATE.status === 'planned';
-    $('jcCompletedFieldsWrap').style.display = isPlan ? 'none' : 'block';
-    $('jcInputModeTabs').style.display = isPlan ? 'none' : 'inline-flex';
+    const isSimple = FORM_STATE.status === 'planned' || FORM_STATE.status === 'off';
+    const isOff = FORM_STATE.status === 'off';
+    $('jcCompletedFieldsWrap').style.display = isSimple ? 'none' : 'block';
+    $('jcInputModeTabs').style.display = isSimple ? 'none' : 'inline-flex';
     $('jcHtmlAutoPane').style.display = 'none';
-    $('jcPlannedNoteWrap').style.display = isPlan ? 'block' : 'none';
+    $('jcPlannedNoteWrap').style.display = isSimple ? 'block' : 'none';
+    const jobNoField = $('jcJobNoInput').closest('.field');
+    const jobNameField = $('jcJobNameInput').closest('.field');
+    if (jobNoField) jobNoField.style.display = isOff ? 'none' : '';
+    if (jobNameField) jobNameField.style.display = isOff ? 'none' : '';
+    const planNoteLbl = $('jcPlannedNoteWrap').querySelector('label');
+    if (planNoteLbl) planNoteLbl.textContent = isOff ? 'Alasan / Keterangan Off Production' : 'Catatan Rencana Job Change';
+    $('jcPlanNotesInput').placeholder = isOff ? 'Misal: Furnace Repair / Cold Repair / No Order' : 'Misal: Jadwal rencana JC shift sore';
   }
   document.querySelectorAll('[data-rec-status]').forEach(b => b.addEventListener('click', () => updateEditorStatusView(b.dataset.recStatus)));
   function setEditorInputMode(mode){
@@ -2195,34 +2221,36 @@
 
   // Save Job Change
   $('jcSaveBtn').addEventListener('click', async () => {
-    const isPlan = FORM_STATE.status === 'planned';
+    const isSimple = FORM_STATE.status === 'planned' || FORM_STATE.status === 'off';
+    const isOff = FORM_STATE.status === 'off';
+    const offReason = $('jcPlanNotesInput').value.trim();
     const payload = {
       id: $('jcEditId').value.trim() || undefined,
       jcDate: $('jcDateInput').value,
       jcTime: $('jcTimeInput').value,
       line: $('jcLineInput').value,
-      jobNo: $('jcJobNoInput').value.trim(),
-      jobName: $('jcJobNameInput').value.trim(),
+      jobNo: isOff ? 'OFF' : $('jcJobNoInput').value.trim(),
+      jobName: isOff ? (offReason || 'OFF PRODUCTION') : $('jcJobNameInput').value.trim(),
       status: FORM_STATE.status,
-      machines: isPlan ? [] : FORM_STATE.machines,
-      rows: isPlan ? [] : FORM_STATE.rows.filter(r => String(r.sample || '').trim() !== ''),
-      cidInvalid: isPlan ? {} : FORM_STATE.cidInvalid,
-      setupNames: isPlan ? {} : FORM_STATE.setupNames,
-      validation: isPlan ? {} : FORM_STATE.validation,
-      handedOverBy: isPlan ? '' : $('jcHandedByInput').value.trim(),
-      receivedBy: isPlan ? '' : $('jcReceivedByInput').value.trim(),
-      notes: isPlan ? $('jcPlanNotesInput').value.trim() : $('jcNotesInput').value.trim(),
+      machines: isSimple ? [] : FORM_STATE.machines,
+      rows: isSimple ? [] : FORM_STATE.rows.filter(r => String(r.sample || '').trim() !== ''),
+      cidInvalid: isSimple ? {} : FORM_STATE.cidInvalid,
+      setupNames: isSimple ? {} : FORM_STATE.setupNames,
+      validation: isSimple ? {} : FORM_STATE.validation,
+      handedOverBy: isSimple ? '' : $('jcHandedByInput').value.trim(),
+      receivedBy: isSimple ? '' : $('jcReceivedByInput').value.trim(),
+      notes: isSimple ? offReason : $('jcNotesInput').value.trim(),
       source: $('jcSourceInput').value || 'manual'
     };
     if (!payload.jcDate) { $('jcEditorStatus').textContent = 'Tanggal wajib diisi.'; $('jcEditorStatus').className = 'status-msg err'; return; }
-    if (!payload.jobNo || !payload.jobName) { $('jcEditorStatus').textContent = 'Nomor Job dan Nama Job wajib diisi lengkap (misal: 18609 & STUBBY BEER).'; $('jcEditorStatus').className = 'status-msg err'; return; }
+    if (!isOff && (!payload.jobNo || !payload.jobName)) { $('jcEditorStatus').textContent = 'Nomor Job dan Nama Job wajib diisi lengkap (misal: 18609 & STUBBY BEER).'; $('jcEditorStatus').className = 'status-msg err'; return; }
     $('jcSaveBtn').disabled = true;
     $('jcEditorStatus').textContent = 'Menyimpan…';
     $('jcEditorStatus').className = 'status-msg';
     try {
       await api('saveJcRecord', payload);
       closeDlg('jcEditorDialog');
-      showToast(isPlan ? 'Rencana Job Change disimpan.' : 'Form Serah Terima Job Change disimpan.');
+      showToast(isOff ? 'Status Off Production disimpan.' : (FORM_STATE.status === 'planned' ? 'Rencana Job Change disimpan.' : 'Form Serah Terima Job Change disimpan.'));
       await refreshBootstrap();
     } catch (err) {
       $('jcEditorStatus').textContent = err.message || String(err);
@@ -2244,10 +2272,15 @@
   document.querySelectorAll('[data-det-tab]').forEach(b => b.addEventListener('click', () => switchDetailTab(b.dataset.detTab)));
 
   function buildFormPreviewHtml(rec){
-    if (!rec || rec.status === 'planned') {
+    if (!rec || rec.status === 'planned' || rec.status === 'off') {
+      const title = !rec ? 'Data Dari Daily Report (Belum Ada Form Serah Terima)'
+        : (rec.status === 'off' ? 'Line Off Production' : 'Rencana / Plan Job Change');
+      const desc = rec && rec.status === 'off'
+        ? `Line ${esc(rec.line)} tercatat Off Production mulai ${fmtDateId(rec.jcDate)}${rec.notes ? ' — ' + esc(rec.notes) : ''}. Klik Edit untuk ubah keterangan atau Hapus Data jika batal.`
+        : 'Klik tombol <b>Edit / Lengkapi Form</b> di bawah untuk mengisi Form Serah Terima Job Change lengkap beserta hasil uji sampelnya.';
       return `<div class="empty-state">
-        <div style="font-weight:820;font-size:15px;color:var(--ink);margin-bottom:6px">${rec ? 'Rencana / Plan Job Change' : 'Data Dari Daily Report (Belum Ada Form Serah Terima)'}</div>
-        <div style="margin-bottom:12px">Klik tombol <b>Edit / Lengkapi Form</b> di bawah untuk mengisi Form Serah Terima Job Change lengkap beserta hasil uji sampelnya.</div>
+        <div style="font-weight:820;font-size:15px;color:var(--ink);margin-bottom:6px">${title}</div>
+        <div style="margin-bottom:12px">${desc}</div>
       </div>`;
     }
     const ms = rec.machines || [];
@@ -2398,7 +2431,7 @@
       </div>
     `;
 
-    const hasCompletedForm = Boolean(ACTIVE_DETAIL_REC && ACTIVE_DETAIL_REC.status !== 'planned');
+    const hasCompletedForm = Boolean(ACTIVE_DETAIL_REC && ACTIVE_DETAIL_REC.status === 'completed');
     $('jcDetailPdfBtn').style.display = hasCompletedForm ? 'inline-flex' : 'none';
     $('jcDetailExcelBtn').style.display = hasCompletedForm ? 'inline-flex' : 'none';
     $('jcDetailDeleteBtn').style.display = (ACTIVE_DETAIL_REC && ACTIVE_DETAIL_REC.id) ? 'inline-flex' : 'none';
