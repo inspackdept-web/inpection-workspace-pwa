@@ -2038,7 +2038,7 @@
     const txt = `${sUp} ${iUp}`;
     if (/\bBOSS\b|FTA|\bLOF\b|\bUFF?\b|\bSSS\b|\bWE\b|UNFILLED|RING\s*BLISTER|SUGARY|O\/P|\bOP\b|WIRE/.test(sUp) || /FTA/.test(iUp)) return 'FTA';
     if (/SP\s*F\s*[12]?|SPF\s*[12]?|\bSF\s*[12]?\b|SPLIT\s*FINISH|VERT/.test(txt) && !/SVC/.test(txt)) return 'Vertical';
-    if (/\bCH?UR\s*[12]\b|\bH[1-5]\b|HORIZ|\bCH\s*F(?:I)?N(?:I)?SH\b/.test(txt) && !/SVC/.test(txt)) return 'Horizontal';
+    if (/\bCH?UR\s*[12]?\b|\bH[1-5]\b|HORIZ|\bCH\s*F(?:I)?N(?:I)?SH\b|\bC(?:H)?\s*(?:THD|TRD|THREAD)\b/.test(txt) && !/SVC/.test(txt)) return 'Horizontal';
     if (/SVC|CRIZZLE|SPLIT\s*SEAM|CHCK\s*FINISH|CHK\s*FINISH/.test(txt)) return 'SVC';
     if (/SP\.?\s*BASE|BOTTOM/.test(txt)) return 'Bottom Check';
     if (/SWA|BIRDSWING/.test(txt)) return 'SWA';
@@ -2059,8 +2059,9 @@
     const aliasRules = [
       [/^(?:SP\s*F|SPF|SF)\s*2\b/, 'SPLIT FINISH 2'],
       [/^(?:SP\s*F|SPF|SF)(?:\s*1)?\b/, 'SPLIT FINISH 1'],
-      [/^CH?UR\s*1\b|\bH1\b/, 'H1 CUR'],
-      [/^CH?UR\s*2\b|\bH2\b/, 'H2 CUR'],
+      [/\bCH?UR\s*1\b|\bH1\b/, 'H1 CUR'],
+      [/\bCH?UR\s*2\b|\bH2\b/, 'H2 CUR'],
+      [/\bCH?UR\b/, () => /\bH2\b/.test(insp) ? 'H2 CUR' : 'H1 CUR'],
       [/\bH3\b/, 'H3 CH FINISH'],
       [/\bH4\b/, 'H4 CH FINISH'],
       [/\bH5\b/, 'H5 CHRON'],
@@ -2069,7 +2070,7 @@
       [/\bLOF\b/, 'FTA LOF'],
       [/SUGARY|\bSSS\b/, 'FTA SUGARY SS'],
       [/\bO\s*P\b|OVER\s*PRESS/, 'FTA O P'],
-      [/\bWE\b|WIRE/, 'FTA WIRE'],
+      [/\bWE\b|WIRE\s*EDGE|WIRE/, 'FTA WIRE'],
       [/\bLNR\b|LEANER/, 'LEANER'],
       [/SPLIT\s*SEAM|SP\s*SEAM/, 'SVC SP SEAM'],
       [/(?:CHCK|CHK|CH)\s*F(?:I)?N(?:I)?SH/, () => insp.includes('SVC') ? 'SVC CH FINISH' : (/\bH4\b/.test(insp) ? 'H4 CH FINISH' : 'H3 CH FINISH')],
