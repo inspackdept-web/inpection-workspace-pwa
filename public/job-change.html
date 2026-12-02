@@ -262,6 +262,14 @@
     .form-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
     .field label{display:block;font-size:10.5px;font-weight:800;color:#48636d;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
     .field input,.field select,.field textarea{width:100%;min-height:36px;padding:6px 10px;border:1px solid #cddede;border-radius:8px;font-size:12.5px;background:#fff;color:var(--ink)}
+    .job-ac-wrap{position:relative}
+    .job-ac-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:#fff;border:1.5px solid #9cc5be;border-radius:10px;box-shadow:0 12px 28px rgba(9,43,58,.18);max-height:220px;overflow-y:auto;display:none}
+    .job-ac-list.open{display:block}
+    .job-ac-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border:0;border-bottom:1px solid #edf3f1;background:transparent;text-align:left;cursor:pointer;font-size:12px;color:var(--ink)}
+    .job-ac-item:last-child{border-bottom:0}
+    .job-ac-item:hover,.job-ac-item:focus{background:#eef7f5;outline:none}
+    .job-ac-no{font-weight:850;color:var(--navy);white-space:nowrap}
+    .job-ac-name{color:var(--muted);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
     .mach-picker{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
     .mach-check{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border-radius:9px;border:1.5px solid #cddede;background:#fff;font-size:12px;font-weight:800;cursor:pointer;user-select:none}
     .mach-check.checked{border-color:var(--teal);background:#ecfdf5;color:#065f46}
@@ -484,6 +492,7 @@
               <option value="11">Line 11</option><option value="12">Line 12</option><option value="14">Line 14</option>
               <option value="21">Line 21</option><option value="22">Line 22</option><option value="24">Line 24</option>
             </select>
+            <button type="button" class="btn btn-primary" id="btnNewMasterJob">+ New Job</button>
           </div>
         </div>
         <div class="mj-grid" id="masterJobGrid"></div>
@@ -616,7 +625,11 @@
           <option value="21">Line 21</option><option value="22">Line 22</option><option value="24">Line 24</option>
         </select>
       </div>
-      <div class="field"><label>No. Job (Wajib)</label><input type="text" id="jcJobNoInput" placeholder="Contoh: 18609"></div>
+      <div class="field job-ac-wrap">
+        <label>No. Job (Wajib)</label>
+        <input type="text" id="jcJobNoInput" placeholder="Ketik / cari No. Job…" autocomplete="off">
+        <div class="job-ac-list" id="jcJobAcList"></div>
+      </div>
       <div class="field"><label>Nama Job (Wajib)</label><input type="text" id="jcJobNameInput" placeholder="Contoh: STUBBY BEER"></div>
     </div>
 
@@ -709,10 +722,10 @@
   </div>
 </dialog>
 
-<!-- MODAL EDIT NO & NAMA JOB -->
+<!-- MODAL EDIT / TAMBAH NO & NAMA JOB -->
 <dialog class="jc-modal confirm-sm" id="jcEditJobDialog">
   <div class="modal-head">
-    <h3>Edit Nomor &amp; Nama Job</h3>
+    <h3 id="jcEditJobDialogTitle">Edit Nomor &amp; Nama Job</h3>
     <button type="button" class="modal-close" id="jcEditJobCloseX" aria-label="Tutup">×</button>
   </div>
   <div class="modal-body">
@@ -1320,6 +1333,9 @@
       if (jobName && !map[key].jobName) map[key].jobName = String(jobName).trim().toUpperCase();
       return map[key];
     };
+    Object.entries(BOOT.jobCatalog || {}).forEach(([k, nm]) => {
+      ensure(k, nm);
+    });
     (BOOT.records || []).forEach(r => {
       const m = ensure(r.jobNo, r.jobName);
       if (!m) return;
@@ -1375,8 +1391,8 @@
             <div class="mj-metric"><small>Problem / Loss</small><b>${m.totalProblems} <span style="font-size:10px;font-weight:700;color:var(--muted)">(${m.totalLoss} mnt)</span></b></div>
           </div>
           <div class="mj-lines">
-            <div class="mj-line-chips">${m.lines.map(l => `<span class="line-chip l-${esc(l)}" style="font-size:10px;padding:2px 7px">Line ${esc(l)}</span>`).join('')}</div>
-            <span style="font-size:10.5px;color:var(--muted)">Last Run ${fmtDateId(m.lastDate)}</span>
+            <div class="mj-line-chips">${m.lines.length ? m.lines.map(l => `<span class="line-chip l-${esc(l)}" style="font-size:10px;padding:2px 7px">Line ${esc(l)}</span>`).join('') : '<span class="rate-pill neutral" style="font-size:10px;padding:2px 7px">Master Baru</span>'}</div>
+            <span style="font-size:10.5px;color:var(--muted)">${m.lastDate ? 'Last Run ' + fmtDateId(m.lastDate) : 'Belum pernah jalan'}</span>
           </div>
         </div>
       </button>`;
@@ -1441,10 +1457,20 @@
   }
   $('mjSearch').addEventListener('input', renderMasterJobs);
   $('mjLineFilter').addEventListener('change', renderMasterJobs);
+  $('btnNewMasterJob').addEventListener('click', () => {
+    $('jcEditJobDialogTitle').textContent = 'Tambah Master Job Baru';
+    $('jcEditJobOldNo').value = '';
+    $('jcEditJobNewNo').value = '';
+    $('jcEditJobNewName').value = '';
+    $('jcEditJobStatus').textContent = '';
+    $('jcEditJobStatus').className = 'status-msg';
+    $('jcEditJobDialog').showModal();
+  });
   $('jcMasterCloseX').addEventListener('click', () => closeDlg('jcMasterDialog'));
   $('jcMasterCloseBtn').addEventListener('click', () => closeDlg('jcMasterDialog'));
   $('jcMasterEditJobBtn').addEventListener('click', () => {
     if (!ACTIVE_MASTER_JOB) return;
+    $('jcEditJobDialogTitle').textContent = 'Edit Nomor & Nama Job';
     $('jcEditJobOldNo').value = ACTIVE_MASTER_JOB.jobNo;
     $('jcEditJobNewNo').value = ACTIVE_MASTER_JOB.jobNo;
     $('jcEditJobNewName').value = ACTIVE_MASTER_JOB.jobName || '';
@@ -1452,6 +1478,39 @@
     $('jcEditJobStatus').className = 'status-msg';
     closeDlg('jcMasterDialog');
     $('jcEditJobDialog').showModal();
+  });
+
+  // Searchable Autocomplete untuk No. Job di Form Editor (ambil dari Master Job)
+  function renderJobAutocomplete(){
+    const listEl = $('jcJobAcList');
+    const q = ($('jcJobNoInput').value || '').trim().toLowerCase();
+    const matches = MASTER_JOBS.filter(m => !q || m.jobNo.toLowerCase().includes(q) || (m.jobName || '').toLowerCase().includes(q)).slice(0, 12);
+    if (!matches.length) { listEl.classList.remove('open'); listEl.innerHTML = ''; return; }
+    listEl.innerHTML = matches.map(m => `
+      <button type="button" class="job-ac-item" data-pick-job-no="${esc(m.jobNo)}" data-pick-job-name="${esc(m.jobName || '')}">
+        <span class="job-ac-no">${esc(m.jobNo)}</span>
+        <span class="job-ac-name">${esc(m.jobName || '(belum ada nama)')}</span>
+      </button>
+    `).join('');
+    listEl.classList.add('open');
+  }
+  $('jcJobNoInput').addEventListener('focus', renderJobAutocomplete);
+  $('jcJobNoInput').addEventListener('input', () => {
+    renderJobAutocomplete();
+    const key = extractJobNo($('jcJobNoInput').value);
+    const exact = MASTER_JOBS.find(m => m.key === key && m.jobName);
+    if (exact && !$('jcJobNameInput').value.trim()) $('jcJobNameInput').value = exact.jobName;
+  });
+  $('jcJobAcList').addEventListener('mousedown', e => {
+    const btn = e.target.closest('[data-pick-job-no]');
+    if (!btn) return;
+    e.preventDefault();
+    $('jcJobNoInput').value = btn.dataset.pickJobNo;
+    if (btn.dataset.pickJobName) $('jcJobNameInput').value = btn.dataset.pickJobName;
+    $('jcJobAcList').classList.remove('open');
+  });
+  $('jcJobNoInput').addEventListener('blur', () => {
+    setTimeout(() => $('jcJobAcList').classList.remove('open'), 150);
   });
   $('jcEditJobCloseX').addEventListener('click', () => closeDlg('jcEditJobDialog'));
   $('jcEditJobCancel').addEventListener('click', () => closeDlg('jcEditJobDialog'));
