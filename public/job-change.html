@@ -584,6 +584,7 @@
           </div>
         </div>
         <div class="mj-grid" id="masterJobGrid"></div>
+        <div class="pager" id="mjPager"></div>
       </div>
     </section>
 
@@ -1707,6 +1708,8 @@
     })).sort((a,b) => (b.lastDate || '').localeCompare(a.lastDate || '') || a.jobNo.localeCompare(b.jobNo));
   }
 
+  let MJ_PAGE = 1;
+  const MJ_PAGE_SIZE = 60;
   function renderMasterJobs(){
     buildMasterJobs();
     const q = ($('mjSearch').value || '').trim().toLowerCase();
@@ -1716,7 +1719,10 @@
       if (q && !`${m.jobNo} ${m.jobName}`.toLowerCase().includes(q)) return false;
       return true;
     });
-    $('masterJobGrid').innerHTML = list.length ? list.map((m, idx) => {
+    const totalPages = Math.max(1, Math.ceil(list.length / MJ_PAGE_SIZE));
+    if (MJ_PAGE > totalPages) MJ_PAGE = totalPages;
+    const slice = list.slice((MJ_PAGE - 1) * MJ_PAGE_SIZE, MJ_PAGE * MJ_PAGE_SIZE);
+    $('masterJobGrid').innerHTML = slice.length ? slice.map((m, idx) => {
       const primaryLine = m.lines[0] || '12';
       return `<button type="button" class="mj-card" style="--anim-d:${Math.min(360, idx*40)}ms" data-master-job="${esc(m.key)}">
         <div class="mj-card-head h-${esc(primaryLine)}">
@@ -1739,6 +1745,11 @@
         </div>
       </button>`;
     }).join('') : '<div class="empty-state" style="grid-column:1/-1">Belum ada data Master Job sesuai filter.</div>';
+    renderPager($('mjPager'), MJ_PAGE, list.length, MJ_PAGE_SIZE, p => {
+      MJ_PAGE = p;
+      renderMasterJobs();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   }
 
   let ACTIVE_MASTER_JOB = null;
@@ -1797,8 +1808,8 @@
     `;
     $('jcMasterDialog').showModal();
   }
-  $('mjSearch').addEventListener('input', renderMasterJobs);
-  $('mjLineFilter').addEventListener('change', renderMasterJobs);
+  $('mjSearch').addEventListener('input', () => { MJ_PAGE = 1; renderMasterJobs(); });
+  $('mjLineFilter').addEventListener('change', () => { MJ_PAGE = 1; renderMasterJobs(); });
   $('btnNewMasterJob').addEventListener('click', () => {
     $('jcEditJobDialogTitle').textContent = 'Tambah Master Job Baru';
     $('jcEditJobOldNo').value = '';
