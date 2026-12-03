@@ -1745,11 +1745,11 @@
         </div>
       </button>`;
     }).join('') : '<div class="empty-state" style="grid-column:1/-1">Belum ada data Master Job sesuai filter.</div>';
-    renderPager($('mjPager'), MJ_PAGE, list.length, MJ_PAGE_SIZE, p => {
+    renderPager($('mjPager'), MJ_PAGE, list.length, p => {
       MJ_PAGE = p;
       renderMasterJobs();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    }, MJ_PAGE_SIZE);
   }
 
   let ACTIVE_MASTER_JOB = null;
@@ -1893,16 +1893,20 @@
   });
 
   // Render Database & History
-  function renderPager(el, cur, total, onPage){
-    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    const s = total ? (cur - 1) * PAGE_SIZE + 1 : 0, e = Math.min(total, cur * PAGE_SIZE);
+  function renderPager(el, cur, total, onPage, pageSize){
+    const ps = Number(pageSize) || PAGE_SIZE;
+    const pages = Math.max(1, Math.ceil(total / ps));
+    const s = total ? (cur - 1) * ps + 1 : 0, e = Math.min(total, cur * ps);
     let btns = `<button type="button" ${cur<=1?'disabled':''} data-pg="${cur-1}">◀</button>`;
     for (let i = Math.max(1, cur-2); i <= Math.min(pages, cur+2); i++) {
       btns += `<button type="button" class="${i===cur?'active':''}" data-pg="${i}">${i}</button>`;
     }
     btns += `<button type="button" ${cur>=pages?'disabled':''} data-pg="${cur+1}">▶</button>`;
     el.innerHTML = `<span>Menampilkan ${s}–${e} dari ${total} data</span><div class="pager-btns">${btns}</div>`;
-    el.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => onPage(Number(b.dataset.pg))));
+    el.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => {
+      if (b.disabled || typeof onPage !== 'function') return;
+      onPage(Number(b.dataset.pg));
+    }));
   }
   function findPreviousJobForRecord(r){
     const segs = (BOOT.timelineSegments || [])
