@@ -3773,7 +3773,7 @@
         { code: 'SHIFT_3', label: 'Shift Malam' }
       ];
       let checkedLinesCount = 0;
-      const missingLines = [];
+      const missingByShift = { SHIFT_1: [], SHIFT_2: [], SHIFT_3: [] };
 
       (activeLines || []).forEach((lnRaw) => {
         const ln = String(lnRaw);
@@ -3792,18 +3792,23 @@
               if (!/CID/i.test(tds[3].textContent.trim())) continue;
               const dt = parseRowDateTime(tds[1].textContent.trim(), tds[2].textContent.trim());
               if (!dt) continue;
-              if (matchesDateShift(dt, targetIsoDate, 'SHIFT_1')) done.SHIFT_1 = true;
-              if (matchesDateShift(dt, targetIsoDate, 'SHIFT_2')) done.SHIFT_2 = true;
-              if (matchesDateShift(dt, targetIsoDate, 'SHIFT_3')) done.SHIFT_3 = true;
+              if (isRowInShift(dt, targetIsoDate, 'SHIFT_1')) done.SHIFT_1 = true;
+              if (isRowInShift(dt, targetIsoDate, 'SHIFT_2')) done.SHIFT_2 = true;
+              if (isRowInShift(dt, targetIsoDate, 'SHIFT_3')) done.SHIFT_3 = true;
             }
           });
         } catch (e) {}
 
         shifts.forEach((sh) => {
-          if (!done[sh.code]) {
-            missingLines.push('MC ' + ln + ' ' + sh.label + ' tidak Melakukan CID Test');
-          }
+          if (!done[sh.code]) missingByShift[sh.code].push(ln);
         });
+      });
+
+      const missingLines = [];
+      shifts.forEach((sh) => {
+        if (missingByShift[sh.code].length) {
+          missingLines.push('MC ' + missingByShift[sh.code].join(', ') + ' ' + sh.label + ' tidak Melakukan CID Test');
+        }
       });
 
       return { checkedLinesCount: checkedLinesCount, missingLines: missingLines };
