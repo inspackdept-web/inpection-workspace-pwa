@@ -1484,14 +1484,44 @@
           }
         }
 
-        // TAHAP 4: Gabungkan Grafik + SS Integrity + SS CID Test (Horizontal 2 per Halaman) ke dalam file Word (.docx)
+        // TAHAP 4: Analisa Keterangan Integrity FP & CID Test per Shift, lalu gabungkan ke Word (.docx)
+        const integritySummaryLines = [];
+        (ignitionShots || []).forEach((shot) => {
+          const mcNum = String(shot.lineCode || '').replace(/^DJ/i, '').trim();
+          const mcLabel = mcNum ? ('MC ' + mcNum) : String(shot.lineCode || '');
+          const alarms = Array.isArray(shot.alarms) ? shot.alarms : [];
+          alarms.forEach((al) => {
+            const fpNum = al.fpNum != null ? al.fpNum : String(al.fp || '').replace(/^FP\s*/i, '').trim();
+            const chTxt = Array.isArray(al.channels) && al.channels.length ? (' (' + al.channels.join(', ') + ')') : '';
+            integritySummaryLines.push({
+              text: 'Integrity FP ' + fpNum + ' ' + mcLabel + ' Alarm' + chTxt,
+              ok: false
+            });
+          });
+        });
+        if (!integritySummaryLines.length && ignitionShots.length > 0) {
+          integritySummaryLines.push({ text: 'Integrity FP OK', ok: true });
+        }
+
+        const cidCheck = analyzeCidTestCompliance(htmlCache, modeFilteredUrls, modeCfg.lines, endDate);
+        const cidSummaryLines = [];
+        if (cidCheck.checkedLinesCount > 0) {
+          if (!cidCheck.missingLines.length) {
+            cidSummaryLines.push({ text: 'CID Test OK', ok: true });
+          } else {
+            cidCheck.missingLines.forEach((txt) => cidSummaryLines.push({ text: txt, ok: false }));
+          }
+        }
+        const summaryNotes = { integrityLines: integritySummaryLines, cidLines: cidSummaryLines };
+
         const expectedCharts = baseDocxResult.chartCount || (1 + modeCfg.lines.length);
-        updateProg(94, 'Tahap 4/4: Menyusun Dokumen Word (.docx)…', 'Memasukkan ' + ignitionShots.length + ' Screenshot Integrity dan ' + html23Shots.length + ' Screenshot CID Test (2 horizontal per halaman).');
+        updateProg(94, 'Tahap 4/4: Menyusun Dokumen Word (.docx)…', 'Memasukkan keterangan Integrity FP & CID Test, ' + ignitionShots.length + ' Screenshot Integrity, dan ' + html23Shots.length + ' Screenshot CID Test.');
         const finalBlob = await mergeScreenshotsIntoDocxBlob(
           baseDocxResult.base64,
           expectedCharts,
           ignitionShots,
-          html23Shots
+          html23Shots,
+          summaryNotes
         );
 
         if (STATE.downloadObjectUrl) URL.revokeObjectURL(STATE.downloadObjectUrl);
@@ -3524,6 +3554,7 @@
         results.push({
           index: i + 1,
           lineCode: rawItem.lineCode,
+          alarms: Array.isArray(rawItem.alarms) ? rawItem.alarms : [],
           dataUrl: cropped.dataUrl,
           widthPx: cropped.widthPx,
           heightPx: cropped.heightPx
@@ -3724,17 +3755,140 @@
         '</w:tr></w:tbl>';
     }
 
-    async function mergeScreenshotsIntoDocxBlob(base64Docx, startImageCount, ignitionShots, html23Shots) {
+    function analyzeCidTestCompliance(htmlCache, modeFilteredUrls, activeLines, targetIsoDate) {
+      const baseUrlByLine = {};
+      (modeFilteredUrls || []).forEach((u) => {
+        const baseUrl = String(u || '').split('#')[0];
+        const ipMatch = baseUrl.match(/https?:\/\/([^\/:]+)/i);
+        const ip = ipMatch ? ipMatch[1] : '';
+        const ln = resolveLineNumber(ip, u);
+        if (ln && !baseUrlByLine[String(ln)] && htmlCache && htmlCache[baseUrl]) {
+          baseUrlByLine[String(ln)] = baseUrl;
+        }
+      });
+
+      const shifts = [
+        { code: 'SHIFT_1', label: 'Shift Pagi' },
+        { code: 'SHIFT_2', label: 'Shift Sore' },
+        { code: 'SHIFT_3', label: 'Shift Malam' }
+      ];
+      let checkedLinesCount = 0;
+      const missingLines = [];
+
+      (activeLines || []).forEach((lnRaw) => {
+        const ln = String(lnRaw);
+        const baseUrl = baseUrlByLine[ln];
+        if (!baseUrl || !htmlCache[baseUrl]) return;
+        checkedLinesCount++;
+        const done = { SHIFT_1: false, SHIFT_2: false, SHIFT_3: false };
+        try {
+          const doc = new DOMParser().parseFromString(htmlCache[baseUrl], 'text/html');
+          const tables = Array.from(doc.querySelectorAll('table'));
+          tables.forEach((tbl) => {
+            const rows = tbl.querySelectorAll('tr');
+            for (let r = 1; r < rows.length; r++) {
+              const tds = rows[r].querySelectorAll('td');
+              if (tds.length < 4) continue;
+              if (!/CID/i.test(tds[3].textContent.trim())) continue;
+              const dt = parseRowDateTime(tds[1].textContent.trim(), tds[2].textContent.trim());
+              if (!dt) continue;
+              if (matchesDateShift(dt, targetIsoDate, 'SHIFT_1')) done.SHIFT_1 = true;
+              if (matchesDateShift(dt, targetIsoDate, 'SHIFT_2')) done.SHIFT_2 = true;
+              if (matchesDateShift(dt, targetIsoDate, 'SHIFT_3')) done.SHIFT_3 = true;
+            }
+          });
+        } catch (e) {}
+
+        shifts.forEach((sh) => {
+          if (!done[sh.code]) {
+            missingLines.push('MC ' + ln + ' ' + sh.label + ' tidak Melakukan CID Test');
+          }
+        });
+      });
+
+      return { checkedLinesCount: checkedLinesCount, missingLines: missingLines };
+    }
+
+    function docxChart1SummaryNotesXml(summaryNotes) {
+      const intLines = (summaryNotes && Array.isArray(summaryNotes.integrityLines)) ? summaryNotes.integrityLines : [];
+      const cidLines = (summaryNotes && Array.isArray(summaryNotes.cidLines)) ? summaryNotes.cidLines : [];
+      if (!intLines.length && !cidLines.length) return '';
+
+      function makeNotePara(text, isOk, isFirst) {
+        const colHex = isOk ? '15803D' : 'B91C1C';
+        const bullet = isOk ? '✓ ' : '• ';
+        return '<w:p><w:pPr><w:spacing w:before="' + (isFirst ? 40 : 20) + '" w:after="20" w:line="260" w:lineRule="auto"/></w:pPr>' +
+          '<w:r><w:rPr><w:b/><w:color w:val="' + colHex + '"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>' +
+          '<w:t xml:space="preserve">' + xmlEsc(bullet + text) + '</w:t></w:r></w:p>';
+      }
+
+      let cellBody = '';
+      if (intLines.length) {
+        cellBody += '<w:p><w:pPr><w:spacing w:before="20" w:after="20"/></w:pPr>' +
+          '<w:r><w:rPr><w:b/><w:color w:val="092B3A"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>' +
+          '<w:t>1. Keterangan Integrity FP:</w:t></w:r></w:p>';
+        intLines.forEach((item, idx) => {
+          cellBody += makeNotePara(item.text, item.ok, idx === 0);
+        });
+      }
+      if (cidLines.length) {
+        cellBody += '<w:p><w:pPr><w:spacing w:before="' + (intLines.length ? 80 : 20) + '" w:after="20"/></w:pPr>' +
+          '<w:r><w:rPr><w:b/><w:color w:val="092B3A"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>' +
+          '<w:t>' + (intLines.length ? '2. ' : '') + 'Keterangan CID Test:</w:t></w:r></w:p>';
+        cidLines.forEach((item, idx) => {
+          cellBody += makeNotePara(item.text, item.ok, idx === 0);
+        });
+      }
+
+      return '<w:tbl><w:tblPr><w:tblW w:w="13600" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/>' +
+        '<w:tblBorders>' +
+        '<w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>' +
+        '<w:left w:val="single" w:sz="18" w:space="0" w:color="0F766E"/>' +
+        '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>' +
+        '<w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>' +
+        '</w:tblBorders></w:tblPr>' +
+        '<w:tblGrid><w:gridCol w:w="13600"/></w:tblGrid>' +
+        '<w:tr><w:tc><w:tcPr><w:tcW w:w="13600" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F8FAFC"/>' +
+        '<w:tcMar><w:top w:w="80" w:type="dxa"/><w:left w:w="160" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="160" w:type="dxa"/></w:tcMar></w:tcPr>' +
+        cellBody +
+        '</w:tc></w:tr></w:tbl>';
+    }
+
+    async function mergeScreenshotsIntoDocxBlob(base64Docx, startImageCount, ignitionShots, html23Shots, summaryNotes) {
       const binary = atob(base64Docx);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      if ((!ignitionShots || !ignitionShots.length) && (!html23Shots || !html23Shots.length)) {
+      const notesXml = docxChart1SummaryNotesXml(summaryNotes);
+      if ((!ignitionShots || !ignitionShots.length) && (!html23Shots || !html23Shots.length) && !notesXml) {
         return new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
       }
 
       const zip = await JSZip.loadAsync(bytes);
       let docXml = await zip.file('word/document.xml').async('string');
       let relsXml = await zip.file('word/_rels/document.xml.rels').async('string');
+
+      // Sisipkan keterangan Integrity FP & CID Test tepat di bawah Grafik #1 (Average per Line)
+      if (notesXml) {
+        const firstDrawClose = docXml.indexOf('</w:drawing>');
+        let inserted = false;
+        if (firstDrawClose !== -1) {
+          const pAfterDraw = docXml.indexOf('</w:p>', firstDrawClose);
+          if (pAfterDraw !== -1) {
+            docXml = docXml.slice(0, pAfterDraw + 6) + notesXml + docXml.slice(pAfterDraw + 6);
+            inserted = true;
+          }
+        }
+        if (!inserted) {
+          const brIdx = docXml.indexOf('<w:br w:type="page"');
+          if (brIdx !== -1) {
+            const pStart = docXml.lastIndexOf('<w:p', brIdx);
+            if (pStart !== -1) {
+              docXml = docXml.slice(0, pStart) + notesXml + docXml.slice(pStart);
+              inserted = true;
+            }
+          }
+        }
+      }
       let nextId = (Number(startImageCount) || 7) + 1;
       let extraBodyXml = '';
       let extraRelsXml = '';
