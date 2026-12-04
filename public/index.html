@@ -1410,14 +1410,34 @@
           }, modeCfg.djCodes);
           ignitionShots.forEach((shot) => appendDocxPreviewThumb('Integrity ' + shot.lineCode, shot.dataUrl));
         } catch (ignErr) {
-          const keepGoing = window.confirm(
-            '⚠️ Screenshot Monitoring Integrity (' + modeCfg.djCodes.length + ' SS: ' + djListLabel + ') belum berhasil diambil:\n' +
-            (ignErr.message || String(ignErr)) +
-            '\n\nPastikan tab Ignition (http://10.72.9.21:8088/data/perspective/client/PTKCI/ce/insp-integ-monitoring) sudah dibuka & login, serta Ekstensi Browser aktif.\n\n' +
-            'Klik OK jika ingin tetap melanjutkan ke Screenshot CID Test & membuat Word, atau Cancel untuk membatalkan.'
-          );
+          const errDetail = (ignErr && ignErr.message ? ignErr.message : String(ignErr)) || 'Error tidak diketahui';
+          const extInfo = extensionVersion ? ('v' + extensionVersion) : 'tidak terdeteksi';
+          const keepGoing = await new Promise((resolve) => {
+            const dlg = document.createElement('dialog');
+            dlg.style.cssText = 'width:min(520px,92vw);border:1px solid #cfe0dd;border-radius:16px;padding:0;background:#fff;color:#102a37;box-shadow:0 24px 64px rgba(9,43,58,.36);font-family:inherit;overflow:hidden;';
+            dlg.innerHTML =
+              '<div style="padding:14px 18px;background:#fff7ed;border-bottom:1px solid #fed7aa;display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+                '<div style="font-weight:800;font-size:15px;color:#9a3412;">Screenshot Monitoring Integrity Gagal</div>' +
+                '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ffedd5;color:#9a3412;">Ekstensi: ' + escapeHtml(extInfo) + '</span>' +
+              '</div>' +
+              '<div style="padding:16px 18px;font-size:13px;line-height:1.55;">' +
+                '<div style="margin-bottom:10px;">Target: <b>' + modeCfg.djCodes.length + ' SS (' + escapeHtml(djListLabel) + ')</b></div>' +
+                '<div style="padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12.5px;font-weight:700;margin-bottom:12px;word-break:break-word;">Detail Error: ' + escapeHtml(errDetail) + '</div>' +
+                '<div style="font-size:12px;color:#48636d;">Pastikan tab Ignition (<code>10.72.9.21:8088</code>) sudah dibuka &amp; login pada jendela browser yang sama, serta ekstensi <b>GAS Local Intranet Bridge v1.7.2</b> aktif.</div>' +
+              '</div>' +
+              '<div style="padding:12px 18px;background:#f8fbfa;border-top:1px solid #dce7e5;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">' +
+                '<button type="button" data-act="cancel" style="padding:8px 14px;border-radius:9px;border:1px solid #cddede;background:#fff;color:#102a37;font-weight:750;cursor:pointer;">Batalkan</button>' +
+                '<button type="button" data-act="continue" style="padding:8px 14px;border-radius:9px;border:0;background:#0f766e;color:#fff;font-weight:750;cursor:pointer;">Lanjut ke Screenshot CID &amp; Buat Word</button>' +
+              '</div>';
+            const done = (val) => { try { dlg.close(); } catch (_) {} dlg.remove(); resolve(val); };
+            dlg.querySelector('[data-act="cancel"]').addEventListener('click', () => done(false));
+            dlg.querySelector('[data-act="continue"]').addEventListener('click', () => done(true));
+            dlg.addEventListener('cancel', (ev) => { ev.preventDefault(); done(false); });
+            document.body.appendChild(dlg);
+            try { dlg.showModal(); } catch (_) { done(false); }
+          });
           if (!keepGoing) {
-            throw new Error('Pembuatan dokumen dibatalkan. Silakan buka tab Monitoring Integrity terlebih dahulu.');
+            throw new Error('Monitoring Integrity gagal (' + errDetail + ' · Ekstensi: ' + extInfo + ').');
           }
         }
 
