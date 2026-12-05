@@ -503,9 +503,114 @@
     .red-beam { animation:fpBeamScan .6s linear infinite; }
     @media (max-width:900px) { .hero-bottles { width:260px !important; } }
     @media (max-width:650px) { .hero { flex-direction:column; align-items:flex-start; gap:14px; } .hero-bottles { width:100% !important; max-width:340px; } }
+    /* Intro Splash Screen Overlay */
+    #kciIntroSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 200000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #06070B;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+    #kciIntroSplash.is-hiding {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #kciIntroSplash video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #06070B;
+    }
+    #kciIntroSkipBtn {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top, 16px));
+      right: max(16px, env(safe-area-inset-right, 16px));
+      z-index: 200001;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.86);
+      font: 600 12px/1.2 Inter, "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    #kciIntroSkipBtn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #kciIntroSplash { transition: opacity 0.15s ease; }
+    }
 </style>
 </head>
 <body>
+  <div id="kciIntroSplash" role="dialog" aria-label="Intro Inspection Workspace" hidden>
+    <video id="kciIntroVideo" src="/kci-workspace-intro.mp4" autoplay muted playsinline preload="auto"></video>
+    <button type="button" id="kciIntroSkipBtn" aria-label="Lewati intro">Skip</button>
+  </div>
+  <script>
+    (function () {
+      var KEY = 'kci_intro_splash_seen';
+      var splash = document.getElementById('kciIntroSplash');
+      var video = document.getElementById('kciIntroVideo');
+      var skipBtn = document.getElementById('kciIntroSkipBtn');
+      if (!splash || !video) return;
+
+      var alreadySeen = false;
+      try {
+        alreadySeen = window.top !== window.self || sessionStorage.getItem(KEY) === '1';
+      } catch (_e) {}
+
+      if (alreadySeen) {
+        splash.remove();
+        return;
+      }
+
+      try { sessionStorage.setItem(KEY, '1'); } catch (_e) {}
+      splash.hidden = false;
+
+      var dismissed = false;
+      function dismissSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        splash.classList.add('is-hiding');
+        var cleanup = function () {
+          try { video.pause(); } catch (_e) {}
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        };
+        splash.addEventListener('transitionend', cleanup, { once: true });
+        setTimeout(cleanup, 520);
+      }
+
+      video.addEventListener('ended', dismissSplash, { once: true });
+      video.addEventListener('error', dismissSplash, { once: true });
+      if (skipBtn) skipBtn.addEventListener('click', dismissSplash);
+
+      var playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(function () {
+          dismissSplash();
+        });
+      }
+
+      // Safety fallback jika video gagal mulai diputar (misal koneksi lambat / format tidak didukung)
+      setTimeout(function () {
+        if (!dismissed && video.currentTime === 0 && video.paused) {
+          dismissSplash();
+        }
+      }, 4000);
+    })();
+  </script>
   <nav id="globalWorkspaceBar" aria-label="Navigasi Project Workspace">
     <div class="gwb-brand"><span class="gwb-dot"></span><span>PT KCI · Inspection Workspace</span></div>
     <div class="project-switcher" id="globalProjectSwitcher" role="tablist" aria-label="Pilih Project">
