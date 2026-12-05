@@ -555,7 +555,7 @@
 </head>
 <body>
   <div id="kciIntroSplash" role="dialog" aria-label="Intro Inspection Workspace" hidden>
-    <video id="kciIntroVideo" src="/kci-workspace-intro.mp4" autoplay muted playsinline preload="auto"></video>
+    <video id="kciIntroVideo" autoplay muted playsinline preload="auto"></video>
     <button type="button" id="kciIntroSkipBtn" aria-label="Lewati intro">Skip</button>
   </div>
   <script>
@@ -577,6 +577,8 @@
       }
 
       try { sessionStorage.setItem(KEY, '1'); } catch (_e) {}
+      var isPortrait = window.innerHeight > window.innerWidth;
+      video.src = isPortrait ? '/kci-workspace-intro-mobile.mp4' : '/kci-workspace-intro.mp4';
       splash.hidden = false;
 
       var dismissed = false;
